@@ -245,7 +245,7 @@ img{image-rendering:pixelated;object-fit:contain}
 .looklabel{margin:6px 0 4px;font-size:18px}.lookrow{display:flex;flex-wrap:wrap;gap:6px}
 .lookcell{width:82px;background:#fff;border:3px solid var(--paper2);border-radius:6px;padding:4px;color:var(--ink)}.lookcell img{width:64px;height:64px;display:block;margin:0 auto}.lookcell small{font-size:12px;white-space:nowrap}.lookcell[aria-pressed="true"]{border-color:var(--red)}
 .colorcell{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--paper2)}.colorcell[aria-pressed="true"]{box-shadow:0 0 0 3px var(--red)}
-.itemcol{min-width:0}.bagtabs{margin-top:0}.bagtabs button{padding:8px 10px;font-size:16px}
+.itemcol{min-width:0}.bagtabs{margin-top:0}.bagtabs button{padding:8px 10px;font-size:16px;min-width:44px}.itemdetail #offOtherBtn{margin-top:12px}
 .itemgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
 .itemcell{position:relative;background:#fff;border:3px solid var(--paper2);border-radius:6px;padding:4px;aspect-ratio:1;max-width:100%}.itemcell img{width:100%;height:100%;display:block}
 .itemcell.r2{border-color:#9db9e0}.itemcell.r3{border-color:var(--gold)}.itemcell.sel{outline:3px solid var(--red);outline-offset:1px}
@@ -10278,7 +10278,9 @@ const slotKey=n=>n===1?SAVEKEY:SAVEKEY+"-"+n,slotDoc=n=>n===1?"save":"save"+n,re
 let slot=1;try{slot=clamp(Number(localStorage.getItem(SAVEKEY+"-slot"))||1,1,3)}catch(e){}
 function freshSkills(start){const o={};for(const k in SKILLS)o[k]={lvl:start,t:0,r:0,st:0,wr:0};return o}
 function freshSave(start=1,outfit=0){const ch=CHARS[outfit]||CHARS[0],body=ch.body;return{outfit,char:ch.id,lvl:1,xp:0,hp:20,baseHp:20,coins:50,potion:2,charm:ch.charm||2,rice:0,treat:3,eggs:1,pets:{},pet:null,bosses:0,chests:[],x:5,y:10,mapVer:3,start,adaptive:true,muted:false,skills:freshSkills(start),won:false,introDone:false,dry:0,newItems:0,home:[],homeInit:false,beaten:{},stageDone:[],look:{...ch.look},bag:[body,ch.hat,"wood_club"],equip:{body,hat:ch.hat,acc:null,weapon:"wood_club"}}}
-function normalize(o){const f=freshSave(o.start||1,o.char?o.outfit||0:0);const n={...f,...o};if(!o.char&&!o.equip){const b=["jeo_blue","jeo_red","jeo_green"][o.outfit||0];n.bag=[b,"wood_club"];n.equip={body:b,hat:null,acc:null,weapon:"wood_club"};n.look={hair:0,color:0}}if(o.maxHp&&!o.baseHp)n.baseHp=o.maxHp;delete n.maxHp;if(!o.equip){if(o.weapon>=1){n.bag.push("hard_club");n.equip.weapon="hard_club"}if(o.weapon>=2){n.bag.push("gold_club");n.equip.weapon="gold_club"}}delete n.weapon;n.skills={...f.skills,...(o.skills||{})};if(["hwarang","dosa","explorer"].includes(n.char)){n.char="prince";n.outfit=1}
+/* 착용 칸 정리(2026-12-16): 머리 장식·장신구는 비어 있어도(null·빈 글자·키 없음) 괜찮다. 옷·방망이는 비거나 모르는 값이면 기본 장비로 되돌린다. */
+function cleanEquip(e,def){const q=e&&typeof e==="object"?e:{},out={};for(const k of["body","hat","acc","weapon"]){const v=q[k],ok=typeof v==="string"&&ITEMS[v]&&ITEMS[v].slot===k;out[k]=ok?v:(k==="hat"||k==="acc")?null:def[k]}return out}
+function normalize(o){const f=freshSave(o.start||1,o.char?o.outfit||0:0);const n={...f,...o};if(!o.char&&!o.equip){const b=["jeo_blue","jeo_red","jeo_green"][o.outfit||0];n.bag=[b,"wood_club"];n.equip={body:b,hat:null,acc:null,weapon:"wood_club"};n.look={hair:0,color:0}}if(o.maxHp&&!o.baseHp)n.baseHp=o.maxHp;delete n.maxHp;if(!o.equip){if(o.weapon>=1){n.bag.push("hard_club");n.equip.weapon="hard_club"}if(o.weapon>=2){n.bag.push("gold_club");n.equip.weapon="gold_club"}}delete n.weapon;n.equip=cleanEquip(n.equip,f.equip);n.skills={...f.skills,...(o.skills||{})};if(["hwarang","dosa","explorer"].includes(n.char)){n.char="prince";n.outfit=1}
   /* 92·94장 지도 넓히기: 예전 저장(mapVer 없음)과 1단계 저장(2)의 자리를 새 지도(3)로 옮긴다. 맞지 않는 자리는 beginWorld가 지역 입구로 보낸다 */
   if(o.mapVer!==3){[n.x,n.y]=mapFromOld(Number(n.x)||0,Number(n.y)||0,o.mapVer===2?2:1)}n.mapVer=3;n.coins=Math.ceil((Number(n.coins)||0)/10)*10;
   if(o.wardrobe&&typeof o.wardrobe==="object"){const w=o.wardrobe;n.wardrobe={presets:Array.isArray(w.presets)?[0,1,2].map(i=>w.presets[i]&&typeof w.presets[i]==="object"?w.presets[i]:null):[null,null,null],dyes:w.dyes&&typeof w.dyes==="object"?{...w.dyes}:{},milestones:Array.isArray(w.milestones)?w.milestones.filter(Number.isFinite):[],freeDyes:Math.max(0,Number(w.freeDyes)||0),title:typeof w.title==="string"?w.title:""}}
@@ -14501,7 +14503,8 @@ function bagRefreshDoll(){
   stopBagDoll();
   bagDrawDollFrame(performance.now());
 }
-function openBag(){if(mode!=="map"&&mode!=="bag")return;mode="bag";bagSel=null;stopBagDoll();s.newItems=0;renderHud();$("dpad").classList.remove("on");drawBag()}
+function bagWornSel(){return(bagTab==="hat"||bagTab==="acc")&&s.equip[bagTab]||null}
+function openBag(){if(mode!=="map"&&mode!=="bag")return;mode="bag";bagSel=bagWornSel();stopBagDoll();s.newItems=0;renderHud();$("dpad").classList.remove("on");drawBag()}
 function lookPanel(){const prev=(hair,color)=>shrink(heroHD({...s.equip,hat:null},{hair,color}),48).toDataURL();
   return`<p class="looklabel">머리 모양</p><div class="lookrow">${HAIRS.map((n,i)=>`<button class="lookcell" data-hair="${i}" aria-pressed="${s.look.hair===i}"><img src="${prev(i,s.look.color)}" alt=""><small>${n}</small></button>`).join("")}</div><p class="looklabel">머리색</p><div class="lookrow">${HAIRCOL.map(([n,c],i)=>`<button class="colorcell" data-color="${i}" aria-pressed="${s.look.color===i}" aria-label="${n}" style="background:${c}"></button>`).join("")}</div>`}
 function closeBag(){stopBagDoll();bagSel=null;$("sheet").hidden=true;mode="map";$("dpad").classList.add("on");renderHud();save()}
@@ -14536,25 +14539,26 @@ function drawBag(){const sh=$("sheet");sh.hidden=false;
   sh.querySelectorAll("[data-color]").forEach(b=>b.onclick=()=>{s.look.color=Number(b.dataset.color);sfx.tap();buildHero();save();drawBag()});
   bagRefreshDoll();
   $("dollBtn").onclick=()=>{bagDir=(bagDir+1)%4;sfx.tap();drawBag()};
-  if($("bagResetPreviewBtn"))$("bagResetPreviewBtn").onclick=()=>{bagSel=null;sfx.tap();drawBag()};
+  if($("bagResetPreviewBtn"))$("bagResetPreviewBtn").onclick=()=>{bagSel=bagWornSel();sfx.tap();drawBag()};
   $("bagClose").onclick=()=>{sfx.tap();closeBag()};
   if($("bagWardrobeBtn"))$("bagWardrobeBtn").onclick=()=>{stopBagDoll();bagSel=null;sfx.tap();openWardrobe()};
-  sh.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{bagTab=b.dataset.tab;bagSel=null;sfx.tap();drawBag()});
+  sh.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{bagTab=b.dataset.tab;bagSel=bagWornSel();sfx.tap();drawBag()});
   sh.querySelectorAll("[data-item]").forEach(b=>b.onclick=()=>{bagSel=b.dataset.item;sfx.tap();drawBag()});
   sh.querySelectorAll(".wornslot").forEach(b=>b.onclick=()=>{bagTab=b.dataset.slot;bagSel=b.dataset.id||null;sfx.tap();drawBag()});
   const det=$("itemDetail");
   if(bagTab==="food"){det.innerHTML=`<p class="psub">요리 재료와 남은 사용 횟수예요. 만든 요리는 "요리" 칸에 있어요.</p>`;return}
   if(bagTab==="dish"){det.innerHTML="";sh.querySelectorAll("[data-beat],[data-bpet]").forEach(b=>b.onclick=()=>{const pet=b.dataset.bpet!==undefined,msg=eatDish(Number(pet?b.dataset.bpet:b.dataset.beat),pet);sfx.lvl();save();renderHud();drawBag();$("bagDishMsg").textContent=msg||""});return}if(bagTab==="look"){det.innerHTML=`<p class="psub">머리 모양과 색은 언제든지 마음대로 바꿀 수 있어요.</p>`;return}
-  if(!bagSel){det.innerHTML=`<p class="psub">모은 옷과 장신구의 힘은 입지 않아도 쌓여요. 마음에 드는 걸로 예쁘게 꾸며 봐요!</p>`;return}
+  if(!bagSel){det.innerHTML=`<p class="psub">${bagTab==="hat"||bagTab==="acc"?"지금은 안 썼어요. 벗어도 모은 힘은 그대로예요. 쓰고 싶은 걸 골라 봐요!":"모은 옷과 장신구의 힘은 입지 않아도 쌓여요. 마음에 드는 걸로 예쁘게 꾸며 봐요!"}</p>`;return}
   const it=ITEMS[bagSel];
   if(!isHave(bagSel)){det.innerHTML=it.slot==="use"?`<p class="dname">${it.n}</p><p class="psub">${it.desc} 지금은 없어요.</p>`:`<p class="dname">아직 못 찾았어요</p><p class="psub">${itemSource(bagSel)}</p>`;return}
   if(it.slot==="use"){det.innerHTML=`<p class="dname">${it.n} ${s[bagSel]}개</p><p class="psub">${it.desc}</p>${bagSel==="charm"||bagSel==="treat"||bagSel==="eggs"?"":`<button class="big" id="useBtn" ${s.hp>=maxHp()?"disabled":""}>${s.hp>=maxHp()?"체력이 가득 찼어요":"먹기"}</button>`}`;
     if($("useBtn"))$("useBtn").onclick=()=>{if(s.hp>=maxHp())return;s[bagSel]--;s.hp=bagSel==="rice"?maxHp():Math.min(maxHp(),s.hp+15);sfx.lvl();renderHud();save();drawBag()};return}
   if(it.slot==="home"){const placed=(s.home||[]).some(x=>x.id===bagSel);det.innerHTML=`<p class="dname">${it.n} <span class="rar r${it.r}">${RARITY[it.r]}</span></p><p class="psub">${nameText(placed?"하루의 집에 놓여 있어요.":isPlush(bagSel)?"하루네 집 인형 진열장에 있어요.":"마을의 하루네 집에 들어가서 놓을 수 있어요.")}</p>`;return}
-  const on=worn(bagSel),canOff=on&&(it.slot==="hat"||it.slot==="acc");
-  det.innerHTML=`<p class="dname">${it.n} <span class="rar r${it.r}">${RARITY[it.r]}</span></p><p class="psub">${fxText(it)}</p>${on?(canOff?`<button class="big dim" id="offBtn">벗기</button>`:`<p class="psub">지금 입고 있어요.</p>`):`<button class="big" id="wearBtn">입기</button>`}`;
+  const on=worn(bagSel),canOff=on&&(it.slot==="hat"||it.slot==="acc"),wornNow=s.equip[it.slot];
+  det.innerHTML=`<p class="dname">${it.n} <span class="rar r${it.r}">${RARITY[it.r]}</span></p><p class="psub">${fxText(it)}</p>${on?(canOff?`<button class="big dim" id="offBtn">벗기</button>`:`<p class="psub">지금 입고 있어요.</p>`):`<button class="big" id="wearBtn">입기</button>`}${!on&&wornNow&&(it.slot==="hat"||it.slot==="acc")?`<button class="big dim" id="offOtherBtn">지금 입은 ${ITEMS[wornNow].n} 벗기</button>`:""}`;
   if($("wearBtn"))$("wearBtn").onclick=()=>{wearItem(bagSel);sfx.lvl();drawBag()};
-  if($("offBtn"))$("offBtn").onclick=()=>{takeOff(it.slot);sfx.tap();drawBag()};
+  if($("offOtherBtn"))$("offOtherBtn").onclick=()=>{takeOff(it.slot);bagSel=bagWornSel();sfx.tap();drawBag()};
+  if($("offBtn"))$("offBtn").onclick=()=>{takeOff(it.slot);bagSel=null;sfx.tap();drawBag()};
 }
 
 /* ───────── 펫 ───────── */
