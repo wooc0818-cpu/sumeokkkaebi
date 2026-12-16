@@ -15077,7 +15077,7 @@ const titleArt=new Image();titleArt.src="data:image/webp;base64,UklGRs7AAgBXRUJQ
 const GARDEN_POS={x:29,y:4,cols:3,rows:2};
 const GARDEN_MAP_COLS=4,GARDEN_MAP_ROWS=4;
 const GARDEN_MAX=16,GARDEN_EXPAND={4:500,5:800,6:1200,7:1500,8:1800,9:2100,10:2500,11:2900,12:3300,13:3800,14:4300,15:4800,16:5400};
-const GARDEN_PT={quiz:1,win:2};
+const GARDEN_PT={quiz:0,win:1};
 const GARDEN_MAX_PT=10,GARDEN_STAGE_PTS=[0,3,6,10];
 const GARDEN_SEEDS={
   potato:      {n:"감자",       price:100, ing:"potato",       yield:3, sell:200, need:10},
@@ -15246,8 +15246,8 @@ function renderGardenStatus(){
     return`<div class="gpop-cell${ripe?" ripe":""}"><img src="${gardenPlotIcon(p)}" alt=""><b>${esc(label)}</b><small>${esc(sub)}</small><div class="gpop-bar"><i style="width:${pct}%"></i></div></div>`;
   }).join("");
   const popNote=sum.ripe>0
-    ?`텃밭에 가서 거둬요! 문제를 맞히면 1점, 깨비를 이기면 2점 올라요. (${sum.planted}/${sum.slots}칸 심음)`
-    :`문제를 맞히면 쑥쑥 자라요! 정답 1점, 깨비 승리 2점이에요. (${sum.planted}/${sum.slots}칸 심음)`;
+    ?`텃밭에 가서 거둬요! 깨비를 이길 때마다 조금씩 자라요(10마리면 다 자라요). (${sum.planted}/${sum.slots}칸 심음)`
+    :`깨비를 이기면 쑥쑥 자라요! 10마리 이기면 다 자라요. (${sum.planted}/${sum.slots}칸 심음)`;
   pop.innerHTML=`<div class="gpop-card"><div class="gpop-head"><h3>🌱 텃밭 상태</h3><span class="gpop-badge">다 자란 밭 ${sum.ripe}개</span><button class="gpop-close" id="gardenPopClose" type="button">닫기</button></div>`
     +`<p class="gpop-note">${popNote}</p>`
     +`<div class="gpop-grid">${cells}</div></div>`;
@@ -15297,7 +15297,7 @@ function gardenPlant(i,id){
   if(s.coins<d.price){sfx.no();toast("돈이 모자라요. 깨비를 물리치고 다시 와요!");return false}
   s.coins-=d.price;
   p.seed=id;p.stage=0;p.prog=0;
-  sfx.ok();save();renderHud();toast(`${josa(d.n,"을","를")} 심었어요! 문제를 맞히면 자라요`);renderGarden();return true;
+  sfx.ok();save();renderHud();toast(`${josa(d.n,"을","를")} 심었어요! 깨비를 이기면 자라요`);renderGarden();return true;
 }
 
 function gardenHarvest(i,how){
@@ -15680,7 +15680,7 @@ function renderGarden(){
   }
 
   sh.innerHTML=`<div class="shophead">${backBtn("gardenClose")}<h2>하루의 작은 텃밭</h2></div>`
-    +`<p>씨앗을 심어요. 문제를 맞히면 쑥쑥 자라요! (${g.slots}/${GARDEN_MAX}칸 열림)</p>`
+    +`<p>씨앗을 심어요. 깨비를 10마리 이기면 다 자라요! (${g.slots}/${GARDEN_MAX}칸 열림)</p>`
     +`<p class="moneyline">내 돈 <span class="coin"></span> <b>${won(s.coins)}</b></p>`
     +`<div class="garden-body"><div class="garden-left"><div class="garden-grid">${gridHtml}</div><div class="garden-footer">${expandBtn}</div></div><div class="garden-panel">${detailHtml}</div></div>`;
   sh.scrollTop=top;
