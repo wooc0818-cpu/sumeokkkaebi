@@ -15568,22 +15568,24 @@ function drawLakeDucks(cx,cy,now){
   if(regionOf(hero.x)>=2)return;
   const owned=duckOwnedList();if(!owned.length)return;
   const arr=owned.map((id,i)=>ensureLakeDuck(id,i)).sort((a,b)=>a.y-b.y);
+  const ds=36;
   for(const d of arr){
     const sx=d.x-cx,sy=d.y-cy;
-    if(sx<-36||sx>vw+36||sy<-36||sy>vh+36)continue;
-    const sp=duckPose(d.id,22,now+Math.floor(d.phase*300));
-    const bob=RM?0:Math.sin(now/380+d.phase)*1.0;
+    if(sx<-56||sx>vw+56||sy<-56||sy>vh+56)continue;
+    const frames=duckFrames(d.id);
+    const sp=frames?frames[RM?0:(Math.floor((now+Math.floor(d.phase*300))/125)%frames.length)]:null;
+    const bob=RM?0:Math.sin(now/380+d.phase)*1.2;
     const rp=RM?.45:((now/1250+d.phase)%1);
     ctx.save();
     ctx.strokeStyle=`rgba(235,248,255,${(.58*(1-rp)).toFixed(2)})`;
-    ctx.lineWidth=1;
-    ctx.beginPath();ctx.ellipse(sx,sy+1,6+rp*7,2.4+rp*2.8,0,0,Math.PI*2);ctx.stroke();
+    ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.ellipse(sx,sy+2,10+rp*11,4+rp*4.4,0,0,Math.PI*2);ctx.stroke();
     ctx.fillStyle="rgba(26,64,116,.24)";
-    ctx.beginPath();ctx.ellipse(sx,sy+1.5,7.5,3,0,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.ellipse(sx,sy+2.5,12,4.8,0,0,Math.PI*2);ctx.fill();
+    if(sp){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";drawSpr(sp,sx-ds/2,sy-ds+7+bob,d.flip,ds,ds);}
     ctx.restore();
-    if(sp)drawSpr(sp,sx-sp.w/2,sy-sp.h+5+bob,d.flip);
     if(duckFullness(d.id)<=0.5){
-      const by=sy-(sp?sp.h:22)+1+bob;
+      const by=sy-ds+4+bob;
       ctx.save();
       ctx.font='7.5px "Jua",sans-serif';
       const lbl="배고파 꽥꽥",tw=ctx.measureText(lbl).width+8,bh=12;
@@ -17882,7 +17884,8 @@ function openDuckPond(returnTo="map"){
       const rp2=(rp+0.5)%1;
       g.strokeStyle=`rgba(235,250,255,${(0.42*(1-rp2)).toFixed(2)})`;
       g.beginPath();g.ellipse(px,py+duckSize*0.26,duckSize*(0.30+rp2*0.30),duckSize*(0.11+rp2*0.11),0,0,Math.PI*2);g.stroke();
-      const sp=duckPose(d.id,duckSize,now+Math.floor(d.phase*260));
+      const df=duckFrames(d.id);
+      const sp=df?df[RM?0:(Math.floor((now+Math.floor(d.phase*260))/125)%df.length)]:null;
       if(sp){
         g.save();
         g.translate(px,py+bob+hop);
@@ -17892,7 +17895,7 @@ function openDuckPond(returnTo="map"){
           g.rotate(0.18+chomp*0.16);
           g.scale(1+chomp*0.09,1-chomp*0.09);
         }
-        g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";g.drawImage(sp,-sp.w/2,-sp.h*0.62,sp.w,sp.h);
+        g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";g.drawImage(sp,-duckSize/2,-duckSize*0.62,duckSize,duckSize);
         g.restore();
       }
       // Per-duck fullness gauge (decays from 100% -> 0% over 3 minutes)
