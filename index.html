@@ -699,19 +699,40 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
   .addition-tools [data-replay] { display: none; }
 }
 /* 작은 텃밭 */
-.garden-body{display:flex;flex-direction:column;gap:10px;max-width:1040px}
-.garden-left{min-width:0}
-.garden-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:680px;margin:4px 0 8px}
-.garden-plot{min-width:64px;min-height:76px;padding:6px 4px;border:3px solid #bfa4b8;border-radius:12px;background:#fff9ee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;color:#32152c;font:inherit;cursor:pointer;line-height:1.15}
+.garden-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;max-width:1080px}
+.garden-top .shophead{margin:0}
+.garden-pills{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.garden-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;background:#fffdf7;border:2px solid #d7c0cc;font-size:14px;color:#4a2d44}
+.garden-pill b{font-weight:400;color:#2e1629}
+.garden-pill.on{background:#e9f7ed;border-color:#8ec99f;color:#1e5b34}
+.garden-body{display:flex;flex-direction:column;gap:12px;max-width:1080px}
+.garden-left,.garden-right{min-width:0;display:flex;flex-direction:column;gap:10px}
+.garden-board{display:flex;flex-direction:column;gap:8px}
+.garden-row-strip{display:grid;grid-template-columns:84px repeat(4,minmax(0,1fr));gap:7px;align-items:stretch}
+.garden-row-pet{min-height:82px;padding:6px 4px;border:2.5px dashed #b99cb5;border-radius:12px;background:#faf2f8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;color:#5a2848;font:inherit;cursor:pointer;line-height:1.15}
+.garden-row-pet:hover:not(:disabled){filter:brightness(1.03);border-color:#7c4a73}
+.garden-row-pet.on{border-style:solid;border-color:#7bb88e;background:#eefaf1;color:#1f5232}
+.garden-row-pet.sel{border-style:solid;border-color:#6e3b64;box-shadow:0 0 0 3px #d6b2d0,0 3px 0 #4a2d44;background:#fff4fd}
+.garden-row-pet.dim{opacity:.55;cursor:default;background:#ece8e0;border-color:#c6bcc4;color:#66516d}
+.garden-row-pet img{width:30px;height:30px;image-rendering:pixelated;object-fit:contain}
+.garden-row-pet b{font-size:13px;font-weight:400;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.garden-row-pet small{font-size:11px;opacity:.82}
+.garden-plot{min-width:60px;min-height:82px;padding:6px 5px;border:2.5px solid #bfa4b8;border-radius:12px;background:#fff9ee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;color:#32152c;font:inherit;cursor:pointer;line-height:1.15}
 .garden-plot:hover:not(:disabled){filter:brightness(1.03)}
-.garden-plot.sel{border-color:#4b9648;box-shadow:0 0 0 3px #a7dc93,0 4px 0 #386e35;background:#f4ffe8}
+.garden-plot.sel{border-color:#4b9648;box-shadow:0 0 0 3px #a7dc93,0 3px 0 #386e35;background:#f4ffe8}
 .garden-plot.ripe{border-color:#e59d2c;background:#fff6d6}
-.garden-plot.ripe.sel{border-color:#c97b18;box-shadow:0 0 0 3px #ffd978,0 4px 0 #8f5710}
-.garden-plot.dim{opacity:.72;background:#ece8e0;border-style:dashed;color:#66516d;cursor:default}
-.garden-plot img{width:32px;height:32px;image-rendering:pixelated;object-fit:contain}
-.garden-plot b{font-size:15px;font-weight:400;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.garden-plot small{font-size:15px;color:#66516d;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.garden-panel{background:#fffdf7;border:2px solid #d7c0cc;border-radius:12px;padding:12px 14px;margin:0;min-width:0;max-width:1040px}
+.garden-plot.ripe.sel{border-color:#c97b18;box-shadow:0 0 0 3px #ffd978,0 3px 0 #8f5710}
+.garden-plot.dim{opacity:.68;background:#ece8e0;border-style:dashed;color:#66516d;cursor:default}
+.garden-plot img{width:30px;height:30px;image-rendering:pixelated;object-fit:contain}
+.garden-plot b{font-size:13.5px;font-weight:400;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.garden-plot small{font-size:12px;color:#66516d;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.garden-mini-bar{width:82%;height:5px;border-radius:999px;background:#e5d8e0;overflow:hidden}
+.garden-mini-bar i{display:block;height:100%;background:#59a84f;border-radius:999px}
+.garden-plot.ripe .garden-mini-bar i{background:#e59d2c}
+.garden-panel{background:#fffdf7;border:2px solid #d7c0cc;border-radius:14px;padding:12px 14px;margin:0;min-width:0}
+.garden-picker-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.garden-picker-head h3{margin:0;font-weight:400;font-size:18px;color:#5a2848}
+.garden-picker-close{min-height:34px;padding:3px 10px;border-radius:8px;border:1.5px solid #c5a4b8;background:#fff;color:#4a2d44;font:inherit;font-size:13px;cursor:pointer}
 .garden-panel .shopitem.garden-detail{border-bottom:none;padding:2px 0 8px;align-items:center}
 .garden-panel .shopitem.garden-detail img{width:56px;height:56px;image-rendering:pixelated;object-fit:contain}
 .garden-panel .shopitem.garden-detail .shopname{font-size:21px;color:#32152c}
@@ -729,6 +750,50 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 .garden-bar i{display:block;height:100%;background:#59a84f;border-radius:999px;transition:width .2s}
 .garden-footer{display:flex;flex-wrap:wrap;gap:8px;max-width:680px;margin-top:8px}
 .garden-footer .big{flex:1 1 170px;margin-top:0}
+.garden-helper{background:#fffdf7;border:2px solid #c9a7c2;border-radius:14px;padding:12px 14px;margin:0 0 12px;max-width:1040px;display:flex;flex-direction:column;gap:10px}
+.garden-helper-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.garden-helper-head h3{margin:0;font-weight:400;font-size:19px;color:#5a2848}
+.garden-helper-badge{padding:3px 10px;border-radius:999px;font-size:14px;background:#f3e7f1;color:#6e3b64;border:1.5px solid #c9a7c2}
+.garden-helper-badge.on{background:#e6f5ea;color:#1f5c35;border-color:#9bd2ac}
+.garden-helper-pets{display:flex;flex-wrap:wrap;gap:6px}
+.garden-row-list{display:flex;flex-direction:column;gap:8px}
+.garden-row-item{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:10px;background:#faf3ea;border:1.5px solid #e0cbe0}
+.garden-row-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:#5a2848}
+.garden-row-head b{font-weight:400;font-size:15px}
+.garden-row-head span{font-size:13px;color:#6e4b64}
+.garden-pet-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 9px;border:2px solid #c5a4b8;border-radius:10px;background:#fff;color:#3b2238;font:inherit;font-size:14px;cursor:pointer}
+.garden-pet-btn img{width:26px;height:26px;image-rendering:pixelated;object-fit:contain}
+.garden-pet-btn[aria-pressed="true"]{background:#6e3b64;border-color:#4a2d44;color:#fffdf7}
+.garden-pet-btn small{font-size:11px;opacity:.82}
+.garden-helper-opts{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding-top:8px;border-top:1.5px solid #ecdcc8}
+.garden-helper-opt{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px;color:#4a2d44}
+.garden-helper-opt select{min-height:40px;padding:4px 10px;font:inherit;font-size:15px;color:#3b2238;background:#fff;border:2px solid #b59ab0;border-radius:10px}
+.garden-helper-opt .mini-seg{display:inline-flex;gap:4px}
+.garden-helper-opt .mini-seg button{min-height:40px;padding:5px 10px;border:2px solid #b59ab0;border-radius:10px;background:#fff;color:#4a2d44;font:inherit;font-size:14px;cursor:pointer}
+.garden-helper-opt .mini-seg button[aria-pressed="true"]{background:#6e3b64;border-color:#4a2d44;color:#fffdf7}
+.garden-report{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 12px;border-radius:10px;background:#fff6dc;border:1.5px solid #e5b756;color:#4d3110;font-size:15px;line-height:1.4}
+.garden-report b{font-weight:400;color:#8a3f12}
+.garden-report button{min-height:36px;padding:4px 12px;border-radius:8px;border:1.5px solid #c99636;background:#fff;color:#6e4308;font:inherit;font-size:14px;cursor:pointer}
+.play-timer-box{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;background:rgba(36,27,62,.84);border:2px solid #b58ba4;max-width:460px;width:min(92vw,460px);margin:4px 0 6px}
+.play-timer-title{font-size:16px;color:#ffe7a5;margin:0}
+.play-timer-row{display:flex;align-items:center;justify-content:center;gap:10px}
+.play-timer-step{width:44px;height:44px;border-radius:12px;border:2px solid #9e7ea8;background:#352a54;color:#fff1df;font:inherit;font-size:24px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.play-timer-step:active:not(:disabled){transform:translateY(1px)}
+.play-timer-step:disabled{opacity:.42;cursor:not-allowed}
+.play-timer-val{min-width:112px;padding:6px 14px;border-radius:12px;background:#ffd789;border:2px solid #fff1c5;color:#4d2f48;font-size:20px;text-align:center;font-variant-numeric:tabular-nums}
+.play-timer-val.off{background:#352a54;border-color:#9e7ea8;color:#d6c8e0;font-size:16px}
+.play-timer-none{min-height:34px;padding:4px 14px;border-radius:999px;border:2px solid #9e7ea8;background:#352a54;color:#e8d8f0;font:inherit;font-size:14px;cursor:pointer}
+.play-timer-none[aria-pressed="true"]{background:#ffd789;border-color:#fff1c5;color:#4d2f48}
+.hud-timer{display:inline-flex;align-items:center;gap:6px;padding:4px 11px 4px 8px;border-radius:999px;background:#fff7ea;border:2px solid #7d5b86;color:#3b2238;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hud-timer-ring{width:20px;height:20px;flex:0 0 auto;display:block}
+.hud-timer-ring .trk{fill:none;stroke:rgba(125,91,134,.22);stroke-width:4.5}
+.hud-timer-ring .arc{fill:none;stroke:#59a84f;stroke-width:4.5;stroke-linecap:round;transition:stroke-dashoffset .4s linear,stroke .3s}
+.hud-timer.warn{background:#fff0c8;border-color:#d98b24;color:#7a3e08}
+.hud-timer.warn .hud-timer-ring .arc{stroke:#e08a1e}
+.hud-timer.urgent{background:#fde2e4;border-color:#c8402f;color:#9c2218;animation:bob 1s infinite}
+.hud-timer.urgent .hud-timer-ring .arc{stroke:#d63d2d}
+.timer-end-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.timer-end-actions .big{flex:1 1 180px;margin-top:0}
 .smallbtn.garden-hud{border-color:#8ad67a;color:#c9f7b5;white-space:nowrap}
 .smallbtn.garden-hud b{color:#ffe680}
 .smallbtn.garden-hud.ripe{background:#4f3a1d;border-color:#ffd766;color:#fff0a8;box-shadow:inset 0 1px #8a6b2d,0 3px #100f2b}
@@ -753,8 +818,8 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 .gpop-bar i{display:block;height:100%;background:#59a84f;border-radius:999px}
 .gpop-cell.ripe .gpop-bar i{background:#e59d2c}
 @media(min-width:900px){
-  .garden-body{display:grid;grid-template-columns:minmax(360px,460px) minmax(0,1fr);gap:14px;align-items:start}
-  .garden-grid,.garden-footer{max-width:none}
+  .garden-body{display:grid;grid-template-columns:minmax(440px,560px) minmax(0,1fr);gap:14px;align-items:start}
+  .garden-footer{max-width:none}
 }
 /* ── 비단 옷가게(피팅룸) ── */
 .wd-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
@@ -848,7 +913,8 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 .hud-coin.coin-pop{animation:hudCoinPop .42s ease-out}
 @keyframes hudCoinPop{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(246,191,58,.75)}45%{transform:scale(1.09);box-shadow:0 0 0 6px rgba(246,191,58,.35)}100%{transform:scale(1);box-shadow:inset 0 1px 0 #fff,0 2px 0 rgba(28,15,9,.45)}}
 .hud-hp{padding:3px 10px;gap:6px}.hud-hp .bar{width:76px;height:13px;border-color:#7d5336;background:#3a2319}
-.hud-loc-chip{display:inline-flex;align-items:center;gap:4px;min-height:34px;max-width:260px;padding:4px 11px;border-radius:999px;background:rgba(255,244,220,.14);border:1.5px solid rgba(224,185,108,.5);color:#f9ebd0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.hud-loc-chip{display:inline-flex;align-items:center;gap:4px;min-height:34px;max-width:360px;padding:4px 11px;border-radius:999px;background:rgba(255,244,220,.14);border:1.5px solid rgba(224,185,108,.5);color:#f9ebd0;font:inherit;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto;cursor:pointer}
+.hud-loc-chip:hover{background:rgba(255,244,220,.24);border-color:rgba(244,209,132,.8)}
 .hud-loc-unit{opacity:.9}
 .hud-buff{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;background:rgba(246,191,58,.2);border:1.5px solid rgba(246,191,58,.55);color:#ffe7a8;font-size:12.5px;white-space:nowrap;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;max-width:160px}
 .hud-play-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 11px;border-radius:11px;background:linear-gradient(180deg,#fffaf0 0%,#f0dcba 100%);border:2px solid #c99742;box-shadow:inset 0 1px 0 #fff,0 2px 0 #23120b;color:#3d2417;font-size:14.5px;white-space:nowrap;flex:0 0 auto;line-height:1}
@@ -970,6 +1036,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
   </div>
 </div>
 <div id="gardenPop" class="gpop-bg" hidden role="dialog" aria-modal="true" aria-label="텃밭 상태"></div>
+<div id="timerEndPop" class="gpop-bg" hidden role="dialog" aria-modal="true" aria-label="플레이 시간 종료"></div>
 
 <script id="wind-star-src">
 /*
@@ -10570,6 +10637,8 @@ const DEPTH_INFO={avg:"교과서 수준이에요. ★는 기본, ★★는 조�
 const unitPickDef=()=>UNIT_LIST.find(u=>u.id===s.unitPick)||null;
 const depthId=()=>Object.hasOwn(DEPTHS,s.depth)?s.depth:"avg";
 const hudUnit=reg=>{const U=unitPickDef();return U?`${U.n} · ${DEPTHS[depthId()]}`:unitName(reg)};
+const hudDiffLabel=reg=>{const U=unitPickDef();return U?`${U.n} · ${DEPTHS[depthId()]}`:`${COURSES[courseId()]} · ${unitName(reg)}`};
+function notifyRegionChange(prevReg,reg){if(prevReg===reg||prevReg===-1)return;const prevD=hudDiffLabel(prevReg),nextD=hudDiffLabel(reg);toast(prevD!==nextD?`${REGNAME[reg]} · 문제 난이도: ${nextD}`:REGNAME[reg])}
 function unitQuestion(U,hard){
   const depth=depthId(),course=courseId(),stats=courseStats(course),at=UNIT_LIST.indexOf(U),next=UNIT_LIST.slice(at+1,at+3);
   const src=depth==="ahead"&&next.length&&Math.random()<.6?pick(next):U;
@@ -13094,7 +13163,7 @@ async function solveNote(i){const w=(s.wrongs||[])[i];if(!w)return openNote();$(
 let goal=null,stuckT=0;
 const sameEnt=(a,b)=>!!a&&!!b&&a.type===b.type&&(a.house?a.house===b.house:true)&&(a.q?a.q===b.q:true)&&(a.kind?a.kind===b.kind:true)&&(a.c?a.c===b.c:true);
 function heroTileUpdate(now){const tx=Math.floor(hero.px+.5),ty=Math.floor(hero.py+.75);if(tx===hero.x&&ty===hero.y)return;
-  hero.x=hero.tx=tx;hero.y=hero.ty=ty;sfx.step();const reg=regionOf(tx);if(reg!==lastReg&&lastReg!==-1)toast(REGNAME[reg]);lastReg=reg;renderHud()}
+  hero.x=hero.tx=tx;hero.y=hero.ty=ty;sfx.step();const reg=regionOf(tx);notifyRegionChange(lastReg,reg);lastReg=reg;renderHud()}
 let dungeonWarpUntil=0;
 function checkDungeonAutoMove(now,vx,vy){
   if(mode!=="map"||now<dungeonWarpUntil)return false;
@@ -13103,14 +13172,14 @@ function checkDungeonAutoMove(now,vx,vy){
     path=[];goal=null;keys=[];
     hero.x=hero.tx=42;hero.px=41.8;hero.y=hero.ty=10;hero.py=10;hero.dir="side";hero.flip=false;
     petPos.x=petPos.tx=40.9;petPos.y=petPos.ty=10;
-    dungeonWarpUntil=now+1300;sfx.step();lastReg=1;toast(REGNAME[1]);renderHud();return true;
+    const prevR=lastReg;dungeonWarpUntil=now+1300;sfx.step();lastReg=1;notifyRegionChange(prevR,1);renderHud();return true;
   }
   /* 2) 단풍 숲 서쪽 입구 -> 달빛 마을 자동 복귀 */
   if(hero.x>=VILLAGE_CORE_W&&hero.x<=42&&hero.px<=37.2&&hero.py>=6.0&&hero.py<=11.5&&(vx<-0.05||hero.px<=36.4)){
     path=[];goal=null;keys=[];
     hero.x=hero.tx=31;hero.px=31.2;hero.y=hero.ty=9;hero.py=9.2;hero.dir="side";hero.flip=true;
     petPos.x=petPos.tx=32.0;petPos.y=petPos.ty=9.2;
-    dungeonWarpUntil=now+1300;sfx.step();lastReg=0;toast(REGNAME[0]);renderHud();return true;
+    const prevR=lastReg;dungeonWarpUntil=now+1300;sfx.step();lastReg=0;notifyRegionChange(prevR,0);renderHud();return true;
   }
   /* 3) 마을 북쪽 돌길 -> 어휘 던전 자동 입장 */
   if(hero.x<VILLAGE_CORE_W&&hero.px>=17.4&&hero.px<=20.2&&hero.py<=2.35&&(vy<-0.05||hero.py<=2.15)){
@@ -14022,6 +14091,7 @@ function loop(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
   if(mode==="title"||mode==="end")renderTitle(now);
   if(mode==="home"){updateHome(dt);renderHome(now)}
   if(mode==="vocab"){updateVocab(dt);renderVocab(now)}
+  tickPlayTimer();
   requestAnimationFrame(loop)}
 
 /* ───────── 화면 조각 ───────── */
@@ -14069,17 +14139,17 @@ function renderHud(){const h=$("hud");h.hidden=mode==="title"||mode==="mini";
   const wn=(s.wrongs||[]).length,noteBadge=wn?`<span class="hud-dot">${wn>9?"9+":wn}</span>`:"";
   const coinChanged=hudLastCoins!==null&&hudLastCoins!==s.coins&&!RM;
   hudLastCoins=s.coins;
-  const unitTxt=mode==="vocab"?"":hudUnit(reg);
+  const diffTxt=mode==="vocab"?"":hudDiffLabel(reg);
   const avatarUrl=hudHeroThumb();
   const vzn=vocabField?VOC_ZONES[vocabField.zone]?.n||"어휘":"";
-  const locName=mode==="vocab"?(vocabQuiz?(vocabQuiz.phase==="book"?"어휘 던전 · 어휘 수첩":vocabQuiz.phase==="ducks"?"어휘 던전 · 호수 오리":`어휘 던전 · ${vzn||"어휘"} 전투`):vocabField?`어휘 던전 · ${vzn} 구역`:"어휘 던전"):REGNAME[reg];
-  const locTitle=mode==="vocab"?(vocabQuiz?(vocabQuiz.phase==="ducks"?"어휘력 자신감 쑥쑥 던전 · 호수 오리 도감":vocabQuiz.phase==="book"?"어휘력 자신감 쑥쑥 던전 · 어휘 수첩":`어휘력 자신감 쑥쑥 던전 · ${vzn||"어휘"} 전투`):vocabField?`어휘력 자신감 쑥쑥 던전 · ${vzn} 구역 탐험`:"어휘력 자신감 쑥쑥 던전"):`${REGNAME[reg]}${unitTxt?" · "+unitTxt:""} — ${quest}`;
+  const chipTxt=mode==="vocab"?(vocabField?`어휘 던전 · ${vzn} 구역`:"어휘 던전"):`📘 ${diffTxt}`;
+  const locTitle=mode==="vocab"?(vocabField?`어휘력 자신감 쑥쑥 던전 · ${vzn} 구역`:"어휘력 자신감 쑥쑥 던전"):`${REGNAME[reg]} · ${diffTxt} — ${quest}`;
   h.innerHTML=`<div class="hud-left">
     <span class="hud-badge hud-hero"><span class="hud-avatar">${avatarUrl?`<img src="${avatarUrl}" alt="">`:""}</span><span>${esc(heroName())}</span> <b>Lv.${s.lvl}</b></span>
     ${mode==="battle"?`<span class="hud-badge hud-hp"><span class="bar" role="img" aria-label="체력"><i style="width:${pct}%"></i></span><b>${s.hp}/${maxHp()}</b></span>`:""}
     <span class="hud-badge hud-coin${coinChanged?" coin-pop":""}" id="hudCoinBadge" aria-label="돈 ${won(s.coins)}"><span class="coin"></span><b>${won(s.coins)}</b></span>
-    <span class="hud-loc-chip" title="${esc(locTitle)}"><span>${locName}</span>${unitTxt?`<span class="hud-loc-unit"> · ${unitTxt}</span>`:""}</span>
-    ${buffPill().replace('class="pill buff-pill"','class="hud-buff"')}
+    ${playTimerHudBadge()}
+    <button type="button" class="hud-loc-chip" id="diffBtn" title="${esc(locTitle)} (클릭해서 난이도 수정)" aria-label="문제 난이도 설정 열기"><span>${esc(chipTxt)}</span></button>
   </div>
   <div class="hud-right">
     ${mode==="map"||mode==="bag"?`<button type="button" class="hud-play-btn" id="bagBtn" aria-label="가방">${HUD_SVG.bag}<span>가방</span>${s.newItems?`<span class="hud-dot">${s.newItems>9?"9+":s.newItems}</span>`:""}</button>`:""}
@@ -14094,7 +14164,7 @@ function renderHud(){const h=$("hud");h.hidden=mode==="title"||mode==="mini";
     <button type="button" class="hud-quit" id="quitBtn"><span aria-hidden="true">🌙</span><span>놀이 끝</span></button>
   </div>`;
   renderMapQuestFloat(reg);
-  if($("questBoardBtn"))$("questBoardBtn").onclick=()=>{if(mode==="map")openQuestBoard()};if($("gardenHudBtn"))$("gardenHudBtn").onclick=()=>{sfx.tap();openGardenStatus()};if($("townBtn"))$("townBtn").onclick=goTown;if($("tmBtn"))$("tmBtn").onclick=()=>{if(mode==="map"){sfx.tap();openTestPanel()}};if($("tmWin"))$("tmWin").onclick=testWin;if($("noteBtn"))$("noteBtn").onclick=()=>{if(mode==="map"){sfx.tap();openNote()}};if($("petBtn"))$("petBtn").onclick=()=>{sfx.tap();if(mode==="pets")closePets();else if(mode==="map")openPets()};if($("setBtn"))$("setBtn").onclick=()=>{sfx.tap();openSettings()};if($("quitBtn"))$("quitBtn").onclick=()=>{sfx.tap();askQuit()};if($("bagBtn"))$("bagBtn").onclick=()=>{sfx.tap();if(mode==="bag")closeBag();else openBag()}}
+  if($("diffBtn"))$("diffBtn").onclick=()=>{sfx.tap();openSettings("study")};if($("questBoardBtn"))$("questBoardBtn").onclick=()=>{if(mode==="map")openQuestBoard()};if($("gardenHudBtn"))$("gardenHudBtn").onclick=()=>{sfx.tap();openGardenStatus()};if($("townBtn"))$("townBtn").onclick=goTown;if($("tmBtn"))$("tmBtn").onclick=()=>{if(mode==="map"){sfx.tap();openTestPanel()}};if($("tmWin"))$("tmWin").onclick=testWin;if($("noteBtn"))$("noteBtn").onclick=()=>{if(mode==="map"){sfx.tap();openNote()}};if($("petBtn"))$("petBtn").onclick=()=>{sfx.tap();if(mode==="pets")closePets();else if(mode==="map")openPets()};if($("setBtn"))$("setBtn").onclick=()=>{sfx.tap();openSettings()};if($("quitBtn"))$("quitBtn").onclick=()=>{sfx.tap();askQuit()};if($("bagBtn"))$("bagBtn").onclick=()=>{sfx.tap();if(mode==="bag")closeBag();else openBag()}}
 /* 모든 화면 공용 돌아가기 버튼: 왼쪽 위, 같은 모양·같은 이름(2026-11-08 UX 개선) */
 const backBtn=(id,cls="")=>`<button class="backbtn ${cls}" id="${id}" type="button"><span aria-hidden="true">←</span> 돌아가기</button>`;
 addEventListener("keydown",e=>{if(e.key!=="Escape"||e.defaultPrevented||document.querySelector("dialog[open]"))return;if($("lakeChoicePop")&&!$("lakeChoicePop").hidden){e.preventDefault();closeLakeChoice();return}if($("gardenPop")&&!$("gardenPop").hidden){e.preventDefault();closeGardenStatus();return}if(mode==="mini"&&arc&&!arc.over){e.preventDefault();if(arc.paused){arc.paused=false;arc.last=performance.now();$("arcCurtain").hidden=true}else pauseArcade();return}const b=[...document.querySelectorAll(".backbtn")].find(x=>x.offsetParent&&!x.disabled);if(b){e.preventDefault();b.click()}});
@@ -17261,7 +17331,7 @@ function openWardrobe(keepPreview=false){
 }
 
 /* ───────── 보호자 화면 ───────── */
-function openSettings(){const prev=mode,sh=$("sheet");sh.hidden=false;let setTab="basic",stageOpen=false,resetOpen=false,confirmReset=false;
+function openSettings(initTab="basic"){const prev=mode,sh=$("sheet");sh.hidden=false;let setTab=initTab,stageOpen=false,resetOpen=false,confirmReset=false;
   const keep=()=>{if(store.get()||prev!=="title")store.set(s)};
   const draw=()=>{const course=courseId(),stats=courseStats(course);
     const statList=Object.entries(stats);
@@ -18160,9 +18230,73 @@ function arcadePrizeReady(p){return p.game==='fishing'?FISH.every(f=>fishRecord(
 function awardArcade(){const got=[];for(const p of ARCADE_PRIZES){if(!arcadePrizeReady(p)||(s.arcadeAwards||[]).includes(p.id))continue;grant(p.id);s.arcadeAwards=[...(s.arcadeAwards||[]),p.id];got.push(p.id)}return got}
 
 function draftMusicTrack(){try{return localStorage.getItem(MUSIC_DRAFT_KEY)||undefined}catch{return undefined}}
-function showTitle(){closeMiniGames();arc=null;cook=null;$("mini").hidden=true;$("mini").innerHTML="";if(testMode){testMode=false;document.body.classList.remove("test-mode");s=freshSave()}mode="title";$("hud").hidden=true;$("panel").hidden=true;$("dpad").classList.remove("on");const has=store.get();if(has){s=normalize(has);buildHero()}else s.musicTrack=draftMusicTrack();const o=$("overlay");o.hidden=false;fit();
+let playTimerMins=30,playTimerLastMins=30,playTimer=null,playTimerLastTxt="";
+function formatPlayTimer(ms){const sec=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(sec/60),r=sec%60;return`${m}:${String(r).padStart(2,"0")}`}
+function clearPlayTimer(){playTimer=null;playTimerLastTxt="";const pop=$("timerEndPop");if(pop){pop.hidden=true;pop.innerHTML=""}}
+const PLAY_TIMER_CIRC=53.4071;
+function playTimerRingOffset(rem){
+  const tot=(playTimer&&playTimer.totalMs)||1;
+  const frac=clamp(rem/tot,0,1);
+  return (PLAY_TIMER_CIRC*(1-frac)).toFixed(2);
+}
+function startPlayTimer(mins){
+  clearPlayTimer();
+  const m=Math.floor(Number(mins)||0);
+  if(m<=0)return;
+  const totalMs=m*60000;
+  playTimer={endAt:Date.now()+totalMs,totalMs,warned5:m<=5,warned3:m<=3,warned1:m<=1,ended:false};
+}
+function playTimerHudBadge(){
+  if(!playTimer||mode==="title")return"";
+  const rem=Math.max(0,playTimer.endAt-Date.now());
+  const cls=rem<=60000?" urgent":rem<=300000?" warn":"";
+  const off=playTimerRingOffset(rem);
+  return`<span class="hud-timer${cls}" id="hudTimerBadge" aria-label="남은 플레이 시간"><svg class="hud-timer-ring" viewBox="0 0 24 24" aria-hidden="true"><circle class="trk" cx="12" cy="12" r="8.5"/><circle class="arc" id="hudTimerArc" cx="12" cy="12" r="8.5" transform="rotate(-90 12 12)" stroke-dasharray="53.41" stroke-dashoffset="${off}"/></svg><span id="hudTimerTxt">${formatPlayTimer(rem)}</span></span>`;
+}
+function showPlayTimerEnd(){
+  const pop=$("timerEndPop");if(!pop)return;
+  pop.hidden=false;
+  pop.innerHTML=`<div class="gpop-card"><div class="gpop-head"><h3>🌙 약속한 시간이 끝났어요!</h3></div><p class="gpop-note">지금까지의 모험을 안전하게 저장했어요. 오늘도 정말 잘했어요!</p><div class="timer-end-actions"><button type="button" class="big" id="timerEndQuit">저장하고 끝내기</button><button type="button" class="big dim" id="timerEndMore">5분 더 하기</button></div></div>`;
+  $("timerEndQuit").onclick=()=>{sfx.tap();quitGame()};
+  $("timerEndMore").onclick=()=>{sfx.ok();const totalMs=5*60000;playTimer={endAt:Date.now()+totalMs,totalMs,warned5:true,warned3:false,warned1:false,ended:false};playTimerLastTxt="";pop.hidden=true;pop.innerHTML="";renderHud();toast("⏱ 5분 더 놀 수 있어요!")};
+}
+function tickPlayTimer(){
+  if(!playTimer||mode==="title"||playTimer.ended)return;
+  const rem=playTimer.endAt-Date.now();
+  if(rem<=0){
+    playTimer.ended=true;
+    save();sfx.lvl();
+    const el=$("hudTimerBadge"),tx=$("hudTimerTxt"),arc=$("hudTimerArc");
+    if(el)el.className="hud-timer urgent";
+    if(tx)tx.textContent="0:00";
+    if(arc)arc.setAttribute("stroke-dashoffset",String(PLAY_TIMER_CIRC));
+    showPlayTimerEnd();
+    return;
+  }
+  if(!playTimer.warned5&&rem<=5*60000){playTimer.warned5=true;sfx.tap();toast("⏱ 마칠 시간까지 5분 남았어요!")}
+  if(!playTimer.warned3&&rem<=3*60000){playTimer.warned3=true;sfx.tap();toast("⏱ 마칠 시간까지 3분 남았어요! 슬슬 정리해 봐요")}
+  if(!playTimer.warned1&&rem<=60000){playTimer.warned1=true;sfx.ok();toast("⏱ 마칠 시간까지 1분 남았어요! 곧 저장하고 마쳐요")}
+  const txt=formatPlayTimer(rem);
+  if(txt!==playTimerLastTxt){
+    playTimerLastTxt=txt;
+    const el=$("hudTimerBadge"),tx=$("hudTimerTxt"),arc=$("hudTimerArc");
+    if(el)el.className="hud-timer"+(rem<=60000?" urgent":rem<=300000?" warn":"");
+    if(tx)tx.textContent=txt;
+    if(arc)arc.setAttribute("stroke-dashoffset",playTimerRingOffset(rem));
+  }
+}
+function showTitle(){clearPlayTimer();closeMiniGames();arc=null;cook=null;$("mini").hidden=true;$("mini").innerHTML="";if(testMode){testMode=false;document.body.classList.remove("test-mode");s=freshSave()}mode="title";$("hud").hidden=true;$("panel").hidden=true;$("dpad").classList.remove("on");const has=store.get();if(has){s=normalize(has);buildHero()}else s.musicTrack=draftMusicTrack();const o=$("overlay");o.hidden=false;fit();
   o.innerHTML=`<h1>수먹깨비</h1><p>도깨비가 먹어 버린 숫자를 되찾으러 가요</p><div class="menu"><button class="big" id="startBtn">게임 시작</button><button class="big dim" id="settingsBtn">설정</button></div>`;
-  $("startBtn").onclick=()=>{sfx.tap();showSlots()};$("settingsBtn").onclick=()=>{sfx.tap();openSettings()}}
+  $("startBtn").onclick=()=>{sfx.tap();showPlayTimer()};$("settingsBtn").onclick=()=>{sfx.tap();openSettings()}}
+function showPlayTimer(){const o=$("overlay");
+  o.innerHTML=`<p>오늘 몇 분 동안 모험할까요?</p><div class="play-timer-box"><p class="play-timer-title">⏱ 플레이 시간</p><div class="play-timer-row"><button type="button" class="play-timer-step" id="playTimerMinus" aria-label="5분 줄이기">−</button><span class="play-timer-val${playTimerMins===0?" off":""}" id="playTimerVal">${playTimerMins>0?playTimerMins+"분":"제한 없음"}</span><button type="button" class="play-timer-step" id="playTimerPlus" aria-label="5분 늘리기">+</button></div><button type="button" class="play-timer-none" id="playTimerNone" aria-pressed="${playTimerMins===0}">제한 없음</button></div><div class="menu"><button class="big" id="timerNextBtn">다음</button></div>${backBtn("backT","corner")}`;
+  const syncTimerUi=()=>{const v=$("playTimerVal"),mBtn=$("playTimerMinus"),pBtn=$("playTimerPlus"),nBtn=$("playTimerNone");if(v){v.textContent=playTimerMins>0?playTimerMins+"분":"제한 없음";v.classList.toggle("off",playTimerMins===0)}if(mBtn)mBtn.disabled=playTimerMins>0&&playTimerMins<=5;if(pBtn)pBtn.disabled=playTimerMins>=180;if(nBtn)nBtn.setAttribute("aria-pressed",playTimerMins===0)};
+  syncTimerUi();
+  $("playTimerMinus").onclick=()=>{sfx.tap();const base=playTimerMins>0?playTimerMins:playTimerLastMins;playTimerMins=clamp(base-5,5,180);playTimerLastMins=playTimerMins;syncTimerUi()};
+  $("playTimerPlus").onclick=()=>{sfx.tap();const base=playTimerMins>0?playTimerMins:playTimerLastMins;playTimerMins=clamp(base+5,5,180);playTimerLastMins=playTimerMins;syncTimerUi()};
+  $("playTimerNone").onclick=()=>{sfx.tap();if(playTimerMins===0){playTimerMins=clamp(playTimerLastMins||30,5,180)}else{playTimerLastMins=playTimerMins;playTimerMins=0}syncTimerUi()};
+  $("timerNextBtn").onclick=()=>{sfx.tap();showSlots()};
+  $("backT").onclick=showTitle}
 function slotInfo(n){const d=store.peek(n);if(!d)return null;const h=normalize(d);return{lvl:h.lvl,place:REGNAME[regionOf(h.x)],when:d.savedAt?new Date(d.savedAt).toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"}):"",eq:h.equip,look:h.look,char:h.char,name:h.name||"하루"}}
 function drawChar(cv,eq,look,wide=100,charId=s.char,dir="down",flip=false){const base=heroHD(eq,look,dir==="side"?"side":dir==="up",charId),H=heldWeapon(base,base,eq,dir);cv.width=wide;cv.height=H.height;const g=cv.getContext("2d");g.imageSmoothingEnabled=false;if(flip){g.translate(wide,0);g.scale(-1,1)}g.drawImage(H,H.ax-wide/2,0,wide,H.height,0,0,wide,H.height)}
 /* 저장 칸은 3개. */
@@ -18170,7 +18304,7 @@ function visibleSlots(){return[1,2,3]}
 function showSlots(){const o=$("overlay");
   o.innerHTML=`<p>어느 칸에서 모험할까요?</p><div class="outfits slots">${visibleSlots().map(n=>{const i=slotInfo(n);return`<button class="outfit slotcard" data-n="${n}"><b>${n}번 칸</b>${i?`<canvas></canvas>${esc(i.name)} Lv.${i.lvl}<small>${i.place}</small><small>${i.when}</small>`:'<span class="slotempty">비어 있어요</span><small>새 모험 시작</small>'}</button>`}).join("")}</div>${backBtn("backT","corner")}`;
   o.querySelectorAll(".slotcard").forEach(b=>{const n=Number(b.dataset.n),i=slotInfo(n),c=b.querySelector("canvas");if(c&&i)drawChar(c,i.eq,i.look,100,i.char);b.onclick=()=>{sfx.tap();store.use(n);const d=store.get();if(d){s=normalize(d);beginWorld()}else{const old={start:s.start,adaptive:s.adaptive,muted:s.muted,course:s.course};s=freshSave(old.start||1,0);if(old.course)s.course=old.course;s.adaptive=old.adaptive;s.muted=old.muted;s.musicTrack=draftMusicTrack();chooseChar()}}});
-  $("backT").onclick=showTitle}
+  $("backT").onclick=showPlayTimer}
 function chooseChar(afterChoose){if(typeof afterChoose!=="function")afterChoose=null;const o=$("overlay");let sel=0;const had=!!store.get();
   o.innerHTML=`<p>누구와 함께 모험할까요?</p><div class="outfits">${CHARS.map((f,i)=>`<button class="outfit" data-i="${i}" aria-pressed="${i===0}"><canvas width="64" height="64"></canvas>${f.n}</button>`).join("")}</div><p id="charSay" class="charsay">${CHARS[0].say}</p><label class="charname">이름 <input id="charName" maxlength="6" value="하루" autocomplete="off"></label>${had?`<p class="charsay warn">출발하면 ${slot}번 칸의 모험은 지워져요.</p>`:""}<div class="menu"><button class="big" id="go">출발!</button></div>${backBtn("backT","corner")}`;
   o.querySelectorAll(".outfit").forEach((b,i)=>{const ch=CHARS[i];drawChar(b.querySelector("canvas"),{body:ch.body,hat:ch.hat},ch.look,100,ch.id);
@@ -19171,7 +19305,7 @@ let quitGen=0,battleId=0;
 function askQuit(){const sh=$("sheet"),prev=mode;sh.hidden=false;
   sh.innerHTML=`<div class="quitbox"><h2>오늘 놀이를 끝낼까요?</h2><p>지금까지의 모험은 자동으로 저장돼요. 다음에 "이어서 하기"로 계속할 수 있어요.${prev==="battle"?" 지금 하던 싸움은 다음에 다시 해요.":""}</p><button class="big" id="quitNo">계속 놀기</button><button class="big dim quit-end" id="quitYes"><span aria-hidden="true">🌙</span> 저장하고 끝내기</button></div>`;
   $("quitYes").onclick=quitGame;$("quitNo").onclick=()=>{sh.hidden=true;if(prev==="shop")(shopReopen||openShop)();if(prev==="bag")drawBag();if(prev==="pets")drawPets()}}
-function quitGame(){gardenNote=null;closeGardenStatus();refundCook();closeMiniGames();arc=null;cook=null;$("mini").hidden=true;$("mini").innerHTML="";clearBossFx();setTimeout(()=>store.push(),50);quitGen++;battleId++;askKey=null;try{speechSynthesis.cancel()}catch(e){}
+function quitGame(){clearPlayTimer();gardenNote=null;closeGardenStatus();refundCook();closeMiniGames();arc=null;cook=null;$("mini").hidden=true;$("mini").innerHTML="";clearBossFx();setTimeout(()=>store.push(),50);quitGen++;battleId++;askKey=null;try{speechSynthesis.cancel()}catch(e){}
   B=null;vocabQuiz=null;vocabField=null;path=[];keys=[];dlgQueue=[];dlgDone=null;$("dialog").hidden=true;$("moninfo").hidden=true;$("panel").hidden=true;$("sheet").hidden=true;$("vocabOut").hidden=true;$("vocabTopBar").hidden=true;
   hero.moving=false;hero.tx=hero.x;hero.ty=hero.y;hero.px=hero.x;hero.py=hero.y;
   if(s.hp<=0){s.hp=maxHp();hero.x=hero.tx=hero.px=16;hero.y=hero.ty=hero.py=11}
@@ -19181,7 +19315,7 @@ const RESUME_KEY="haru-sumeok-resume";
 addEventListener("pagehide",()=>{if(mode!=="title"){refundCook();save();if(!testMode)try{sessionStorage.setItem(RESUME_KEY,String(slot))}catch(e){}}store.push()});
 function resumeAfterReload(){let n=0;try{n=Number(sessionStorage.getItem(RESUME_KEY))||0;sessionStorage.removeItem(RESUME_KEY)}catch(e){return false}if(!n||!store.peek(n))return false;store.use(n);s=normalize(store.get());$("overlay").hidden=true;beginWorld();return true}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){if(mode!=="title"&&!(cook&&!cook.done))save();store.push()}});
-function beginWorld(){gardenNote=null;questRouteCache={at:0};lastLesson=null;homeNews.clear();syncFreed();syncDuckUnlocks(true);refreshHomeSign();buildHero();paintMap();$("overlay").hidden=true;$("overlay").innerHTML="";{const ok=(x,y)=>passable(x,y)&&!blocksWalk(entityAt(x,y));/* 마을에서 막힌 자리면 예전처럼 광장으로, 넓힌 지역은 아주 가까운 빈자리나 그 지역 입구로, 나머지는 가장 가까운 빈자리로 */const R0=regionOf(s.x),[x,y]=ok(s.x,s.y)?[s.x,s.y]:gardenAt(s.x,s.y)>=0&&ok(GARDEN_POS.x-1,GARDEN_POS.y)?[GARDEN_POS.x-1,GARDEN_POS.y]:(R0>0&&(WG[R0]?nearestSpot(s.x,s.y,ok,1)||regEntry(R0):nearestSpot(s.x,s.y,ok)))||[5,10];hero.x=hero.tx=hero.px=x;hero.y=hero.ty=hero.py=y;path=[];goal=null}resetPetPos();lastReg=regionOf(hero.x);spawnMonsters();mode="map";$("dpad").classList.add("on");renderHud();fit();
+function beginWorld(){if(playTimerMins>0&&!playTimer)startPlayTimer(playTimerMins);gardenNote=null;questRouteCache={at:0};lastLesson=null;homeNews.clear();syncFreed();syncDuckUnlocks(true);refreshHomeSign();buildHero();paintMap();$("overlay").hidden=true;$("overlay").innerHTML="";{const ok=(x,y)=>passable(x,y)&&!blocksWalk(entityAt(x,y));/* 마을에서 막힌 자리면 예전처럼 광장으로, 넓힌 지역은 아주 가까운 빈자리나 그 지역 입구로, 나머지는 가장 가까운 빈자리로 */const R0=regionOf(s.x),[x,y]=ok(s.x,s.y)?[s.x,s.y]:gardenAt(s.x,s.y)>=0&&ok(GARDEN_POS.x-1,GARDEN_POS.y)?[GARDEN_POS.x-1,GARDEN_POS.y]:(R0>0&&(WG[R0]?nearestSpot(s.x,s.y,ok,1)||regEntry(R0):nearestSpot(s.x,s.y,ok)))||[5,10];hero.x=hero.tx=hero.px=x;hero.y=hero.ty=hero.py=y;path=[];goal=null}resetPetPos();lastReg=regionOf(hero.x);spawnMonsters();mode="map";$("dpad").classList.add("on");renderHud();fit();
   if(!s.introDone){s.introDone=true;save();dialog([
     ["달토끼","하루야, 큰일 났어! 수먹깨비가 마을의 숫자를 몽땅 먹어 버렸어."],
     ["달토끼","시계에도, 장터 가격표에도 숫자가 하나도 없어. 숫자를 되찾을 수 있는 건 계산 잘하는 너뿐이야!"],
@@ -19328,7 +19462,7 @@ const GARDEN_SEEDS={
 function gardenRollSell(d){const lo=d.sellMin??d.sell??200,hi=d.sellMax??d.sell??lo;return lo+ri(0,Math.max(0,Math.floor((hi-lo)/10)))*10}
 function gardenSellLabel(d){const lo=d.sellMin??d.sell??200,hi=d.sellMax??d.sell??lo;return lo===hi?won(lo):`${won(lo)}~${won(hi)} 랜덤`}
 const GARDEN_STAGES=["씨앗","새싹","꽃봉오리","열매"];
-let gardenSel=0,gardenNote=null;
+let gardenSel=0,gardenRowPick=-1,gardenNote=null;
 const gardenArtCache=new Map(),gardenUrlCache=new Map();
 
 function gardenInitCookSprites(){
@@ -19455,7 +19589,159 @@ function ensureGarden(o=s){
   g.plots=plots;
   g.harvested=Number.isFinite(Number(g.harvested))&&Number(g.harvested)>=0?Math.floor(Number(g.harvested)):0;
   g.earned=Number.isFinite(Number(g.earned))&&Number(g.earned)>=0?Math.floor(Number(g.earned)):0;
+  const rawRows=Array.isArray(g.rowHelpers)?g.rowHelpers:null;
+  const legacyHelper=typeof g.helper==="string"&&g.helper?g.helper:null;
+  const rowHelpers=[];
+  const seenKeys=new Set();
+  for(let r=0;r<GARDEN_MAP_ROWS;r++){
+    let k=rawRows&&typeof rawRows[r]==="string"&&rawRows[r]?rawRows[r]:null;
+    if(!rawRows&&r===0&&legacyHelper)k=legacyHelper;
+    if(k&&seenKeys.has(k))k=null;
+    if(k)seenKeys.add(k);
+    rowHelpers.push(k);
+  }
+  g.rowHelpers=rowHelpers;
+  g.helper=rowHelpers.find(Boolean)||null;
+  g.autoMode=g.autoMode==="cook"?"cook":"sell";
+  g.autoSeed=g.autoSeed==="same"||(typeof g.autoSeed==="string"&&GARDEN_SEEDS[g.autoSeed])?g.autoSeed:"same";
+  if(g.report&&(typeof g.report!=="object"||Array.isArray(g.report)))g.report=null;
   return g;
+}
+
+function gardenOpenRows(g=s&&s.garden){
+  const slots=g&&Number.isFinite(Number(g.slots))?clamp(Math.floor(Number(g.slots)),3,GARDEN_MAX):3;
+  return Math.ceil(slots/GARDEN_MAP_COLS);
+}
+
+function gardenHelperCandidates(){
+  return homeMates().filter(m=>!(!m.grown&&s.pet===m.kind));
+}
+
+function gardenRowHelpers(g=s&&s.garden){
+  const out=Array(GARDEN_MAP_ROWS).fill(null);
+  if(!g)return out;
+  const cands=gardenHelperCandidates();
+  const rows=Array.isArray(g.rowHelpers)?g.rowHelpers:(g.helper?[g.helper]:[]);
+  const openRows=gardenOpenRows(g);
+  const used=new Set();
+  for(let r=0;r<openRows;r++){
+    const key=rows[r];
+    if(!key||used.has(key))continue;
+    const m=cands.find(x=>x.key===key);
+    if(m){out[r]=m;used.add(key)}
+  }
+  return out;
+}
+
+function gardenActiveHelpers(g=s&&s.garden){
+  return gardenRowHelpers(g).map((mate,row)=>mate?{row,mate}:null).filter(Boolean);
+}
+
+function gardenHelperMate(g=s&&s.garden){
+  const active=gardenActiveHelpers(g);
+  return active.length?active[0].mate:null;
+}
+
+function gardenReportLine(rep){
+  if(!rep)return"";
+  const who=rep.helperName||"도우미 펫";
+  const parts=[];
+  if(rep.harvested>0){
+    const entries=Object.entries(rep.items||{});
+    const itemTxt=entries.length===1?`${entries[0][0]} ${entries[0][1]}개`:`작물 ${rep.harvested}개`;
+    if(rep.cooked>0&&rep.sold>0)parts.push(`${itemTxt} 수확(주방 ${rep.cooked}·판매 +${won(rep.earned)})`);
+    else if(rep.cooked>0)parts.push(`${itemTxt} 거둬 주방에 넣었어요`);
+    else parts.push(`${itemTxt} 거둬 +${won(rep.earned)} 벌었어요`);
+  }
+  if(rep.replanted>0)parts.push(`${rep.replanted}칸 다시 심었어요`);
+  if(rep.shortCoins)parts.push("돈이 모자라 일부는 못 심었어요");
+  else if(rep.rareFull)parts.push(`반짝 씨앗은 ${GARDEN_RARE_MAX}칸까지라 나머지는 비워 뒀어요`);
+  return parts.length?`🐾 ${who} 보고: ${parts.join(" · ")}`:"";
+}
+
+function gardenAutoWork(g=ensureGarden(),opts={}){
+  if(!g)return null;
+  const rowHelpers=gardenRowHelpers(g);
+  if(!rowHelpers.some(Boolean))return null;
+  let harvested=0,sold=0,cooked=0,earned=0,replanted=0,shortCoins=false,rareFull=false;
+  const items={};
+  const workers=[];
+  const noteWorker=m=>{if(m&&!workers.includes(m.ref.name))workers.push(m.ref.name)};
+  const harvestedSlots=[];
+  for(let i=0;i<g.slots;i++){
+    const row=Math.floor(i/GARDEN_MAP_COLS);
+    const rh=rowHelpers[row];
+    if(!rh)continue;
+    const p=g.plots[i];
+    if(!p||!p.seed||!GARDEN_SEEDS[p.seed]||p.stage<3)continue;
+    const seedId=p.seed,d=GARDEN_SEEDS[seedId],fn=gardenFruitName(seedId);
+    let didCook=false;
+    if(g.autoMode==="cook"&&d.ing){
+      const room=ingCap(d.ing)-ingHave(d.ing);
+      if(room>=d.yield){addIng(d.ing,d.yield);cooked++;didCook=true}
+    }
+    if(!didCook){
+      const price=gardenRollSell(d);
+      s.coins+=price;g.earned+=price;earned+=price;sold++;
+    }
+    p.seed=null;p.stage=0;p.prog=0;
+    g.harvested++;harvested++;
+    items[fn]=(items[fn]||0)+1;
+    noteWorker(rh);
+    harvestedSlots.push({i,prevSeed:seedId,rh});
+  }
+  const tryPlant=(idx,seedId,rh)=>{
+    const p=g.plots[idx],d=GARDEN_SEEDS[seedId];
+    if(!p||p.seed||!d)return false;
+    if(d.rare&&gardenHasRare(g)){rareFull=true;return false}
+    if(s.coins<d.price){shortCoins=true;return false}
+    s.coins-=d.price;p.seed=seedId;p.stage=0;p.prog=0;replanted++;noteWorker(rh);return true;
+  };
+  if(g.autoSeed==="same"){
+    for(const h of harvestedSlots)tryPlant(h.i,h.prevSeed,h.rh);
+  }else if(GARDEN_SEEDS[g.autoSeed]){
+    for(let i=0;i<g.slots;i++){
+      const rh=rowHelpers[Math.floor(i/GARDEN_MAP_COLS)];
+      if(rh&&!g.plots[i].seed)tryPlant(i,g.autoSeed,rh);
+    }
+  }
+  if(!harvested&&!replanted&&!shortCoins)return null;
+  const prev=g.report&&g.report.unseen&&!opts.fresh?g.report:null;
+  const mergedItems=prev?{...prev.items}:{};
+  for(const [k,v] of Object.entries(items))mergedItems[k]=(mergedItems[k]||0)+v;
+  const whoName=workers.length>1?`${workers[0]} 외 ${workers.length-1}마리`:(workers[0]||gardenHelperMate(g)?.ref.name||"도우미 펫");
+  const rep={
+    at:Date.now(),
+    helperName:whoName,
+    harvested:(prev?prev.harvested:0)+harvested,
+    sold:(prev?prev.sold:0)+sold,
+    cooked:(prev?prev.cooked:0)+cooked,
+    earned:(prev?prev.earned:0)+earned,
+    replanted:(prev?prev.replanted:0)+replanted,
+    shortCoins:shortCoins||!!(prev&&prev.shortCoins),
+    rareFull:rareFull||!!(prev&&prev.rareFull),
+    items:mergedItems,
+    unseen:!opts.seen
+  };
+  g.report=rep;
+  return rep;
+}
+
+function gardenSparrowSprite(flap){
+  const ck="garden-sparrow-"+(flap?1:0);
+  if(gardenArtCache.has(ck))return gardenArtCache.get(ck);
+  const c=mk(16,14,d=>{
+    d.R(1,7,3,2,"#5a3822");d.R(0,6,2,1,"#5a3822");
+    d.R(4,5,7,5,"#8a5632");d.R(5,4,5,1,"#8a5632");
+    d.R(5,8,6,2,"#f4e6cf");d.R(6,10,4,1,"#f4e6cf");
+    d.R(9,3,4,4,"#734426");d.R(10,5,2,2,"#ffffff");d.P(11,4,"#1a1216");
+    d.R(13,5,2,1,"#f2b632");d.P(13,6,"#f2b632");
+    if(flap){d.R(5,1,4,4,"#5c361e");d.R(4,2,2,2,"#5c361e")}
+    else{d.R(5,6,5,3,"#5c361e");d.R(4,7,2,2,"#5c361e")}
+    d.R(7,11,1,2,"#c98434");d.R(9,11,1,2,"#c98434");
+  });
+  gardenArtCache.set(ck,c);
+  return c;
 }
 
 function gardenAt(x,y){
@@ -19503,14 +19789,20 @@ function gardenSummary(){
 }
 
 function gardenHudBtn(){
+  const g=s&&s.garden;
   const sum=gardenSummary();
-  if(!sum.planted)return"";
+  const active=gardenActiveHelpers(g);
+  const hasHelper=active.length>0;
+  if(g&&g.report&&g.report.unseen)return`<button class="smallbtn garden-hud ripe" id="gardenHudBtn" type="button" aria-label="텃밭 수확 보고 보기">🐾 텃밭 보고!</button>`;
+  if(!sum.planted&&!hasHelper)return"";
   if(sum.ripe>0)return`<button class="smallbtn garden-hud ripe" id="gardenHudBtn" type="button" aria-label="텃밭 상태 보기">🌱 텃밭 다 자랐어요!</button>`;
-  return`<button class="smallbtn garden-hud" id="gardenHudBtn" type="button" aria-label="텃밭 상태 보기">🌱 텃밭 <b>${sum.minProg}/${GARDEN_MAX_PT}</b></button>`;
+  if(!sum.planted&&hasHelper)return`<button class="smallbtn garden-hud" id="gardenHudBtn" type="button" aria-label="텃밭 상태 보기">🐾 ${active.length>1?`도우미 ${active.length}마리`:esc(active[0].mate.ref.name)} 텃밭</button>`;
+  return`<button class="smallbtn garden-hud" id="gardenHudBtn" type="button" aria-label="텃밭 상태 보기">${hasHelper?"🐾":"🌱"} 텃밭 <b>${sum.minProg}/${GARDEN_MAX_PT}</b></button>`;
 }
 
 function openGardenStatus(){
-  ensureGarden();
+  const g=ensureGarden();
+  if(g&&g.report&&g.report.unseen){g.report.unseen=false;save();renderHud()}
   const pop=$("gardenPop");
   if(!pop)return;
   pop.hidden=false;
@@ -19525,7 +19817,10 @@ function closeGardenStatus(){
 function renderGardenStatus(){
   const pop=$("gardenPop");
   if(!pop||pop.hidden)return;
+  const g=ensureGarden();
   const sum=gardenSummary();
+  const active=gardenActiveHelpers(g);
+  const hasHelper=active.length>0;
   const cells=sum.plots.map((p,i)=>{
     if(!p.seed){
       return`<div class="gpop-cell empty"><img src="${gardenArtUrl("garden-soil-dry",32)}" alt=""><b>${i+1}번 빈 밭</b><small>비어 있어요</small></div>`;
@@ -19535,10 +19830,15 @@ function renderGardenStatus(){
     const sub=ripe?"다 자랐어요!":`${p.prog}/${GARDEN_MAX_PT}`;
     return`<div class="gpop-cell${ripe?" ripe":""}"><img src="${gardenPlotIcon(p)}" alt=""><b>${esc(label)}</b><small>${esc(sub)}</small><div class="gpop-bar"><i style="width:${pct}%"></i></div></div>`;
   }).join("");
-  const popNote=sum.ripe>0
-    ?`텃밭에 가서 거둬요! 깨비를 이길 때마다 조금씩 자라요(10마리면 다 자라요). (${sum.planted}/${sum.slots}칸 심음)`
-    :`깨비를 이기면 쑥쑥 자라요! 10마리 이기면 다 자라요. (${sum.planted}/${sum.slots}칸 심음)`;
-  pop.innerHTML=`<div class="gpop-card"><div class="gpop-head"><h3>🌱 텃밭 상태</h3><span class="gpop-badge">다 자란 밭 ${sum.ripe}개</span><button class="gpop-close" id="gardenPopClose" type="button">닫기</button></div>`
+  const helperListTxt=active.map(a=>`${a.row+1}줄 ${esc(a.mate.ref.name)}`).join(" · ");
+  const helperNote=hasHelper?`줄별 도우미(${helperListTxt})가 맡은 줄이 다 자라면 자동으로 ${g.autoMode==="cook"?"주방에 넣고":"팔고"} ${g.autoSeed==="same"?"같은 씨앗을":GARDEN_SEEDS[g.autoSeed].n+"을(를)"} 다시 심어요. `:"";
+  const popNote=helperNote+(sum.ripe>0
+    ?`텃밭에 가서 거둬요! (${sum.planted}/${sum.slots}칸 심음)`
+    :`깨비를 이기면 쑥쑥 자라요! 10마리 이기면 다 자라요. (${sum.planted}/${sum.slots}칸 심음)`);
+  const repLine=g&&g.report?gardenReportLine(g.report):"";
+  const repHtml=repLine?`<div class="garden-report" style="margin-bottom:10px"><span>${esc(repLine)}</span></div>`:"";
+  pop.innerHTML=`<div class="gpop-card"><div class="gpop-head"><h3>${hasHelper?"🐾":"🌱"} 텃밭 상태</h3><span class="gpop-badge">${hasHelper?(active.length>1?`도우미 ${active.length}마리`:`도우미 ${esc(active[0].mate.ref.name)}`):`다 자란 밭 ${sum.ripe}개`}</span><button class="gpop-close" id="gardenPopClose" type="button">닫기</button></div>`
+    +repHtml
     +`<p class="gpop-note">${popNote}</p>`
     +`<div class="gpop-grid">${cells}</div></div>`;
   $("gardenPopClose").onclick=()=>{sfx.tap();closeGardenStatus()};
@@ -19569,11 +19869,21 @@ function gardenGrow(pt){
     changed=true;
     if(prevStage<3&&p.stage===3&&!firstRipe)firstRipe=p.seed;
   }
+  const helper=gardenHelperMate(s.garden);
+  let autoRep=null;
+  if(helper&&(firstRipe||s.garden.plots.some(p=>p&&p.seed&&p.stage>=3))){
+    autoRep=gardenAutoWork(s.garden);
+    if(autoRep){changed=true;save()}
+  }
   if(changed){
     renderHud();
     renderGardenStatus();
   }
-  if(firstRipe){
+  if(autoRep){
+    const msg=gardenReportLine(autoRep);
+    if(mode==="battle")gardenNote=msg;
+    else toast(msg);
+  }else if(firstRipe){
     const msg=`텃밭에 ${josa(gardenFruitName(firstRipe),"이","가")} 열렸어요! 거두러 가요`;
     if(mode==="battle"){if(!gardenNote)gardenNote=msg}
     else toast(msg);
@@ -19894,6 +20204,110 @@ function gardenDrawActors(add,cx,cy,now){
     else if(st===2)add(gardenArt("garden-stage-bud",20),ax,ay,{noshadow:true,bob:RM?0:Math.sin(now/600+i)*.35});
     else add(gardenArt("garden-crop-"+p.seed,22),ax,ay,{noshadow:true,bob:RM?0:Math.sin(now/480+i)*.5});
   }
+  const rowHelpers=gardenRowHelpers(g);
+  const hasAnyHelper=rowHelpers.some(Boolean);
+  const openRows=gardenOpenRows(g);
+  if(hasAnyHelper){
+    const gx0=GARDEN_POS.x,gy0=GARDEN_POS.y,gx1=gx0+GARDEN_POS.cols;
+    const cw=GARDEN_POS.cols/GARDEN_MAP_COLS,ch=(GARDEN_POS.rows-0.52)/GARDEN_MAP_ROWS,y0=gy0+0.36;
+    const rowY=r=>y0+(r+0.55)*ch;
+    const rowEvents=Array(GARDEN_MAP_ROWS).fill(null);
+    if(!RM){
+      const flock=[
+        {period:9400,off:0,fromSide:1},
+        {period:10600,off:3100,fromSide:-1},
+        {period:11800,off:6200,fromSide:1}
+      ];
+      for(let si=0;si<flock.length;si++){
+        const f=flock[si];
+        const tNow=now+f.off;
+        const wave=Math.floor(tNow/f.period);
+        const cyc=tNow%f.period;
+        const r=(wave+si)%openRows;
+        const col=(wave*2+si)%GARDEN_MAP_COLS;
+        const landX=gx0+(col+0.5)*cw-0.35;
+        const landY=rowY(r)-0.18;
+        const guarded=!!rowHelpers[r];
+        const startX=f.fromSide>0?gx1+1.8:gx0-1.8;
+        const startY=gy0-1.3-(si%2)*0.45;
+        if(cyc<1350){
+          // 참새가 해당 줄로 날아듦
+          const t=cyc/1350;
+          const sx=startX+(landX-startX)*t;
+          const sy=startY+(landY-startY)*t-Math.sin(t*Math.PI)*0.55;
+          add(gardenSparrowSprite(Math.floor(now/90+si)%2),sx,sy,{sc:1.1,flip:f.fromSide>0,noshadow:t<0.78,bob:Math.sin(now/85+si)*1.5});
+        }else if(guarded&&cyc<2250){
+          // 줄에 내려앉아 쪼는 중 · 해당 줄 펫이 발견!
+          const peck=Math.sin((cyc-1350)/105+si)>0?1.5:0;
+          add(gardenSparrowSprite(0),landX,landY,{sc:1.1,flip:f.fromSide>0,bob:peck});
+          if(!rowEvents[r]||rowEvents[r].prio<2)rowEvents[r]={phase:"alert",prio:2,landX,t:(cyc-1350)/900};
+        }else if(guarded&&cyc<4450){
+          // 해당 줄 펫이 달려들어 참새를 쫓아냄
+          const t=(cyc-2250)/2200;
+          if(!rowEvents[r]||rowEvents[r].prio<3)rowEvents[r]={phase:"chase",prio:3,landX,t};
+          const ft=Math.max(0,(t-0.16)/0.84);
+          const escDir=landX<gx0+GARDEN_POS.cols/2?-1:1;
+          const sx=landX+escDir*2.8*ft;
+          const sy=landY-2.5*ft-Math.sin(ft*Math.PI)*0.45;
+          if(ft<1)add(gardenSparrowSprite(Math.floor(now/65+si)%2),sx,sy,{sc:1.1,flip:escDir<0,noshadow:ft>0.1,story:ft<0.5?"짹!":"",bob:Math.sin(now/60+si)*2});
+
+        }else if(!guarded&&cyc<4200){
+          // 펫이 없는 줄은 참새가 여유롭게 쪼다가 날아감
+          const peck=Math.sin((cyc-1350)/120+si)>0?1.5:0;
+          add(gardenSparrowSprite(0),landX,landY,{sc:1.1,flip:f.fromSide>0,bob:peck});
+        }else if(!guarded&&cyc<5600){
+          const ft=(cyc-4200)/1400;
+          const sx=landX+(f.fromSide>0?-2.4:2.4)*ft;
+          const sy=landY-2.2*ft;
+          add(gardenSparrowSprite(Math.floor(now/85+si)%2),sx,sy,{sc:1.1,flip:f.fromSide>0,noshadow:true,bob:Math.sin(now/80+si)*1.5});
+        }
+      }
+    }
+    if(!window._gardenPetPos)window._gardenPetPos=Array.from({length:GARDEN_MAP_ROWS},()=>({x:null,dir:-1,lastNow:0}));
+    const minX=gx0+0.25,homeX=gx1+0.1;
+    for(let r=0;r<openRows;r++){
+      const helper=rowHelpers[r];
+      if(!helper)continue;
+      const st=window._gardenPetPos[r];
+      if(st.x===null||st.x<minX||st.x>homeX+0.2){st.x=homeX;st.lastNow=now}
+      const dt=st.lastNow?clamp((now-st.lastNow)/1000,0,0.1):0;
+      st.lastNow=now;
+      const py=rowY(r);
+      let pFlip=true,pMove=false,pBob=0,pBubble="",pStory="";
+      const ev=rowEvents[r];
+      if(!RM){
+        if(ev&&ev.phase==="alert"){
+          // 제자리에서 참새를 발견하고 경계
+          pFlip=ev.landX<st.x;pMove=false;
+          pBob=-Math.abs(Math.sin(ev.t*Math.PI*3))*5;
+          pBubble="!";
+        }else if(ev&&ev.phase==="chase"){
+          // 참새가 앉은 자리로 달려가 훠이! 내쫓기
+          const targetX=clamp(ev.landX,minX,homeX);
+          const dx=targetX-st.x;
+          const step=Math.min(Math.abs(dx),4.2*dt);
+          if(Math.abs(dx)>0.04){st.x+=Math.sign(dx)*step;st.dir=dx<0?-1:1}
+          pFlip=dx<-0.02?true:(dx>0.02?false:st.dir<0);
+          pMove=true;
+          pBob=-Math.abs(Math.sin(now/80+r))*5.5;
+          pStory="훠이!";
+        }else if(Math.abs(homeX-st.x)>0.04){
+          // 내쫓은 뒤 원래 지키던 자리로 자연스럽게 복귀
+          const dx=homeX-st.x;
+          const step=Math.min(Math.abs(dx),2.2*dt);
+          st.x+=Math.sign(dx)*step;
+          pFlip=dx<0;pMove=true;
+          pBob=-Math.abs(Math.sin(now/160+r))*2.2;
+        }else{
+          // 밭 옆 제자리에서 가만히 지켜보기
+          st.x=homeX;st.dir=-1;
+          pFlip=true;pMove=false;
+          pBob=Math.sin(now/480+r)*0.45;
+        }
+      }
+      add(petPose(helper.kind,helper.st,pMove,now),st.x,py,{sc:ACTOR_SCALE*0.84,flip:pFlip,tag:"pet",bob:pBob,bubble:pBubble,story:pStory});
+    }
+  }
 }
 
 function gardenDrawOverlay(cx,cy,now){
@@ -19943,7 +20357,7 @@ function openGarden(){
   const g=ensureGarden();
   const ripe=g.plots.findIndex(p=>p.seed&&p.stage===3);
   const empty=g.plots.findIndex(p=>!p.seed);
-  gardenSel=ripe>=0?ripe:empty>=0?empty:0;
+  gardenSel=ripe>=0?ripe:empty>=0?empty:0;gardenRowPick=-1;
   shopReopen=openGarden;mode="shop";
   $("dpad").classList.remove("on");path=[];keys=[];hero.moving=false;
   const sh=$("sheet");sh.hidden=false;sh.scrollTop=0;renderHud();
@@ -19957,66 +20371,107 @@ function closeGarden(){
 function renderGarden(){
   const g=ensureGarden(),sh=$("sheet");
   gardenSel=clamp(gardenSel,0,g.slots-1);
+  const openRows=gardenOpenRows(g);
+  if(gardenRowPick>=openRows)gardenRowPick=-1;
   const top=sh.scrollTop;
+  const cands=gardenHelperCandidates(),rowHelpers=gardenRowHelpers(g),active=gardenActiveHelpers(g);
+  const hasHelper=active.length>0;
+  if(g.report&&g.report.unseen){g.report.unseen=false;save();renderHud()}
 
-  let gridHtml="";
-  for(let i=0;i<GARDEN_MAX;i++){
-    if(i>=g.slots){
-      gridHtml+=`<button class="garden-plot dim" type="button" disabled><img src="${gardenArtUrl("map-vil-garden-locked",32)}" alt=""><b>잠긴 밭</b><small>아직 풀밭</small></button>`;
-      continue;
+  let boardHtml="";
+  for(let r=0;r<GARDEN_MAP_ROWS;r++){
+    const rowOpen=r<openRows;
+    const rh=rowOpen?rowHelpers[r]:null;
+    const petSel=gardenRowPick===r;
+    let petCell="";
+    if(!rowOpen){
+      petCell=`<button class="garden-row-pet dim" type="button" disabled><b>${r+1}줄</b><small>잠김</small></button>`;
+    }else if(rh){
+      petCell=`<button class="garden-row-pet on${petSel?" sel":""}" type="button" data-gpickrow="${r}" aria-pressed="${petSel}"><img src="${petSprite(rh.kind,rh.st).toDataURL()}" alt=""><b>${esc(rh.ref.name)}</b><small>${r+1}줄 지킴</small></button>`;
+    }else{
+      petCell=`<button class="garden-row-pet${petSel?" sel":""}" type="button" data-gpickrow="${r}" aria-pressed="${petSel}"><b>🐾 ${r+1}줄</b><small>+ 펫 배치</small></button>`;
     }
-    const p=g.plots[i],sel=i===gardenSel,ripe=!!(p.seed&&p.stage===3);
-    let name="빈 밭",sub="심어 봐요";
-    if(p.seed&&GARDEN_SEEDS[p.seed]){
-      const d=GARDEN_SEEDS[p.seed];
-      name=ripe?gardenFruitName(p.seed):`${d.n} · ${GARDEN_STAGES[p.stage]}`;
-      sub=ripe?"다 자랐어요!":`${p.prog}/${GARDEN_MAX_PT}`;
+    let cellsHtml="";
+    for(let c=0;c<GARDEN_MAP_COLS;c++){
+      const i=r*GARDEN_MAP_COLS+c;
+      if(i>=g.slots){
+        cellsHtml+=`<button class="garden-plot dim" type="button" disabled><img src="${gardenArtUrl("map-vil-garden-locked",32)}" alt=""><b>잠긴 밭</b><small>아직 풀밭</small></button>`;
+        continue;
+      }
+      const p=g.plots[i],sel=gardenRowPick<0&&i===gardenSel,ripe=!!(p.seed&&p.stage===3);
+      let name="빈 밭",sub="심어 봐요",barHtml="";
+      if(p.seed&&GARDEN_SEEDS[p.seed]){
+        const d=GARDEN_SEEDS[p.seed],pct=Math.round(p.prog/GARDEN_MAX_PT*100);
+        name=ripe?gardenFruitName(p.seed):d.n;
+        sub=ripe?"수확 가능!":`${p.prog}/${GARDEN_MAX_PT}`;
+        barHtml=`<span class="garden-mini-bar"><i style="width:${pct}%"></i></span>`;
+      }
+      cellsHtml+=`<button class="garden-plot${sel?" sel":""}${ripe?" ripe":""}" type="button" data-gplot="${i}" aria-pressed="${sel}"><img src="${gardenPlotIcon(p)}" alt=""><b>${esc(name)}</b>${barHtml}<small>${esc(sub)}</small></button>`;
     }
-    gridHtml+=`<button class="garden-plot${sel?" sel":""}${ripe?" ripe":""}" type="button" data-gplot="${i}" aria-pressed="${sel}"><img src="${gardenPlotIcon(p)}" alt=""><b>${esc(name)}</b><small>${esc(sub)}</small></button>`;
+    boardHtml+=`<div class="garden-row-strip">${petCell}${cellsHtml}</div>`;
   }
 
-  const p=g.plots[gardenSel];
-  let detailHtml="";
-  if(!p.seed){
-    const hasRare=gardenHasRare(g),rareCnt=gardenRareCount(g);
-    const seedCard=id=>{
-      const d=GARDEN_SEEDS[id],short=d.price-s.coins,rareBlock=!!(d.rare&&hasRare);
-      const sellTxt=gardenSellLabel(d);
-      const desc=d.ing?`거두면 ${gardenFruitName(id)} ${d.yield}개 또는 팔기 ${sellTxt}`:`팔기 ${sellTxt} · 이 열매는 팔 수만 있어요`;
-      let btnHtml="";
-      if(rareBlock)btnHtml=`<button type="button" disabled>${GARDEN_RARE_MAX}칸 가득 찼어요</button>`;
-      else if(short>0)btnHtml=`<button type="button" class="dim" data-gplant="${id}">${won(short)} 모자라요</button>`;
-      else btnHtml=`<button type="button" data-gplant="${id}">${d.n} 심기 · ${won(d.price)}</button>`;
-      return `<div class="shopitem"><img src="${gardenArtUrl("garden-crop-"+id,0)}" alt=""><span class="shopname">${d.n}<small>${desc}</small></span>${btnHtml}</div>`;
-    };
-    const commons=Object.keys(GARDEN_SEEDS).filter(id=>!GARDEN_SEEDS[id].rare);
-    const rares=Object.keys(GARDEN_SEEDS).filter(id=>GARDEN_SEEDS[id].rare);
-    detailHtml=`<div class="shopitem garden-detail"><img src="${gardenArtUrl("garden-soil-dry",32)}" alt=""><span class="shopname">${gardenSel+1}번 밭 · 빈 밭<small>무엇을 심을까요?</small></span></div>`
-      +`<div class="shopgrid">${commons.map(seedCard).join("")}</div>`
-      +`<h3 class="garden-seed-sub">반짝 씨앗 (${rareCnt}/${GARDEN_RARE_MAX}칸 심음 · 특별한 요리 재료 · 팔면 돈도 많이 생겨요)</h3>`
-      +(hasRare?`<p class="garden-note">반짝 씨앗은 한 번에 ${GARDEN_RARE_MAX}칸까지 심어요</p>`:'')
-      +`<div class="shopgrid">${rares.map(seedCard).join("")}</div>`;
-  }else if(p.stage<3){
-    const d=GARDEN_SEEDS[p.seed],rem=Math.max(1,GARDEN_MAX_PT-p.prog),pct=Math.round(p.prog/GARDEN_MAX_PT*100);
-    detailHtml=`<div class="shopitem garden-detail"><img src="${gardenPlotIcon(p)}" alt=""><span class="shopname">${gardenSel+1}번 밭 · ${d.n} (${GARDEN_STAGES[p.stage]})<small>${p.prog}/${GARDEN_MAX_PT}점 · 문제를 ${rem}번 더 맞히면 다 자라요</small></span></div>`
-      +`<div class="garden-bar" aria-label="성장 ${p.prog}/${GARDEN_MAX_PT}"><i style="width:${pct}%"></i></div>`;
+  let contextHtml="";
+  if(gardenRowPick>=0){
+    const r=gardenRowPick,cur=rowHelpers[r];
+    const startPlot=r*GARDEN_MAP_COLS+1,endPlot=Math.min(g.slots,(r+1)*GARDEN_MAP_COLS);
+    const petBtns=`<button type="button" class="garden-pet-btn" data-grow="${r}" data-ghelper="" aria-pressed="${!cur}">배치 해제</button>`
+      +cands.map(m=>{
+        const otherRow=rowHelpers.findIndex((x,idx)=>idx!==r&&x&&x.key===m.key);
+        const tag=otherRow>=0?`${otherRow+1}줄`:(m.grown?"집 펫":PET_STAGE[m.st].n);
+        return`<button type="button" class="garden-pet-btn" data-grow="${r}" data-ghelper="${esc(m.key)}" aria-pressed="${!!(cur&&cur.key===m.key)}"><img src="${petSprite(m.kind,m.st).toDataURL()}" alt=""><span>${esc(m.ref.name)}</span><small>${tag}</small></button>`;
+      }).join("");
+    contextHtml=`<div class="garden-picker-head"><h3>🐾 ${r+1}번 줄 (${startPlot}~${endPlot}칸) 도우미 펫</h3><button type="button" class="garden-picker-close" id="gardenPickerClose">밭 보기</button></div>`
+      +(cands.length
+        ?`<p class="garden-note" style="margin:0 0 8px">이 줄에 배치된 펫이 참새를 쫓아내고 다 자란 작물을 자동으로 거둬요.</p><div class="garden-helper-pets">${petBtns}</div>`
+        :`<p class="garden-note" style="margin:0">배치할 수 있는 펫이 아직 없어요. 펫을 키우거나 동행 중인 펫을 쉬게 하면 배치할 수 있어요.</p>`);
   }else{
-    const d=GARDEN_SEEDS[p.seed],fn=gardenFruitName(p.seed),sellTxt=gardenSellLabel(d);
-    if(!d.ing){
-      detailHtml=`<div class="shopitem garden-detail"><img src="${gardenPlotIcon(p)}" alt=""><span class="shopname">${gardenSel+1}번 밭 · ${fn} (${GARDEN_STAGES[3]})<small>다 자랐어요! 거둬요</small></span></div>`
-        +`<p class="garden-note">이 열매는 팔 수만 있어요</p>`
-        +`<div class="garden-btns"><button class="big blue" type="button" data-gharvest="sell">팔기 (${sellTxt})</button></div>`;
+    const p=g.plots[gardenSel];
+    if(!p.seed){
+      const hasRare=gardenHasRare(g),rareCnt=gardenRareCount(g);
+      const seedCard=id=>{
+        const d=GARDEN_SEEDS[id],short=d.price-s.coins,rareBlock=!!(d.rare&&hasRare);
+        const sellTxt=gardenSellLabel(d);
+        const desc=d.ing?`거두면 ${gardenFruitName(id)} ${d.yield}개 또는 팔기 ${sellTxt}`:`팔기 ${sellTxt} · 이 열매는 팔 수만 있어요`;
+        let btnHtml="";
+        if(rareBlock)btnHtml=`<button type="button" disabled>${GARDEN_RARE_MAX}칸 가득 찼어요</button>`;
+        else if(short>0)btnHtml=`<button type="button" class="dim" data-gplant="${id}">${won(short)} 모자라요</button>`;
+        else btnHtml=`<button type="button" data-gplant="${id}">${d.n} 심기 · ${won(d.price)}</button>`;
+        return `<div class="shopitem"><img src="${gardenArtUrl("garden-crop-"+id,0)}" alt=""><span class="shopname">${d.n}<small>${desc}</small></span>${btnHtml}</div>`;
+      };
+      const commons=Object.keys(GARDEN_SEEDS).filter(id=>!GARDEN_SEEDS[id].rare);
+      const rares=Object.keys(GARDEN_SEEDS).filter(id=>GARDEN_SEEDS[id].rare);
+      contextHtml=`<div class="shopitem garden-detail"><img src="${gardenArtUrl("garden-soil-dry",32)}" alt=""><span class="shopname">${gardenSel+1}번 밭 · 빈 밭<small>무엇을 심을까요?</small></span></div>`
+        +`<div class="shopgrid">${commons.map(seedCard).join("")}</div>`
+        +`<h3 class="garden-seed-sub">반짝 씨앗 (${rareCnt}/${GARDEN_RARE_MAX}칸 심음 · 특별한 요리 재료 · 팔면 돈도 많이 생겨요)</h3>`
+        +(hasRare?`<p class="garden-note">반짝 씨앗은 한 번에 ${GARDEN_RARE_MAX}칸까지 심어요</p>`:'')
+        +`<div class="shopgrid">${rares.map(seedCard).join("")}</div>`;
+    }else if(p.stage<3){
+      const d=GARDEN_SEEDS[p.seed],rem=Math.max(1,GARDEN_MAX_PT-p.prog),pct=Math.round(p.prog/GARDEN_MAX_PT*100);
+      contextHtml=`<div class="shopitem garden-detail"><img src="${gardenPlotIcon(p)}" alt=""><span class="shopname">${gardenSel+1}번 밭 · ${d.n} (${GARDEN_STAGES[p.stage]})<small>${p.prog}/${GARDEN_MAX_PT}점 · 문제를 ${rem}번 더 맞히면 다 자라요</small></span></div>`
+        +`<div class="garden-bar" aria-label="성장 ${p.prog}/${GARDEN_MAX_PT}"><i style="width:${pct}%"></i></div>`;
     }else{
-      const room=ingCap(d.ing)-ingHave(d.ing),full=room<d.yield;
-      detailHtml=`<div class="shopitem garden-detail"><img src="${gardenPlotIcon(p)}" alt=""><span class="shopname">${gardenSel+1}번 밭 · ${fn} (${GARDEN_STAGES[3]})<small>다 자랐어요! 거둬요</small></span></div>`
-        +(full?'<p class="garden-note">주방 재료함이 꽉 찼어요. 요리하거나 팔아요</p>':'')
-        +`<div class="garden-btns"><button class="big${full?" dim":""}" type="button" data-gharvest="cook" ${full?"disabled":""}>주방에 넣기 (${fn} ${d.yield}개)</button><button class="big blue" type="button" data-gharvest="sell">팔기 (${sellTxt})</button></div>`;
+      const d=GARDEN_SEEDS[p.seed],fn=gardenFruitName(p.seed),sellTxt=gardenSellLabel(d);
+      if(!d.ing){
+        contextHtml=`<div class="shopitem garden-detail"><img src="${gardenPlotIcon(p)}" alt=""><span class="shopname">${gardenSel+1}번 밭 · ${fn} (${GARDEN_STAGES[3]})<small>다 자랐어요! 거둬요</small></span></div>`
+          +`<p class="garden-note">이 열매는 팔 수만 있어요</p>`
+          +`<div class="garden-btns"><button class="big" type="button" data-gharvest="sell">팔아서 돈 받기 (${sellTxt})</button></div>`;
+      }else{
+        const have=ingHave(d.ing),cap=ingCap(d.ing),room=cap-have,full=room<d.yield;
+        contextHtml=`<div class="shopitem garden-detail"><img src="${gardenPlotIcon(p)}" alt=""><span class="shopname">${gardenSel+1}번 밭 · ${fn} (${GARDEN_STAGES[3]})<small>다 자랐어요! 어떻게 할까요? (주방 ${have}/${cap})</small></span></div>`
+          +`<div class="garden-btns">`
+          +(full
+            ?`<button class="big dim" type="button" disabled>주방에 넣기 (꽉 찼어요 · ${have}/${cap})</button>`
+            :`<button class="big" type="button" data-gharvest="cook">주방에 넣기 (+${d.yield}개)</button>`)
+          +`<button class="big blue" type="button" data-gharvest="sell">팔아서 돈 받기 (${sellTxt})</button>`
+          +`</div>`;
+      }
     }
   }
 
   let expandBtn="";
   if(g.slots>=GARDEN_MAX){
-    expandBtn=`<button class="big dim" type="button" disabled>밭을 다 늘렸어요</button>`;
+    expandBtn=`<p class="garden-note" style="margin:2px 0 0">모든 밭(${GARDEN_MAX}칸)이 열렸어요!</p>`;
   }else{
     const cost=GARDEN_EXPAND[g.slots+1],short=cost-s.coins;
     expandBtn=short>0
@@ -20024,17 +20479,50 @@ function renderGarden(){
       :`<button class="big blue" type="button" id="gardenExpand">밭 늘리기 · ${won(cost)}</button>`;
   }
 
-  sh.innerHTML=`<div class="shophead">${backBtn("gardenClose")}<h2>하루의 작은 텃밭</h2></div>`
-    +`<p>씨앗을 심어요. 깨비를 10마리 이기면 다 자라요! (${g.slots}/${GARDEN_MAX}칸 열림)</p>`
-    +`<p class="moneyline">내 돈 <span class="coin"></span> <b>${won(s.coins)}</b></p>`
-    +`<div class="garden-body"><div class="garden-left"><div class="garden-grid">${gridHtml}</div><div class="garden-footer">${expandBtn}</div></div><div class="garden-panel">${detailHtml}</div></div>`;
+  const canWorkNow=g.plots.some((x,i)=>{const rh=rowHelpers[Math.floor(i/GARDEN_MAP_COLS)];return rh&&((x.seed&&x.stage>=3)||(g.autoSeed!=="same"&&!x.seed))});
+  const repText=g.report?gardenReportLine(g.report):"";
+  const autoCardHtml=`<section class="garden-helper" style="margin:0">`
+    +`<div class="garden-helper-head"><h3>🐾 자동 돌보기 설정</h3><span class="garden-helper-badge${hasHelper?" on":""}">${hasHelper?`${active.length}/${openRows}줄 지키는 중`:"왼쪽 줄 버튼을 눌러 펫 배치"}</span></div>`
+    +(hasHelper?`<div class="garden-helper-opts" style="padding-top:4px;border-top:none">`
+      +`<div class="garden-helper-opt"><span>수확 시</span><span class="mini-seg"><button type="button" data-gmode="sell" aria-pressed="${g.autoMode==="sell"}">팔아서 돈 받기</button><button type="button" data-gmode="cook" aria-pressed="${g.autoMode==="cook"}">주방 넣기(꽉 차면 판매)</button></span></div>`
+      +`<label class="garden-helper-opt" for="gardenAutoSeed"><span>다시 심기</span><select id="gardenAutoSeed"><option value="same" ${g.autoSeed==="same"?"selected":""}>거둔 씨앗 그대로 다시 심기</option>${Object.entries(GARDEN_SEEDS).map(([id,d])=>`<option value="${id}" ${g.autoSeed===id?"selected":""}>${d.n} (${won(d.price)})${d.rare?" ★":""}</option>`).join("")}</select></label>`
+      +(canWorkNow?`<button type="button" class="set-btn primary" id="gardenWorkNow">지금 바로 돌보기</button>`:"")
+      +`</div>`:`<p class="garden-note" style="margin:0">왼쪽의 <b>1줄~${openRows}줄</b> 펫 칸을 눌러 줄마다 도우미 펫을 배치해 보세요.</p>`)
+    +(repText?`<div class="garden-report"><span>${esc(repText)}</span><button type="button" id="gardenClearRep">보고 지우기</button></div>`:"")
+    +`</section>`;
+
+  sh.innerHTML=`<div class="garden-top"><div class="shophead">${backBtn("gardenClose")}<h2>하루의 작은 텃밭</h2></div><div class="garden-pills"><span class="garden-pill">🌱 <b>${g.slots}/${GARDEN_MAX}칸</b></span><span class="garden-pill${hasHelper?" on":""}">🐾 <b>${active.length}/${openRows}줄</b></span><span class="garden-pill"><span class="coin"></span> <b>${won(s.coins)}</b></span></div></div>`
+    +`<div class="garden-body"><div class="garden-left"><div class="garden-board">${boardHtml}</div><div class="garden-footer">${expandBtn}</div></div><div class="garden-right"><div class="garden-panel">${contextHtml}</div>${autoCardHtml}</div></div>`;
   sh.scrollTop=top;
 
   $("gardenClose").onclick=()=>{sfx.tap();closeGarden()};
   if($("gardenExpand"))$("gardenExpand").onclick=()=>gardenExpand();
-  sh.querySelectorAll("[data-gplot]").forEach(b=>b.onclick=()=>{sfx.tap();gardenSel=Number(b.dataset.gplot);renderGarden()});
+  if($("gardenPickerClose"))$("gardenPickerClose").onclick=()=>{sfx.tap();gardenRowPick=-1;renderGarden()};
+  sh.querySelectorAll("[data-gpickrow]").forEach(b=>b.onclick=()=>{sfx.tap();const r=Number(b.dataset.gpickrow);gardenRowPick=gardenRowPick===r?-1:r;renderGarden()});
+  sh.querySelectorAll("[data-gplot]").forEach(b=>b.onclick=()=>{sfx.tap();gardenRowPick=-1;gardenSel=Number(b.dataset.gplot);renderGarden()});
   sh.querySelectorAll("[data-gplant]").forEach(b=>b.onclick=()=>gardenPlant(gardenSel,b.dataset.gplant));
   sh.querySelectorAll("[data-gharvest]").forEach(b=>b.onclick=()=>gardenHarvest(gardenSel,b.dataset.gharvest));
+  sh.querySelectorAll("[data-ghelper]").forEach(b=>b.onclick=()=>{
+    const r=Number(b.dataset.grow)||0;
+    const key=b.dataset.ghelper||null;
+    if(!Array.isArray(g.rowHelpers))g.rowHelpers=Array(GARDEN_MAP_ROWS).fill(null);
+    if(key){
+      for(let i=0;i<GARDEN_MAP_ROWS;i++)if(i!==r&&g.rowHelpers[i]===key)g.rowHelpers[i]=null;
+    }
+    g.rowHelpers[r]=key;
+    g.helper=g.rowHelpers.find(Boolean)||null;
+    sfx.ok();
+    let rep=null;
+    if(key)rep=gardenAutoWork(g,{seen:true,fresh:true});
+    save();renderHud();renderGarden();
+    if(rep)toast(gardenReportLine(rep));
+    else if(key){const m=gardenRowHelpers(g)[r];if(m)toast(`${josa(m.ref.name,"이","가")} 이제 ${r+1}번 줄을 지켜요!`)}
+    else toast(`${r+1}번 줄 도우미를 해제했어요`);
+  });
+  sh.querySelectorAll("[data-gmode]").forEach(b=>b.onclick=()=>{g.autoMode=b.dataset.gmode;sfx.tap();save();renderGarden()});
+  if($("gardenAutoSeed"))$("gardenAutoSeed").onchange=e=>{g.autoSeed=e.target.value||"same";sfx.tap();save();renderGarden()};
+  if($("gardenWorkNow"))$("gardenWorkNow").onclick=()=>{const rep=gardenAutoWork(g,{seen:true,fresh:true});save();renderHud();renderGarden();if(rep){sfx.ok();toast(gardenReportLine(rep))}else{sfx.tap();toast("지금 돌볼 밭이 없어요")}};
+  if($("gardenClearRep"))$("gardenClearRep").onclick=()=>{g.report=null;sfx.tap();save();renderHud();renderGarden()};
 }
 /*GARDEN-END*/
 
