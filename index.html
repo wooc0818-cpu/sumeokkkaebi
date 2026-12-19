@@ -12224,7 +12224,11 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
     { k: 'long', t: '길게', c: '#8fe0a8' },
     { k: 'multi', t: '공셋', c: '#9fd8ff' },
     { k: 'fire', t: '불공', c: '#ff8a5c' },
-    { k: 'magnet', t: '자석', c: '#c9b0ff' }
+    { k: 'magnet', t: '자석', c: '#c9b0ff' },
+    { k: 'giant', t: '왕공', c: '#ffe066' },
+    { k: 'bomb', t: '폭탄', c: '#ff6b9d' },
+    { k: 'zap', t: '번개', c: '#66e6ff' },
+    { k: 'rainbow', t: '별공', c: '#ff9ce6' }
   ];
   var BOSS_HP = { 5: 24, 10: 40 };
 
@@ -12245,11 +12249,12 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 
   function create(api) {
     var S = build();
-    var idle = 0, st = 1, bricks, balls, items, drops, parts, floaters, pad, boss, lost, t, fx, sky, toWin;
+    var idle = 0, st = 1, bricks, balls, items, drops, parts, floaters, zaps, pad, boss, lost, t, fx, sky, toWin;
+    function ballR() { return fx && fx.giant > 0 ? 6 : R; }
 
     function start(n) {
-      st = n; bricks = []; balls = []; items = []; drops = []; parts = []; floaters = []; lost = 0; t = 0; toWin = 0;
-      fx = { long: 0, fire: 0, magnet: 0, frozen: 0 };
+      st = n; bricks = []; balls = []; items = []; drops = []; parts = []; floaters = []; zaps = []; lost = 0; t = 0; toWin = 0;
+      fx = { long: 0, fire: 0, magnet: 0, frozen: 0, giant: 0, bomb: 0, zap: 0, rainbow: 0 };
       pad = { x: W / 2, w: 34, tx: null };
       var map = MAPS[n - 1];
       for (var r = 0; r < map.length; r++) {
@@ -12284,26 +12289,49 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
     function puff(x, y, cols, n) { for (var i = 0; i < (n || 6); i++) { var a = api.rand() * 6.283, v = 20 + api.rand() * 50; parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, life: 0.45, cols: cols }); } }
 
     var bCombo = 0;
-    function breakBrick(b, ball) {
+    function breakBrick(b, ball, fromChain) {
       if (b.dead) return;
+      var strong = (ball && ball.fire) || fx.giant > 0;
       if (b.kind === 'stone' && !(ball && ball.fire)) { api.sfx('bounce'); b.flash = 0.08; return; }
-      b.hp--; b.flash = 0.08;
-      if (b.hp > 0 && !(ball && ball.fire)) { api.sfx('hit'); return; }
+      b.hp -= strong ? 2 : 1; b.flash = 0.08;
+      if (b.hp > 0) { api.sfx('hit'); return; }
       b.dead = true;
       bCombo++;
       api.sfx('pop');
-      puff(b.x + BW / 2, b.y + BH / 2, [b.kind === 'stone' ? '#b8b0c8' : b.col, '#ffffff'], 7);
-      if (bCombo >= 4 && bCombo % 4 === 0) { api.star(1); floaters.push({ s: bCombo + '콤보 ★', x: b.x + BW / 2, y: b.y - 6, life: 1.0, c: '#ffd447' }); api.sfx('star'); }
-      if (b.kind === 'star') { api.star(1); floaters.push({ s: '★', x: b.x + BW / 2, y: b.y, life: 0.9, c: '#ffd447' }); api.sfx('star'); }
-      if (b.kind === 'gift' || (b.kind === 'n' && api.rand() < 0.05)) {
+      var cx = b.x + BW / 2, cy = b.y + BH / 2;
+      puff(cx, cy, [b.kind === 'stone' ? '#b8b0c8' : b.col, '#ffffff'], 7);
+      if (bCombo >= 4 && bCombo % 4 === 0) { api.star(1); floaters.push({ s: bCombo + '콤보 ★', x: cx, y: b.y - 6, life: 1.0, c: '#ffd447' }); api.sfx('star'); }
+      if (b.kind === 'star' || (fx.rainbow > 0 && api.rand() < 0.4)) { api.star(1); floaters.push({ s: '★', x: cx, y: b.y, life: 0.9, c: '#ffd447' }); api.sfx('star'); }
+      if (b.kind === 'gift' || (b.kind === 'n' && items.length < 3 && api.rand() < 0.18)) {
         var it = ITEMS[Math.floor(api.rand() * ITEMS.length)];
-        items.push({ x: b.x + BW / 2, y: b.y + BH / 2, it: it });
+        items.push({ x: cx, y: cy, it: it });
+      }
+      if (!fromChain && fx.bomb > 0) {
+        puff(cx, cy, ['#ff6b9d', '#ffd447', '#ffffff'], 14);
+        for (var bi = 0; bi < bricks.length; bi++) {
+          var nb = bricks[bi];
+          if (nb.dead || nb.kind === 'stone') continue;
+          if (Math.hypot((nb.x + BW / 2) - cx, (nb.y + BH / 2) - cy) <= 28) breakBrick(nb, ball, true);
+        }
+      }
+      if (!fromChain && fx.zap > 0) {
+        var best = null, bestD = 999;
+        for (var zi = 0; zi < bricks.length; zi++) {
+          var zb = bricks[zi];
+          if (zb.dead || zb.kind === 'stone') continue;
+          var zd = Math.hypot((zb.x + BW / 2) - cx, (zb.y + BH / 2) - cy);
+          if (zd < bestD) { bestD = zd; best = zb; }
+        }
+        if (best) {
+          zaps.push({ x1: cx, y1: cy, x2: best.x + BW / 2, y2: best.y + BH / 2, life: 0.22 });
+          breakBrick(best, ball, true);
+        }
       }
     }
 
     function hitBoss(ball) {
       if (!boss || boss.dead) return;
-      boss.hp -= ball.fire ? 2 : 1; boss.flash = 0.1; api.sfx('hit');
+      boss.hp -= (ball.fire || fx.giant > 0) ? 2 : 1; boss.flash = 0.1; api.sfx('hit');
       if (boss.hp <= 0) {
         boss.dead = true; api.sfx('clear'); api.star(5);
         puff(boss.x, boss.y + 15, ['#ffffff', '#ffd447', '#c9b0ff'], 30);
@@ -12319,6 +12347,10 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       if (it.k === 'long') fx.long = 12;
       else if (it.k === 'fire') fx.fire = 8;
       else if (it.k === 'magnet') fx.magnet = 10;
+      else if (it.k === 'giant') fx.giant = 10;
+      else if (it.k === 'bomb') fx.bomb = 9;
+      else if (it.k === 'zap') fx.zap = 9;
+      else if (it.k === 'rainbow') fx.rainbow = 8;
       else if (it.k === 'multi') {
         var add = [];
         balls.forEach(function (b) {
@@ -12333,38 +12365,41 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
     }
 
     function collideRect(b, rx, ry, rw, rh) {
+      var r = ballR();
       var cx = Math.max(rx, Math.min(b.x, rx + rw)), cy = Math.max(ry, Math.min(b.y, ry + rh));
       var dx = b.x - cx, dy = b.y - cy;
-      if (dx * dx + dy * dy > R * R) return 0;
+      if (dx * dx + dy * dy > r * r) return 0;
       // 어느 쪽으로 튕길지: 덜 파고든 축
-      var ox = Math.min(b.x + R - rx, rx + rw - (b.x - R)), oy = Math.min(b.y + R - ry, ry + rh - (b.y - R));
+      var ox = Math.min(b.x + r - rx, rx + rw - (b.x - r)), oy = Math.min(b.y + r - ry, ry + rh - (b.y - r));
       return ox < oy ? 1 : 2;
     }
 
     // 겹친 쪽에서 밖으로 밀어내고 그 방향으로 튕김(같은 자리에서 계속 뒤집히지 않게)
     function bounceOff(b, rx, ry, rw, rh, h) {
-      if (h === 1) { if (b.x < rx + rw / 2) { b.x = rx - R - 0.01; b.vx = -Math.abs(b.vx); } else { b.x = rx + rw + R + 0.01; b.vx = Math.abs(b.vx); } }
-      else { if (b.y < ry + rh / 2) { b.y = ry - R - 0.01; b.vy = -Math.abs(b.vy); } else { b.y = ry + rh + R + 0.01; b.vy = Math.abs(b.vy); } }
+      var r = ballR();
+      if (h === 1) { if (b.x < rx + rw / 2) { b.x = rx - r - 0.01; b.vx = -Math.abs(b.vx); } else { b.x = rx + rw + r + 0.01; b.vx = Math.abs(b.vx); } }
+      else { if (b.y < ry + rh / 2) { b.y = ry - r - 0.01; b.vy = -Math.abs(b.vy); } else { b.y = ry + rh + r + 0.01; b.vy = Math.abs(b.vy); } }
     }
 
     function moveBall(b, dt) {
-      if (b.stuck) { b.x = pad.x + b.off * 16; b.y = PY - R - 1; b.hold += dt; if (b.hold > 2.5) launch(b); return; }
+      var r = ballR();
+      if (b.stuck) { b.x = pad.x + b.off * 16; b.y = PY - r - 1; b.hold += dt; if (b.hold > 2.5) launch(b); return; }
       b.fire = fx.fire > 0;
       var n = Math.ceil(Math.hypot(b.vx, b.vy) * dt / 1.5), sdt = dt / n;
       for (var i = 0; i < n; i++) {
         b.x += b.vx * sdt; b.y += b.vy * sdt;
-        if (b.x < R) { b.x = R; b.vx = Math.abs(b.vx); api.sfx('bounce'); }
-        if (b.x > W - R) { b.x = W - R; b.vx = -Math.abs(b.vx); api.sfx('bounce'); }
-        if (b.y < GY - 6 + R) { b.y = GY - 6 + R; b.vy = Math.abs(b.vy); api.sfx('bounce'); }
+        if (b.x < r) { b.x = r; b.vx = Math.abs(b.vx); api.sfx('bounce'); }
+        if (b.x > W - r) { b.x = W - r; b.vx = -Math.abs(b.vx); api.sfx('bounce'); }
+        if (b.y < GY - 6 + r) { b.y = GY - 6 + r; b.vy = Math.abs(b.vy); api.sfx('bounce'); }
         // 받침
         var pw = padW();
-        if (b.vy > 0 && b.y + R >= PY && b.y < PY + 6 && b.x >= pad.x - pw / 2 - R && b.x <= pad.x + pw / 2 + R) {
+        if (b.vy > 0 && b.y + r >= PY && b.y < PY + 6 && b.x >= pad.x - pw / 2 - r && b.x <= pad.x + pw / 2 + r) {
           var off = Math.max(-1, Math.min(1, (b.x - pad.x) / (pw / 2)));
           var sp = Math.min(speed() * 1.25, Math.hypot(b.vx, b.vy) * 1.012);
           var ang = off * 1.05 + (api.rand() - 0.5) * 0.16;
           // 오래 못 맞히면 남은 블록 쪽으로 살짝 도와줌
           if (idle > 6) { var rem = bricks.filter(function (q) { return !q.dead && q.kind !== 'stone'; }); if (rem.length) { var tq = rem[Math.floor(api.rand() * rem.length)]; ang = Math.max(-1.1, Math.min(1.1, Math.atan2(tq.x + BW / 2 - b.x, PY - tq.y - BH))); } }
-          b.vx = Math.sin(ang) * sp; b.vy = -Math.cos(ang) * sp; b.y = PY - R;
+          b.vx = Math.sin(ang) * sp; b.vy = -Math.cos(ang) * sp; b.y = PY - r;
           bCombo = 0;
           api.sfx('bounce');
           if (fx.magnet > 0) { b.stuck = true; b.off = off * 0.9; b.hold = 0; b.vx = b.vy = 0; return; }
@@ -12393,7 +12428,8 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
     function step(dt) {
       var inp = api.input;
       t += dt;
-      ['long', 'fire', 'magnet', 'frozen'].forEach(function (k) { fx[k] = Math.max(0, fx[k] - dt); });
+      ['long', 'fire', 'magnet', 'frozen', 'giant', 'bomb', 'zap', 'rainbow'].forEach(function (k) { fx[k] = Math.max(0, fx[k] - dt); });
+      for (var zi2 = zaps.length - 1; zi2 >= 0; zi2--) { zaps[zi2].life -= dt; if (zaps[zi2].life <= 0) zaps.splice(zi2, 1); }
       if (fx.magnet <= 0) balls.forEach(function (b) { if (b.stuck && lost >= 0 && b.hold > 0.6 && balls.length > 1) launch(b); });
       // 받침 움직이기
       var pw = padW();
@@ -12509,17 +12545,27 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       g.fillStyle = '#ffffff'; g.fillRect(px + 1, PY, pw - 2, 1);
       g.fillStyle = shade(pc.length === 7 ? pc : '#ffd447', -0.25); g.fillRect(px + 1, PY + 4, pw - 2, 1);
       g.drawImage(S.haru, Math.round(pad.x - 6), PY + 5);
+      // 번개 이펙트
+      zaps.forEach(function (z) {
+        g.strokeStyle = '#66e6ff'; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(z.x1, z.y1); g.lineTo((z.x1 + z.x2) / 2 + 4, (z.y1 + z.y2) / 2 - 3); g.lineTo(z.x2, z.y2); g.stroke();
+      });
       // 공
+      var br = ballR();
       balls.forEach(function (b) {
         var bx = Math.round(b.x), by = Math.round(b.y);
-        if (b.fire || fx.fire > 0) { disc(g, bx, by + 2, 3, '#ffd447'); disc(g, bx, by, 4, '#3d2f66'); disc(g, bx, by, 3, '#ff8a5c'); disc(g, bx - 1, by - 1, 1, '#ffd447'); }
-        else { disc(g, bx, by, 4, '#3d2f66'); disc(g, bx, by, 3, '#ffffff'); g.fillStyle = '#9fd8ff'; g.fillRect(bx, by + 1, 2, 1); }
+        if (b.fire || fx.fire > 0) { disc(g, bx, by + 2, br, '#ffd447'); disc(g, bx, by, br + 1, '#3d2f66'); disc(g, bx, by, br, '#ff8a5c'); disc(g, bx - 1, by - 1, 1, '#ffd447'); }
+        else if (fx.bomb > 0) { disc(g, bx, by, br + 1, '#3d2f66'); disc(g, bx, by, br, ((t * 10) | 0) % 2 ? '#ff6b9d' : '#ffaa44'); disc(g, bx - 1, by - 1, 1, '#ffffff'); }
+        else if (fx.zap > 0) { disc(g, bx, by, br + 1, '#3d2f66'); disc(g, bx, by, br, '#66e6ff'); disc(g, bx - 1, by - 1, 1, '#ffffff'); }
+        else if (fx.rainbow > 0) { var rc = COLS[((t * 12) | 0) % COLS.length]; disc(g, bx, by, br + 1, '#3d2f66'); disc(g, bx, by, br, rc); disc(g, bx - 1, by - 1, 1, '#ffffff'); }
+        else if (fx.giant > 0) { disc(g, bx, by, br + 1, '#3d2f66'); disc(g, bx, by, br, '#ffe066'); disc(g, bx - 2, by - 2, 2, '#ffffff'); }
+        else { disc(g, bx, by, br + 1, '#3d2f66'); disc(g, bx, by, br, '#ffffff'); g.fillStyle = '#9fd8ff'; g.fillRect(bx, by + 1, 2, 1); }
       });
       parts.forEach(function (p) { g.fillStyle = p.cols[Math.min(p.cols.length - 1, ((0.45 - p.life) / 0.45 * p.cols.length) | 0)]; g.fillRect(Math.round(p.x), Math.round(p.y), 2, 2); });
       floaters.forEach(function (f) { txt(g, f.s, Math.round(f.x), Math.round(f.y), 8, f.c, '#3d2f66'); });
       // 효과 남은 시간
       var ex = 4;
-      [['long', '길게', '#8fe0a8'], ['fire', '불공', '#ff8a5c'], ['magnet', '자석', '#c9b0ff']].forEach(function (e) {
+      [['long', '길게', '#8fe0a8'], ['fire', '불공', '#ff8a5c'], ['magnet', '자석', '#c9b0ff'], ['giant', '왕공', '#ffe066'], ['bomb', '폭탄', '#ff6b9d'], ['zap', '번개', '#66e6ff'], ['rainbow', '별공', '#ff9ce6']].forEach(function (e) {
         if (fx[e[0]] <= 0) return;
         g.fillStyle = '#3d2f66'; g.fillRect(ex, H - 9, 30, 7); g.fillStyle = e[2]; g.fillRect(ex + 1, H - 8, Math.round(28 * Math.min(1, fx[e[0]] / 12)), 5);
         txt(g, e[1], ex + 15, H - 5, 6, '#3d2f66'); ex += 33;
