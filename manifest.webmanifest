@@ -1,0 +1,26 @@
+{
+  "name": "수먹깨비",
+  "short_name": "수먹깨비",
+  "description": "밤의 단청 세계에서 수학을 먹는 도깨비 모험 게임",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#191b41",
+  "theme_color": "#191b41",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
