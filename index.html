@@ -4361,11 +4361,12 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       if (destroyed) return;
       raf = global.requestAnimationFrame(frame);
       if (!last) last = now;
-      var dt = Math.min(0.1, (now - last) / 1000); last = now;
-      acc += dt;
-      var steps = 0;
-      while (acc >= STEP && steps < 8) { update(STEP); acc -= STEP; steps++; }
-      if (steps === 8) acc = 0;
+      var dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+      if (dt > 0) {
+        var sub = dt > 0.02 ? Math.min(4, Math.ceil(dt / STEP)) : 1;
+        var sdt = dt / sub;
+        for (var si = 0; si < sub; si++) update(sdt);
+      }
       render();
       drawFx(state === 'pause' ? 0 : dt);
     }
@@ -6567,11 +6568,13 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       if (destroyed) return;
       raf = global.requestAnimationFrame(frame);
       if (!last) last = now;
-      var dt = Math.min(0.1, (now - last) / 1000); last = now;
-      acc += dt * dbg.scale;
-      var steps = 0, cap = 8 * dbg.scale;
-      while (acc >= STEP && steps < cap) { if (state !== 'pause') update(STEP); else updateMsg(); acc -= STEP; steps++; }
-      if (steps >= cap) acc = 0;
+      var dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+      var eff = dt * dbg.scale;
+      if (eff > 0) {
+        var sub = eff > 0.02 ? Math.min(8, Math.ceil(eff / STEP)) : 1;
+        var sdt = eff / sub;
+        for (var si = 0; si < sub; si++) { if (state !== 'pause') update(sdt); else updateMsg(); }
+      }
       render();
       if (gOpen) drawPreview();
       drawFx(state === 'pause' ? 0 : dt * dbg.scale);
@@ -10611,13 +10614,11 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 
     // ---------- 메인 고정 간격 누산기 루프 ----------
     function updateFrame(dt) {
-      accum += Math.min(MAX_DT, Math.max(0, dt));
-      var steps = 0;
-      while (accum >= STEP && steps < MAX_STEPS) {
-        step(STEP);
-        accum -= STEP;
-        steps++;
-      }
+      var cdt = Math.min(0.05, Math.max(0, dt));
+      if (cdt <= 0) return;
+      var sub = cdt > 0.02 ? Math.min(MAX_STEPS, Math.ceil(cdt / STEP)) : 1;
+      var sdt = cdt / sub;
+      for (var s = 0; s < sub; s++) step(sdt);
     }
 
     var pausedLoop = false;
@@ -11041,7 +11042,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         cv.style.width = w + 'px'; cv.style.height = h + 'px';
         // 선명하게(2026-12-20): 캔버스 속 칸 수를 실제 화면 점 수에 맞춘다. 게임은 그대로 W×H 좌표로 그리고, frame()에서 배율을 건다.
         var dpr = global.devicePixelRatio || 1, bw = Math.round(w * dpr), bh = Math.round(h * dpr);
-        var cap = Math.min(1, 2600 / Math.max(bw, bh)); bw = Math.max(W, Math.round(bw * cap)); bh = Math.max(H, Math.round(bh * cap));
+        var cap = Math.min(1, 1440 / Math.max(bw, bh)); bw = Math.max(W, Math.round(bw * cap)); bh = Math.max(H, Math.round(bh * cap));
         if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
         cv.style.left = offX + 'px'; cv.style.top = offY + 'px';
       }
@@ -11224,23 +11225,24 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 
       /* ── 고정 간격 반복 ── */
       var acc = 0, last = 0;
-      function stepOnce() {
-        now += STEP;
-        game.step(STEP);
+      function stepOnce(dtStep) {
+        var ds = dtStep || STEP;
+        api.STEP = ds;
+        now += ds;
+        game.step(ds);
         input._hit = {};
         input.tap.length = 0;
       }
       function frame(ts) {
         if (dead) return;
         raf = requestAnimationFrame(frame);
-        var dt = last ? Math.min(0.1, (ts - last) / 1000) : 0;
+        var dt = last ? Math.min(0.05, Math.max(0, (ts - last) / 1000)) : 0;
         last = ts;
-        if (state === 'play') {
-          acc += dt;
-          var n = 0;
-          while (acc >= STEP && n < 6 && state === 'play') { stepOnce(); acc -= STEP; n++; }
-          if (n >= 6) acc = 0;
-        } else acc = 0;
+        if (state === 'play' && dt > 0) {
+          var sub = dt > 0.02 ? Math.min(4, Math.ceil(dt / STEP)) : 1;
+          var sdt = dt / sub;
+          for (var si = 0; si < sub && state === 'play'; si++) stepOnce(sdt);
+        }
         if (toastT > 0) { toastT -= dt; if (toastT <= 0) toastEl.style.opacity = '0'; }
         g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
         g.imageSmoothingEnabled = false;
