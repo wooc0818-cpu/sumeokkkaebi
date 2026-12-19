@@ -339,7 +339,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 #mini .arc-one .mini-card span{display:block!important}
 #mini .arc-one .arc-thumb{position:static;width:min(72%,300px);height:auto;max-width:none;max-height:50%;margin:2px auto}
 #mini .wind-host{position:absolute;inset:0;z-index:5}
-#mini .arc-hall{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:flex-start;gap:clamp(14px,3vw,40px);overflow-x:auto;overflow-y:hidden;padding:4px 8px 0;background:linear-gradient(transparent 82%,#3a2f5c 82%,#3a2f5c 84%,#2c2448 84%);border-radius:16px}
+#mini .arc-hall{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:safe center;gap:clamp(14px,3vw,40px);overflow-x:auto;overflow-y:hidden;padding:4px 8px 0;background:linear-gradient(transparent 82%,#3a2f5c 82%,#3a2f5c 84%,#2c2448 84%);border-radius:16px}
 #mini .cab-wrap{flex:none;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-height:0}
 #mini .cab{flex:1 1 auto;min-height:0;max-height:560px;aspect-ratio:.6;width:auto;display:grid;grid-template-rows:15% 47% 14% 1fr;padding:0;border:0;background:none;color:#fff;cursor:pointer;filter:drop-shadow(0 6px 0 #17122b);font:inherit}
 #mini .cab>span{display:block;position:relative;min-height:0}
@@ -17600,7 +17600,7 @@ const ARCADE={
   fishing:{n:"달빛 호수 낚시",fee:0,desc:"그림자에 미끼를 던지고, 찌가 잠기면 낚아채요. 당겼다 쉬며 잡아 어항에 모아요.",init:initFishing,step:stepFishing,draw:drawFishing,key:fishingKey,info:a=>`${a.score}점 · 미끼 ${a.baits}개`}};
 let arc=null,arcFrom="arcade";
 function arcPanel(){if(mode==="map")save();arc=null;mode="mini";path=[];keys=[];hero.moving=false;for(const id of["overlay","hud","panel","sheet","dialog","moninfo"])$(id).hidden=true;$("dpad").classList.remove("on");const m=$("mini");m.hidden=false;fit();return m}
-/* 오락실: 사용자 요청(2026-11-11)으로 놀이는 「하루의 바람별 모험」 하나만 둔다. 한 판 300원은 시작하기를 누를 때 낸다.
+/* 오락실: 바람별 모험·바닷길 카트·방울 팡팡 3종. 한 판 300원은 게임 안에서 시작하기를 누를 때 낸다.
    바람별 모험은 2026-11-22부터 300원에 생명 5개(생명을 다 쓰면 300원 넣고 이어 하기). */
 const WIND_FEE=300,KART_FEE=300,BUBBLE_FEE=300;
 let wind=null,kart=null,bubble=null;
@@ -17616,7 +17616,7 @@ const ARCADE_GAMES=[
    best:()=>{const n=bubbleCleared(),st=bubbleStars(),t=n>=50?"50판 모두 깼어요":n>0?`${n}판까지 깼어요`:"아직 기록이 없어요";return st?`${t} · 별 ${st}개`:t}},
 ];
 function openArcade(){if(awardArcade().length)save();closeMiniGames();const m=arcPanel();arcFrom="arcade";
-  m.innerHTML=`<div class="arc-menu"><header class="arc-top">${backBtn("arcExit")}<div class="arc-title"><p class="mini-kicker">달빛 마을 오락실</p><h2>어떤 놀이를 할까요?</h2></div><p class="moneyline"><span class="coin"></span> <b>${won(s.coins)}</b></p></header><div class="arc-hall">${ARCADE_GAMES.map(g=>{const poor=s.coins<g.fee;return`<div class="cab-wrap"><button class="cab" data-cab="${g.id}" style="--cab:${g.color};--trim:${g.trim}" ${poor?"disabled":""} aria-label="${g.n}${g.sub?" · "+g.sub:""}, 한 판 ${won(g.fee)}${poor?", 돈이 모자라요":""}"><span class="cab-marquee"><span>${g.n}${g.sub?`<small class="cab-sub">${g.sub}</small>`:""}</span></span><span class="cab-bezel"><span class="cab-screen"><img src="${g.screen()}" alt=""><em>${poor?"돈이 모자라요":"누르면 시작!"}</em></span></span><span class="cab-panel" aria-hidden="true"><i class="cab-stick"></i><i class="cab-b"></i><i class="cab-b b2"></i></span><span class="cab-door"><span class="cab-slot" aria-hidden="true"></span><b>한 판 ${won(g.fee)}</b></span></button><p class="cab-desc">${g.desc}<br><small>${g.best()}</small></p></div>`}).join("")}</div></div>`;
+  m.innerHTML=`<div class="arc-menu"><header class="arc-top">${backBtn("arcExit")}<div class="arc-title"><p class="mini-kicker">달빛 마을 오락실</p><h2>어떤 놀이를 할까요?</h2></div><p class="moneyline"><span class="coin"></span> <b>${won(s.coins)}</b></p></header><div class="arc-hall">${ARCADE_GAMES.map(g=>{const poor=s.coins<g.fee;return`<div class="cab-wrap"><button class="cab" data-cab="${g.id}" style="--cab:${g.color};--trim:${g.trim}" aria-label="${g.n}${g.sub?" · "+g.sub:""}, 한 판 ${won(g.fee)}${poor?", 구경·차고 가능":""}"><span class="cab-marquee"><span>${g.n}${g.sub?`<small class="cab-sub">${g.sub}</small>`:""}</span></span><span class="cab-bezel"><span class="cab-screen"><img src="${g.screen()}" alt=""><em>${poor?"구경 · 기록 보기":"누르면 시작!"}</em></span></span><span class="cab-panel" aria-hidden="true"><i class="cab-stick"></i><i class="cab-b"></i><i class="cab-b b2"></i></span><span class="cab-door"><span class="cab-slot" aria-hidden="true"></span><b>한 판 ${won(g.fee)}</b></span></button><p class="cab-desc">${g.desc}<br><small>${g.best()}</small></p></div>`}).join("")}</div></div>`;
   m.querySelectorAll("[data-cab]").forEach(b=>b.onclick=()=>ARCADE_GAMES.find(g=>g.id===b.dataset.cab)?.open());$("arcExit").onclick=exitArcade}
 function windThumb(){const c=document.createElement("canvas");c.width=96;c.height=72;const g=c.getContext("2d");g.imageSmoothingEnabled=false;
   [["#9cc3ff",0],["#b9d3ff",18],["#dbe3ff",36],["#fbe5ea",54]].forEach(([f,y])=>{g.fillStyle=f;g.fillRect(0,y,96,18)});
@@ -17630,10 +17630,10 @@ function windThumb(){const c=document.createElement("canvas");c.width=96;c.heigh
 function windCleared(){const b=s.miniBest||{};return Number.isFinite(b.windstarStage)?b.windstarStage:(Number.isFinite(b.windstar)?1:0)}
 /* 누적 별: 예전 저장에는 없으니 스테이지별 최고 씨앗을 더한 값으로 시작한다 */
 function windStars(){const b=s.miniBest||{};if(Number.isFinite(b.windstarStars))return b.windstarStars;const sd=b.windstarSeeds||{};let t=0;for(const k in sd)t+=Number(sd[k])||0;if(!sd[1]&&Number.isFinite(b.windstar))t+=b.windstar;return t}
-function openWindStar(){if(wind||kart||bubble||s.coins<WIND_FEE||typeof mountMiniGame!=="function")return;sfx.tap();arc=null;const m=$("mini");m.innerHTML='<div class="wind-host" id="windHost"></div>';
+function openWindStar(){if(wind||kart||bubble||typeof mountMiniGame!=="function")return;sfx.tap();arc=null;const m=$("mini");m.innerHTML='<div class="wind-host" id="windHost"></div>';
   wind=mountMiniGame($("windHost"),{pixfx:RM||typeof PIXFX==="undefined"?null:PIXFX,startCost:won(WIND_FEE),muted:!!s.muted,cleared:windCleared(),stars:windStars(),cantStartText:"돈이 모자라요. 깨비를 물리치고 다시 와요!",
     canStart:()=>s.coins>=WIND_FEE,
-    onStart(){s.coins-=WIND_FEE;save()},
+    onStart(){if(s.coins<WIND_FEE)return;s.coins-=WIND_FEE;save()},
     onStars(total){s.miniBest={...(s.miniBest||{}),windstarStars:Math.max(0,total|0)};save()},
     onComplete({stage,collected,cleared}){const b=s.miniBest||{},st=stage||1,seeds={...(b.windstarSeeds||{})};seeds[st]=Math.max(seeds[st]||0,collected);
       s.miniBest={...b,windstarStage:Math.max(windCleared(),cleared||st),windstarSeeds:seeds,...(st===1?{windstar:Math.max(b.windstar||0,collected)}:{})};save()},
@@ -17658,12 +17658,12 @@ function kartThumb(){const c=document.createElement("canvas");c.width=96;c.heigh
   g.fillStyle="#2b2a4c";g.fillRect(kx+4,ky-4,8,7);g.fillStyle="#ffd447";g.fillRect(kx+5,ky-3,6,5);g.fillStyle="#fff";g.fillRect(kx+6,ky-2,4,1);
   g.fillStyle="#2b2a4c";g.fillRect(55,40,8,8);g.fillStyle="#4aa3ff";g.fillRect(56,41,6,5);
   return c.toDataURL()}
-function openSeaKart(){const mk=window.HaruMiniGames&&window.HaruMiniGames.seaKart;if(wind||kart||bubble||s.coins<KART_FEE||typeof mk!=="function")return;sfx.tap();arc=null;const m=$("mini");m.innerHTML='<div class="wind-host" id="kartHost"></div>';
+function openSeaKart(){const mk=window.HaruMiniGames&&window.HaruMiniGames.seaKart;if(wind||kart||bubble||typeof mk!=="function")return;sfx.tap();arc=null;const m=$("mini");m.innerHTML='<div class="wind-host" id="kartHost"></div>';
   kart=mk($("kartHost"),{pixfx:RM||typeof PIXFX==="undefined"?null:PIXFX,startCost:won(KART_FEE),muted:!!s.muted,cleared:kartCleared(),cantStartText:"돈이 모자라요. 깨비를 물리치고 다시 와요!",
     garage:kartGarage(),
     onGarage(g){s.miniBest={...(s.miniBest||{}),seakartGarage:g};save()},
     canStart:()=>s.coins>=KART_FEE,
-    onStart(){s.coins-=KART_FEE;save()},
+    onStart(){if(s.coins<KART_FEE)return;s.coins-=KART_FEE;save()},
     onComplete({place,timeMs,course,cleared}){const b=s.miniBest||{},c=course||1,old=kartRec(c),rec={...(b.seakartRec||{})};
       rec[c]={place:old?Math.min(old.place,place):place,ms:old&&Number.isFinite(old.ms)?Math.min(old.ms,timeMs):timeMs};
       s.miniBest={...b,seakartCourse:Math.max(kartCleared(),Number.isFinite(cleared)?cleared:0),seakartRec:rec,
@@ -17685,10 +17685,10 @@ function bubbleThumb(){const c=document.createElement("canvas");c.width=96;c.hei
   bub(46,44,7,"#6cb0f2","#dbf6ff");
   g.fillStyle="#1d1533";g.fillRect(18,46,10,12);g.fillStyle="#4278cc";g.fillRect(19,47,8,3);g.fillStyle="#f5d09e";g.fillRect(20,50,6,3);g.fillStyle="#ffd447";g.fillRect(19,53,8,3);g.fillStyle="#2c5096";g.fillRect(20,56,6,2);
   return c.toDataURL()}
-function openBubbleArena(){const mk=window.HaruMiniGames&&window.HaruMiniGames.bubbleArena;if(wind||kart||bubble||s.coins<BUBBLE_FEE||typeof mk!=="function")return;sfx.tap();arc=null;const m=$("mini");m.innerHTML='<div class="wind-host" id="bubbleHost"></div>';
+function openBubbleArena(){const mk=window.HaruMiniGames&&window.HaruMiniGames.bubbleArena;if(wind||kart||bubble||typeof mk!=="function")return;sfx.tap();arc=null;const m=$("mini");m.innerHTML='<div class="wind-host" id="bubbleHost"></div>';
   bubble=mk($("bubbleHost"),{pixfx:RM||typeof PIXFX==="undefined"?null:PIXFX,debug:/[?&]debug/.test(location.search),startCost:won(BUBBLE_FEE),muted:!!s.muted,cleared:bubbleCleared(),stars:bubbleStars(),ranks:bubbleRanks(),cantStartText:"돈이 모자라요. 깨비를 물리치고 다시 와요!",
     canStart:()=>s.coins>=BUBBLE_FEE,
-    onStart(){s.coins-=BUBBLE_FEE;save()},
+    onStart(){if(s.coins<BUBBLE_FEE)return;s.coins-=BUBBLE_FEE;save()},
     onStars(total){s.miniBest={...(s.miniBest||{}),bubbleArenaStars:Math.max(0,total|0)};save()},
     onComplete({stage,cleared,rank,ranks}){const b=s.miniBest||{},st=stage||1,rk={...(b.bubbleArenaRank||{}),...(ranks||{})};rk[st]=Math.max(rk[st]||0,rank||1);
       s.miniBest={...b,bubbleArenaStage:Math.max(bubbleCleared(),Number.isFinite(cleared)?cleared:st),bubbleArenaRank:rk};save()},
@@ -17985,7 +17985,7 @@ function openDuckPond(returnTo="map"){
   const startPondRhythm=(sg)=>{
     const dock=$("pondDock");
     if(dock&&dock.classList.contains("folded")){
-      dock.classList.remove("folded");
+      dock.classList.remove("folded");if(pondState)pondState.dockFolded=false;
       const tg=$("pondDockToggle");if(tg){tg.setAttribute("aria-expanded","true");tg.textContent="오리 목록 접기 ▾"}
     }
     if(pondState?.feedMode){
@@ -18034,6 +18034,7 @@ function openDuckPond(returnTo="map"){
   };
   const finishPondRhythm=()=>{
     rhythm.finished=true;
+    s.miniBest={...(s.miniBest||{}),pondSongs:((s.miniBest&&s.miniBest.pondSongs)||0)+1};awardArcade();save();
     $("pondSlots")?.querySelectorAll(".pond-slot").forEach(b=>b.classList.remove("cue"));
     const total=Math.max(1,rhythm.notes.length);
     const acc=Math.round(((rhythm.perfect+rhythm.good*0.7)/total)*100);
@@ -18716,8 +18717,8 @@ function openAquariumAt({x,y}){if(homeSel||homeMoving)return false;const tank=s.
 function drawFishBook(from='lake'){if(from!=='home')arc=null;fishStock();const host=from==='home'?$('panel'):$('mini');host.innerHTML=`<div class="fish-book"><div class="bagtop">${backBtn("fishBookBack")}<h2 style="margin:0">달빛 어항 · 물고기 도감</h2></div><p>어항에 ${fishTotal()}마리 · 발견 ${FISH.filter(f=>fishRecord(f.id)).length}/${FISH.length}종</p><img class="tank-preview" src="${aquariumFrame(performance.now()).toDataURL()}" alt="잡은 물고기를 모두 보관하는 큰 어항"><p>잡은 물고기는 어항에 자동으로 모여요.</p><div class="fish-grid">${FISH.map(f=>{const r=fishRecord(f.id),count=fishCount(f.id);return`<button data-fish="${f.id}" ${r?'':'disabled'} aria-pressed="false"><img src="${hdSprite('mini-fish-'+f.id).toDataURL()}" alt="" ${r?'':'class="fish-unknown"'}><b>${r?f.n:'아직 못 만났어요'}</b><small>보관 ${count}마리</small><span>${r?`잡은 횟수 ${r.count} · 최대 ${r.maxCm}cm`:'낚시터에서 만나 봐요'}</span></button>`}).join('')}</div><p id="fishBookHint" role="status">물고기를 누르면 크기별 수량을 볼 수 있어요.</p></div>`;host.querySelectorAll('[data-fish]').forEach(b=>b.onclick=()=>{const f=FISH.find(f=>f.id===b.dataset.fish),stock=fishStock()[f.id]||{},sizes=Object.entries(stock).filter(([cm,n])=>cm!=='old'&&n>0).sort((a,b)=>+a[0]-b[0]).map(([cm,n])=>`${cm}cm ${n}마리`);if(stock.old)sizes.push(`예전에 잡은 물고기 ${stock.old}마리`);host.querySelector('#fishBookHint').textContent=`${f.n} · ${sizes.join(' · ')||'보관한 물고기가 없어요'}`;host.querySelectorAll('[data-fish]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});host.querySelector('#fishBookBack').onclick=from==='home'?drawHomePanel:arcFrom==='lake'?openLake:arcMenu}
 
 /* 확정된 오락실 목표 선물. 기록을 달성한 첫 한 번만 지급하며 엽전 보상은 없다. */
-const ARCADE_PRIZES=[{id:'arcade_chef',game:'ricecake',goal:60,text:'떡집 60점'},{id:'arcade_cape',game:'petrun',goal:150,text:'펫 달리기 150점'},{id:'arcade_ear',game:'fishing',text:'물고기 6종 수집'},{id:'arcade_wrist',game:'snake',goal:10,text:'지렁이 간식 10개'},{id:'arcade_lantern',game:'mole',goal:30,text:'깨비 두드리기 30점'}];
-function arcadePrizeReady(p){return p.game==='fishing'?FISH.every(f=>fishRecord(f.id)):(s.miniBest?.[p.game]||0)>=p.goal}
+const ARCADE_PRIZES=[{id:'arcade_chef',game:'windstar',goal:3,text:'바람별 모험 3스테이지'},{id:'arcade_cape',game:'seakart',goal:2,text:'바닷길 카트 2코스'},{id:'arcade_ear',game:'fishing',text:'물고기 6종 수집'},{id:'arcade_wrist',game:'bubble',goal:5,text:'방울 팡팡 5판'},{id:'arcade_lantern',game:'pondsong',goal:1,text:'오리 합주 1곡 완주'}];
+function arcadePrizeReady(p){if(p.game==='fishing')return FISH.every(f=>fishRecord(f.id));if(p.game==='windstar')return windCleared()>=p.goal;if(p.game==='seakart')return kartCleared()>=p.goal;if(p.game==='bubble')return bubbleCleared()>=p.goal;if(p.game==='pondsong')return((s.miniBest?.pondSongs)||0)>=p.goal;return(s.miniBest?.[p.game]||0)>=p.goal}
 function awardArcade(){const got=[];for(const p of ARCADE_PRIZES){if(!arcadePrizeReady(p)||(s.arcadeAwards||[]).includes(p.id))continue;grant(p.id);s.arcadeAwards=[...(s.arcadeAwards||[]),p.id];got.push(p.id)}return got}
 
 function draftMusicTrack(){try{return localStorage.getItem(MUSIC_DRAFT_KEY)||undefined}catch{return undefined}}
