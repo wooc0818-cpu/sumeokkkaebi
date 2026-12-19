@@ -374,6 +374,18 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 }
 #mini .cab-wrap:first-child{margin-left:auto}#mini .cab-wrap:last-child{margin-right:auto}
 @media(orientation:portrait){#mini .arc-hall{align-items:flex-end;padding-bottom:3vh;gap:clamp(10px,2.5vw,24px)}#mini .cab-wrap{height:auto}#mini .cab{flex:none;height:auto;width:min(28vw,260px);max-height:none}#mini .cab-desc{max-width:min(28vw,260px)}}
+/* 오락기 8대 한 화면(2026-12-20): 4대씩 2줄, 칸 크기에 맞춰 오락기·글씨가 같이 줄어든다(스크롤 없음). */
+#mini .arc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(6px,1.4vh,14px) clamp(8px,1.6vw,22px);overflow:hidden;padding:6px 10px 0;background:linear-gradient(transparent 79%,#3a2f5c 79% 80.5%,#2c2448 80.5%) 0 0/100% 50% repeat-y}
+#mini .arc-grid .cab-wrap{container-type:size;height:100%;width:100%;max-width:none;margin:0;gap:4px}
+#mini .arc-grid .cab{flex:1 1 auto;width:auto;height:auto;min-height:0;max-height:calc(100cqw / .6);max-width:100%;aspect-ratio:.6}
+#mini .arc-grid .cab-marquee{border-width:3px;border-radius:10px 10px 0 0;padding:0 4%}
+#mini .arc-grid .cab-marquee span{font-size:clamp(10px,4.4cqh,19px);line-height:1.1}
+#mini .arc-grid .cab-marquee .cab-sub{font-size:clamp(9px,3cqh,12px)}
+#mini .arc-grid .cab-screen{border-width:3px;border-radius:7px}
+#mini .arc-grid .cab-screen em{font-size:clamp(9px,3.4cqh,14px);padding:0 7px}
+#mini .arc-grid .cab-door b{font-size:clamp(10px,3.8cqh,15px);padding:1px 8px}
+#mini .arc-grid .cab-desc{max-width:100%;font-size:clamp(10px,3.3cqh,14px);line-height:1.25}
+@media(orientation:portrait){#mini .arc-grid{grid-template-rows:repeat(2,minmax(0,calc((100vw - 110px) / 4 / .6 + 80px)));align-content:center;padding-bottom:0;background:none}#mini .arc-grid .cab-wrap{justify-content:flex-start}#mini .arc-grid .cab-desc{font-size:clamp(10px,1.6vw,14px)}}
 @keyframes cabBlink{50%{opacity:.25}}
 @media(prefers-reduced-motion:reduce){#mini .cab-screen em{animation:none}}#mini button,#mini select{font:inherit;cursor:pointer}#mini button:focus-visible{outline:3px solid #fff0b5;outline-offset:3px}#mini h2{font-weight:400;margin:8px 0 16px}#mini p{line-height:1.5}.mini-menu{max-width:960px;margin:auto;text-align:center;padding:clamp(6px,4vh,36px) 0}.mini-kicker{color:#efb9d4;font-size:17px}.mini-games{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}.mini-card{display:flex;flex-direction:column;gap:16px;text-align:left;padding:24px 20px;min-height:240px;border:2px solid #ac89b1;border-radius:22px;background:#423454;color:#fff0db}.mini-card b{font-size:28px;font-weight:400}.mini-card span:not(.mini-number){font-size:18px;line-height:1.5}.mini-card small{margin-top:auto;color:#e5c9df;line-height:1.5}.mini-number{color:#ffd78c;font-size:22px}.mini-speed{display:block;margin:16px 0}.mini-speed select{margin-left:8px;padding:12px;background:#fff0db;color:#3e2c4c;border-radius:10px}.mini-note{font-size:16px;color:#dcc4db}.mini-menu>.big{margin:8px}.mini-head{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:12px;font-size:19px}.mini-head>b{font-size:24px;font-weight:400;margin-right:auto}.mini-layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;height:calc(100% - 64px);min-height:330px}.mini-arena{position:relative;min-height:280px;border:2px solid #ad85a9;border-radius:20px;background:#524970 center/cover;overflow:hidden}.mini-controls{padding:16px;background:#fff0db;color:#45334e;border-radius:20px;overflow:auto;text-align:center}.mini-controls>p{margin:6px 0 12px}.mini-controls .big{width:100%;margin:8px 0}.mini-round{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;text-shadow:0 2px #302641;font-size:20px}.mini-fall{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;flex-direction:column;gap:6px;white-space:nowrap}.mini-fall b{font-weight:400;background:#fff0db;color:#45334e;border:3px solid #e3b366;border-radius:14px;padding:8px 20px;font-size:30px;box-shadow:0 4px #40304e77}.mini-fall img{width:72px;height:72px;object-fit:contain;image-rendering:pixelated}.mini-fall.miss{opacity:.5}.mini-ground{position:absolute;bottom:0;left:0;right:0;background:#42374dda;border-top:3px solid #d6b484;padding:10px;text-align:center;font-size:16px}#miniInput{display:block;background:white;border:2px solid #ab879f;border-radius:12px;padding:8px;font-size:30px;margin-bottom:12px}.mini-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mini-keypad button{min-height:50px;border:2px solid #ad87a2;border-radius:12px;background:#f2dce6;color:#45334e;font-size:23px}.mini-keypad button:last-child{background:#ffd78c}.mini-keypad button:nth-last-child(3),.mini-keypad button:last-child{font-size:18px}#miniFeedback{font-size:18px;min-height:54px;padding-top:12px}.mini-target{text-align:center;margin:62px 12px 22px;font-size:24px}.mini-target b{color:#ffe092;font-size:40px}.mini-balloons{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:0 10%;}.mini-balloons button{border:3px solid #e5bbdd;border-radius:50% 50% 45% 45%;background:#8b4f85;color:#fff4dc;min-height:90px;font-size:36px;box-shadow:inset -8px -7px #432d6033,0 5px #211c3455}.mini-balloons button:nth-child(even){background:#42697b;border-color:#acd4d3}.mini-balloons button[aria-pressed=true]{outline:4px solid #ffd78c;outline-offset:3px;background:#aa6a45}.mini-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:58px 18px 18px;height:100%;box-sizing:border-box}.mini-cards button{border:2px solid #d5b176;border-radius:14px;background:#544369;color:#fff0db;font-size:clamp(20px,3vw,30px);min-height:48px}.mini-cards button:disabled{background:#38746a;opacity:1;color:#fff0db}.mini-curtain{position:absolute;inset:0;z-index:2;background:#241e3df2;display:grid;place-items:center;text-align:center;padding:24px}.mini-curtain .big{margin:8px;display:block;width:100%}
 @media(max-width:700px) and (orientation:portrait){#mini{padding:12px}.mini-games{grid-template-columns:1fr;gap:12px;margin:16px 0}.mini-card{min-height:0;padding:16px;gap:8px}.mini-card .mini-number{display:none}.mini-card b{font-size:24px}.mini-layout{display:flex;flex-direction:column;height:auto;min-height:0}.mini-arena{height:300px;flex:none}.mini-controls{padding:12px}.mini-controls>p:first-child{margin:0 0 6px}.mini-keypad{grid-template-columns:repeat(6,1fr)}.mini-keypad button{font-size:22px;min-width:0;padding:0;min-height:48px}.mini-keypad button:nth-last-child(3),.mini-keypad button:last-child{font-size:14px}.mini-head{gap:8px;font-size:16px}.mini-head>b{width:100%;font-size:22px}.mini-head button{min-height:44px}.mini-cards{gap:8px;padding:50px 12px 12px}.mini-target{margin:48px 8px 12px}.mini-balloons{gap:14px;padding:0 14%}.mini-balloons button{min-height:70px}.mini-fall img{width:56px;height:56px}.mini-fall b{font-size:24px;padding:6px 16px}#miniFeedback{min-height:28px;margin-bottom:0;font-size:16px}}
@@ -11024,6 +11036,10 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         var w = Math.round(W * scale), h = Math.round(H * scale);
         offX = Math.round((cw - w) / 2); offY = Math.round((ch - h) / 2);
         cv.style.width = w + 'px'; cv.style.height = h + 'px';
+        // 선명하게(2026-12-20): 캔버스 속 칸 수를 실제 화면 점 수에 맞춘다. 게임은 그대로 W×H 좌표로 그리고, frame()에서 배율을 건다.
+        var dpr = global.devicePixelRatio || 1, bw = Math.round(w * dpr), bh = Math.round(h * dpr);
+        var cap = Math.min(1, 2600 / Math.max(bw, bh)); bw = Math.max(W, Math.round(bw * cap)); bh = Math.max(H, Math.round(bh * cap));
+        if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
         cv.style.left = offX + 'px'; cv.style.top = offY + 'px';
       }
       var ro = global.ResizeObserver ? new ResizeObserver(fit) : null;
@@ -11221,7 +11237,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
           if (n >= 6) acc = 0;
         } else acc = 0;
         if (toastT > 0) { toastT -= dt; if (toastT <= 0) toastEl.style.opacity = '0'; }
-        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
         g.imageSmoothingEnabled = false;
         game.draw(g, state);
       }
@@ -11324,7 +11340,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
   function text(g, t, x, y, size, col, edge, align) {
     g.font = '900 ' + size + 'px ' + FONT;
     g.textAlign = align || 'center'; g.textBaseline = 'middle';
-    if (edge) { g.fillStyle = edge; [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [-1, 1], [1, -1], [-1, -1]].forEach(function (d) { g.fillText(t, x + d[0], y + d[1]); }); }
+    if (edge) { g.strokeStyle = edge; g.lineWidth = 2.2; g.lineJoin = 'round'; g.strokeText(t, x, y); } // 테두리 1칸(선명한 화면에서 매끈하게)
     g.fillStyle = col; g.fillText(t, x, y);
   }
 
@@ -11856,6 +11872,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
   function create(api) {
     var S = build();
     var st = 1, path, grid, foes, shots, parts, floaters, wl, wi, queue, qT, phase, waveGap, seeds, leaks, fast, sel, look, t, idc, nextT, sunT, bg;
+    var carry = null, hello = null;   // 이긴 판의 꽃밭(2026-12-20): 다음 판에서 이어 심어 둔다
 
     function makeBg() {
       var c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -11900,8 +11917,26 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       grid = {}; foes = []; shots = []; parts = []; floaters = [];
       wl = waves(n); wi = 0; queue = []; qT = 0; phase = 'build'; waveGap = 0;
       seeds = 34 + n * 6; leaks = 0; fast = false; sel = 'sun'; look = null; t = 0; idc = 0; sunT = 0;
-      bg = makeBg();
+      bg = makeBg(); hello = null;
+      // 바로 앞 판을 이겼으면 그 꽃밭을 그대로 옮긴다. 새 길과 겹친 꽃은 꽃씨로 돌려준다.
+      if (carry && carry.st === n - 1) {
+        var kept = 0, back = 0, refund = 0;
+        carry.flowers.forEach(function (f) {
+          var onPath = path.cells[f.key] || (f.c === COLS - 1 && f.r === path.end[1]);
+          if (onPath) { back++; refund += FL[f.k].cost + (f.lv === 2 ? upCost(f.k) : 0); return; }
+          grid[f.key] = { k: f.k, lv: f.lv, x: f.c * T + T / 2, y: TOP + f.r * T + T / 2, cd: 0, grow: 0.3 };
+          kept++;
+        });
+        seeds = carry.seeds + refund + 10 + n * 2;
+        // 판 이름 알림 뒤에 보이게 조금 늦게 띄운다(step에서)
+        hello = kept ? (n - 1) + '판 꽃밭이 이어져요' + (back ? ' · 길이 된 꽃 ' + back + '송이는 꽃씨로' : '') : '꽃을 심고 「시작 ▶」을 눌러요';
+        return;
+      }
       api.toast('꽃을 심고 「시작 ▶」을 눌러요', 2.2);
+    }
+
+    function saveCarry() {
+      carry = { st: st, seeds: seeds, flowers: Object.keys(grid).map(function (key) { var p = key.split(','), w = grid[key]; return { key: key, c: +p[0], r: +p[1], k: w.k, lv: w.lv }; }) };
     }
 
     function cellAt(x, y) { if (y < TOP || y >= BAR) return null; return { c: Math.floor(x / T), r: Math.floor((y - TOP) / T) }; }
@@ -12036,13 +12071,14 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
           if (waveGap >= 4) startWave();
         }
       }
-      if (phase === 'won') { nextT -= dt; if (nextT <= 0) { phase = 'done'; api.win(leaks === 0 ? 3 : leaks <= 2 ? 2 : 1); return; } }
+      if (phase === 'won') { nextT -= dt; if (nextT <= 0) { phase = 'done'; saveCarry(); api.win(leaks === 0 ? 3 : leaks <= 2 ? 2 : 1); return; } }
       for (i = parts.length - 1; i >= 0; i--) { var q = parts[i]; q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 0.92; q.vy *= 0.92; q.life -= dt; if (q.life <= 0) parts.splice(i, 1); }
       for (i = floaters.length - 1; i >= 0; i--) { floaters[i].y -= 14 * dt; floaters[i].life -= dt; if (floaters[i].life <= 0) floaters.splice(i, 1); }
     }
 
     function step(dt) {
       var inp = api.input;
+      if (hello && t > 1.5) { api.toast(hello, 2.6); hello = null; }
       inp.tap.forEach(tapAt);
       // 키보드: 1~4 대신 화살표 좌우로 꽃 고르기, 스페이스 = 시작/다음 물결
       if (inp.pressed('left') || inp.pressed('right')) {
@@ -20287,7 +20323,7 @@ const ARCADE_GAMES=[
   {id:"snowsled",n:"눈썰매 달리기",fee:KIT_FEE,color:"#3c8fb8",trim:"#ffffff",desc:"300원에 생명 5개! 톡 눌러 점프, 한 번 더 누르면 2단 점프. 눈깨비를 따돌려요!",screen:()=>kitThumb("snowsled"),open:()=>openKitGame("snowsled","snowSled"),best:()=>kitBest("snowsled")},
 ];
 function openArcade(){if(awardArcade().length)save();closeMiniGames();const m=arcPanel();arcFrom="arcade";
-  m.innerHTML=`<div class="arc-menu"><header class="arc-top">${backBtn("arcExit")}<div class="arc-title"><p class="mini-kicker">달빛 마을 오락실</p><h2>어떤 놀이를 할까요?</h2></div><p class="moneyline"><span class="coin"></span> <b>${won(s.coins)}</b></p></header><div class="arc-hall">${ARCADE_GAMES.map(g=>{const poor=s.coins<g.fee;return`<div class="cab-wrap"><button class="cab" data-cab="${g.id}" style="--cab:${g.color};--trim:${g.trim}" aria-label="${g.n}${g.sub?" · "+g.sub:""}, 한 판 ${won(g.fee)}${poor?", 구경·차고 가능":""}"><span class="cab-marquee"><span>${g.n}${g.sub?`<small class="cab-sub">${g.sub}</small>`:""}</span></span><span class="cab-bezel"><span class="cab-screen"><img src="${g.screen()}" alt=""><em>${poor?"구경 · 기록 보기":"누르면 시작!"}</em></span></span><span class="cab-panel" aria-hidden="true"><i class="cab-stick"></i><i class="cab-b"></i><i class="cab-b b2"></i></span><span class="cab-door"><span class="cab-slot" aria-hidden="true"></span><b>한 판 ${won(g.fee)}</b></span></button><p class="cab-desc">${g.desc}<br><small>${g.best()}</small></p></div>`}).join("")}</div></div>`;
+  m.innerHTML=`<div class="arc-menu"><header class="arc-top">${backBtn("arcExit")}<div class="arc-title"><p class="mini-kicker">달빛 마을 오락실</p><h2>어떤 놀이를 할까요?</h2></div><p class="moneyline"><span class="coin"></span> <b>${won(s.coins)}</b></p></header><div class="arc-hall arc-grid">${ARCADE_GAMES.map(g=>{const poor=s.coins<g.fee;return`<div class="cab-wrap"><button class="cab" data-cab="${g.id}" style="--cab:${g.color};--trim:${g.trim}" aria-label="${g.n}${g.sub?" · "+g.sub:""}, 한 판 ${won(g.fee)}${poor?", 구경·차고 가능":""}"><span class="cab-marquee"><span>${g.n}${g.sub?`<small class="cab-sub">${g.sub}</small>`:""}</span></span><span class="cab-bezel"><span class="cab-screen"><img src="${g.screen()}" alt=""><em>${poor?"구경 · 기록 보기":"누르면 시작!"}</em></span></span><span class="cab-panel" aria-hidden="true"><i class="cab-stick"></i><i class="cab-b"></i><i class="cab-b b2"></i></span><span class="cab-door"><span class="cab-slot" aria-hidden="true"></span><b>한 판 ${won(g.fee)}</b></span></button><p class="cab-desc">${g.desc}<br><small>${g.best()}</small></p></div>`}).join("")}</div></div>`;
   m.querySelectorAll("[data-cab]").forEach(b=>b.onclick=()=>ARCADE_GAMES.find(g=>g.id===b.dataset.cab)?.open());$("arcExit").onclick=exitArcade}
 function windThumb(){const c=document.createElement("canvas");c.width=96;c.height=72;const g=c.getContext("2d");g.imageSmoothingEnabled=false;
   [["#9cc3ff",0],["#b9d3ff",18],["#dbe3ff",36],["#fbe5ea",54]].forEach(([f,y])=>{g.fillStyle=f;g.fillRect(0,y,96,18)});
