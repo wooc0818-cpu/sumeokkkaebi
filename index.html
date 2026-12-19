@@ -1013,7 +1013,13 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 .pond-slot-bar i{display:block;height:100%;background:#59c964;border-radius:999px;transition:width .25s}
 .pond-cap{margin:6px 0 0;font-size:14px;color:#5a3b20;font-family:"Jua",sans-serif;word-break:keep-all}
 .pond-empty{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:3;background:rgba(255,248,235,.92);border:2.5px solid #b58447;border-radius:18px;padding:14px 20px;text-align:center;color:#5a3b20;font-family:"Jua",sans-serif;font-size:16px;max-width:320px;box-shadow:0 8px 20px rgba(0,0,0,.18)}
-.pond-dock.rhythm-on{border-color:#f0b238;box-shadow:0 0 0 3px rgba(255,214,92,.4),0 12px 28px rgba(15,24,48,.34)}
+.pond-dock.rhythm-on{left:14px;right:14px;transform:none;width:calc(100% - 28px);max-width:none;box-sizing:border-box;padding:12px 14px 8px;border-color:#f0b238;box-shadow:0 0 0 3px rgba(255,214,92,.4),0 12px 28px rgba(15,24,48,.34)}
+.pond-dock.rhythm-on .pond-dock-bar{display:none}
+.pond-dock.rhythm-on .pond-slots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;width:100%;overflow:visible;padding:8px 0 4px}
+.pond-dock.rhythm-on .pond-slot{width:100%;height:72px;border-radius:16px;padding:6px 4px;box-sizing:border-box}
+.pond-dock.rhythm-on .pond-slot img{max-height:56px}
+.pond-dock.rhythm-on .pond-slot-note{top:-11px;font-size:12px;padding:1px 8px}
+.pond-dock.rhythm-on .pond-cap{margin:4px 0 0;font-size:13px}
 .pond-slots{padding:11px 2px 6px}
 .pond-slot.cue{border-color:#ff9c2a;box-shadow:0 0 0 4px rgba(255,212,74,.72),0 0 14px rgba(255,198,52,.82);transform:scale(1.07)}
 .pond-slot.hit{transform:scale(.92) translateY(2px);border-color:#ff6b2b;box-shadow:0 0 0 5px rgba(255,214,92,.78)}
@@ -1060,7 +1066,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 .pond-res-btns{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
 .pond-res-btn{background:linear-gradient(#fff6dc,#ffe09b);color:#4a2e16;border:2px solid #9e6518;border-radius:999px;padding:6px 12px;font-size:13px;font-family:"Jua",sans-serif;cursor:pointer}
 .pond-res-btn.main{background:linear-gradient(#ffd65c,#f29f24);border-color:#6b3905}
-@media (max-width:560px){.pond-rhythm-drawer{width:196px}.pond-spd-btn{font-size:10.5px;padding:3px 1px}.pond-rhythm-hud{top:52px;gap:7px;padding:4px 10px}.pond-rhythm-prog{width:46px}}
+@media (max-width:560px){.pond-rhythm-drawer{width:196px}.pond-spd-btn{font-size:10.5px;padding:3px 1px}.pond-rhythm-hud{top:52px;gap:7px;padding:4px 10px}.pond-rhythm-prog{width:46px}.pond-dock.rhythm-on{left:6px;right:6px;width:calc(100% - 12px);padding:10px 6px 6px}.pond-dock.rhythm-on .pond-slots{gap:4px;padding:6px 0 3px}.pond-dock.rhythm-on .pond-slot{height:52px;border-radius:12px;padding:3px 2px}.pond-dock.rhythm-on .pond-slot img{max-height:40px}.pond-dock.rhythm-on .pond-slot-note{top:-9px;font-size:10px;padding:0 5px}}
 </style>
 
 <div id="game">
@@ -18006,10 +18012,11 @@ function openDuckPond(returnTo="map"){
     const fb=$("pondFeedBtn");if(fb)fb.style.display="none";
     const bdg=$("pondBadge");if(bdg)bdg.style.display="none";
     const rs=$("pondRSong");if(rs)rs.textContent=sg.title;
-    const cap=$("pondCap");if(cap)cap.textContent="오리가 반짝이는 선에 닿을 때 아래 슬롯(또는 1~8키)을 눌러주세요!";
-    const dr=$("pondRhythmDrawer"),rt=$("pondRhythmToggle");
+    const cap=$("pondCap");if(cap)cap.textContent="오리가 반짝이는 선에 닿을 때 아래 넓은 오리 건반(또는 1~8키)을 눌러주세요!";
+    const dr=$("pondRhythmDrawer"),rt=$("pondRhythmToggle"),rp=$("pondRhythmPanel");
     if(dr&&rt){dr.classList.add("closed");rt.setAttribute("aria-expanded","false");rt.textContent="🎵 오리 합주 ▸"}
-    renderPondSongList();updateRhythmHud();syncRhythmLanes();
+    if(rp)rp.style.display="none";
+    renderPondSongList();updateRhythmHud();syncRhythmLanes();requestAnimationFrame(syncRhythmLanes);
   };
   const stopPondRhythm=()=>{
     rhythm.active=false;rhythm.finished=false;rhythm.song=null;rhythm.notes=[];
@@ -18019,6 +18026,7 @@ function openDuckPond(returnTo="map"){
     $("pondRhythmHud")?.classList.remove("on");
     $("pondStopRhythm")?.classList.remove("on");
     const fb=$("pondFeedBtn");if(fb)fb.style.display="";
+    const rp=$("pondRhythmPanel");if(rp)rp.style.display="";
     const emptyEl=$("pondEmpty");if(emptyEl)emptyEl.style.display="";
     const bdg=$("pondBadge");if(bdg){bdg.style.display="";bdg.textContent=`호수 · 오리 구경 (${owned.length}/${VOC_DUCKS.length})`}
     const cap=$("pondCap");if(cap)cap.textContent="오리를 누르면 도·레·미·파·솔·라·시·도 소리가 나요!";
@@ -18396,7 +18404,7 @@ function openDuckPond(returnTo="map"){
       const elapsed=now-rhythm.startTime;
       const prog=clamp(elapsed/Math.max(1,rhythm.totalMs),0,1);
       const pb=$("pondRProg");if(pb)pb.style.width=`${(prog*100).toFixed(1)}%`;
-      const laneW=rhythm.laneXs.length>=2?clamp(Math.abs(rhythm.laneXs[1]-rhythm.laneXs[0])-6,34,58):46;
+      const laneW=rhythm.laneXs.length>=2?clamp(Math.abs(rhythm.laneXs[1]-rhythm.laneXs[0])-8,34,124):46;
       for(let i=0;i<VOC_DUCKS.length;i++){
         const lx=rhythm.laneXs[i];if(!lx)continue;
         const lg=g.createLinearGradient(0,rhythm.topY,0,rhythm.hitY);
@@ -18404,7 +18412,7 @@ function openDuckPond(returnTo="map"){
         g.fillStyle=lg;g.beginPath();g.roundRect(lx-laneW/2,rhythm.topY,laneW,rhythm.hitY-rhythm.topY+10,14);g.fill();
         g.strokeStyle="rgba(255,255,255,0.28)";g.lineWidth=1.5;g.stroke();
         g.fillStyle="rgba(255,232,145,0.26)";g.strokeStyle="rgba(255,224,102,0.88)";g.lineWidth=2.5;
-        g.beginPath();g.arc(lx,rhythm.hitY,Math.min(22,laneW*0.44),0,Math.PI*2);g.fill();g.stroke();
+        g.beginPath();g.arc(lx,rhythm.hitY,Math.min(26,laneW*0.38),0,Math.PI*2);g.fill();g.stroke();
       }
       if(rhythm.laneXs.length>=8){
         g.save();g.strokeStyle="#ffe066";g.lineWidth=4;g.shadowColor="rgba(255,212,74,.9)";g.shadowBlur=10;
