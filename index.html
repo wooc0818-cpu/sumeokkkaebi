@@ -2056,6 +2056,12 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
     '.ws-ov[hidden]{display:none;}',
     '.ws-ov.dim{background:rgba(61,47,102,.38);}',
     '.ws-panel{background:#fff;border:4px solid #3d2f66;border-radius:24px;box-shadow:0 7px 0 #3d2f66;padding:24px 30px;max-width:520px;width:100%;text-align:center;}',
+    '.ws-shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 14px;text-align:left}' +
+    '.ws-shop-item{background:#fff8eb;border:2px solid #d4b996;border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;font-size:12px;color:#3d2f66}' +
+    '.ws-shop-item.owned{background:#e9f9ee;border-color:#58b878}' +
+    '.ws-shop-item b{font-size:14px;display:flex;justify-content:space-between;align-items:center}' +
+    '.ws-shop-item button{margin-top:4px;border:0;border-radius:999px;padding:5px 10px;font:700 12px inherit;cursor:pointer;background:#ffd447;color:#3d2f66}' +
+    '.ws-shop-item button:disabled{opacity:.5;cursor:default}' +
     '.ws-title h1{margin:0;font-size:clamp(30px,5.4vmin,46px);font-weight:900;letter-spacing:-.5px;line-height:1.15;color:#3d2f66;text-shadow:3px 3px 0 #ffd447;}',
     '.ws-sub{margin:8px 0 16px;font-size:19px;font-weight:700;color:#6b5aa6;}',
     '.ws-how{list-style:none;margin:0 auto 18px;padding:0;display:grid;gap:8px;text-align:left;width:max-content;max-width:100%;font-size:17px;font-weight:700;}',
@@ -2282,6 +2288,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         '<div class="ws-heartline ws-tlives" hidden></div>' +
         '<p class="ws-note ws-cant" hidden></p>' +
         '<div class="ws-row"><button class="ws-btn main" data-act="start">시작하기</button>' +
+        '<button class="ws-btn" data-act="shop">⭐ 별 상점</button>' +
         '<button class="ws-btn small" data-act="exit">나가기</button></div>' +
       '</div></div>' +
       '<div class="ws-ov dim ws-pausev" hidden><div class="ws-panel">' +
@@ -2302,6 +2309,12 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         '<button class="ws-btn" data-act="again">다시 하기</button></div>' +
         '<div class="ws-row" style="margin-top:12px"><button class="ws-btn small" data-act="menu">스테이지 고르기</button>' +
         '<button class="ws-btn small" data-act="exit">나가기</button></div>' +
+      '</div></div>' +
+      '<div class="ws-ov dim ws-shop" hidden><div class="ws-panel">' +
+        '<p class="ws-big">⭐ 별빛 상점</p>' +
+        '<p class="ws-note ws-shop-stars"></p>' +
+        '<div class="ws-shop-grid"></div>' +
+        '<div class="ws-row"><button class="ws-btn main" data-act="closeshop">닫기</button></div>' +
       '</div></div>' +
       '<div class="ws-ov dim ws-out" hidden><div class="ws-panel">' +
         '<p class="ws-big">생명을 다 썼어!</p>' +
@@ -2354,6 +2367,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
     var ovTitle = $('.ws-title');
     var ovPause = $('.ws-pausev');
     var ovClear = $('.ws-clear');
+    var ovShop = $('.ws-shop');
     var ovOut = $('.ws-out');
     var livesEl = $('.ws-lives');
     var tLivesEl = $('.ws-tlives');
@@ -2396,7 +2410,17 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
     var cleared = clamp(Math.floor(Number(parentSaves ? options.cleared : lsGet('wind-star-cleared')) || 0), 0, STAGES.length);
     var stage = Math.min(STAGES.length, cleared + 1), newlyOpened = 0;
     // 생명: 0이면 동전(onStart)이 필요하다. 게임에서 나가면(destroy) 함께 사라진다.
-    var LIVES = clamp(Math.floor(Number(options.lives)) || 5, 1, 9), lives = 0, outPending = false;
+    var BASE_LIVES = clamp(Math.floor(Number(options.lives)) || 5, 1, 9), lives = 0, outPending = false;
+    var WS_UPG_LIST = [
+      { id: 'life', name: '하트 +1', desc: '시작 생명이 6개로 늘어요', cost: 15 },
+      { id: 'pow', name: '방울 오래가기', desc: '특수 방울이 12초 동안 유지돼요', cost: 20 },
+      { id: 'magnet', name: '별빛 자석', desc: '가까운 씨앗이 쏙 끌려와요', cost: 25 },
+      { id: 'djump', name: '2단 구름 점프', desc: '공중에서 한 번 더 폴짝!', cost: 30 }
+    ];
+    var upgs = (options.upgrades && typeof options.upgrades === 'object') ? Object.assign({}, options.upgrades) : {};
+    function maxLives() { return Math.min(9, BASE_LIVES + (upgs.life ? 1 : 0)); }
+    function powDur() { return PH.powT + (upgs.pow ? 4 : 0); }
+    function saveUpgs() { if (typeof options.onUpgrades === 'function') { try { options.onUpgrades(Object.assign({}, upgs)); } catch (e) {} } }
     // 누적 별(씨앗): 판이 끝나도 계속 더한다
     var parentStars = options.stars !== undefined && options.stars !== null && isFinite(Number(options.stars));
     var stars = Math.max(0, Math.floor(Number(parentStars ? options.stars : lsGet('wind-star-stars')) || 0)), starsDirty = false;
@@ -2423,6 +2447,15 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       fxList = [];
       if (n) stage = clampStage(n);
       L = buildLevel(stage);
+      L.goldStars = [];
+      if (L.grid && L.grid[0]) {
+        var gCols = L.grid[0].length;
+        [0.24, 0.52, 0.76].forEach(function (rf) {
+          var tx = clamp(Math.floor(gCols * rf), 6, gCols - 10), gy = -1;
+          for (var ry = 2; ry < ROWS - 1; ry++) if (!L.grid[ry][tx] && L.grid[ry + 1][tx]) { gy = ry; break; }
+          if (gy >= 2) L.goldStars.push({ x: tx * TILE + 8, y: Math.max(24, (gy - 2) * TILE + 6), got: false });
+        });
+      }
       totalEl.textContent = '/ ' + L.seeds.length;
       P = { x: L.cps[0].x - 5, y: L.cps[0].y - 13, w: 10, h: 13, vx: 0, vy: 0, face: 1, onGround: false,
         coy: 0, buf: 0, cut: true, gliding: false, inhale: false, anim: 0, landV: 0, inv: 0,
@@ -2654,6 +2687,8 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         else if (a === 'resume') resume();
         else if (a === 'restart') { resetRun(stage); startPlay(); }
         else if (a === 'continue') continueRun();
+        else if (a === 'shop') openShop();
+        else if (a === 'closeshop') { show(ovShop, false); setState('title'); }
         else if (a === 'exit') doExit();
       });
     });
@@ -2721,6 +2756,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       show(ovPause, s === 'pause');
       show(ovClear, s === 'clear');
       show(ovOut, s === 'out');
+      if (s !== 'shop') show(ovShop, false);
       show(seedsEl, s !== 'title');
       show(livesEl, s !== 'title');
       show(pauseBtn, s === 'play');
@@ -2731,6 +2767,25 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       if (s === 'title' || s === 'clear' || s === 'out') refreshStart();
       if (s === 'title') { renderStages(); $('.ws-tstars span').textContent = '지금까지 모은 별 ' + stars + '개'; }
     }
+    function renderShop() {
+      $('.ws-shop-stars').textContent = '보유 별 ' + stars + '개 · 산 능력은 영구 적용돼요!';
+      var g = $('.ws-shop-grid');
+      g.innerHTML = WS_UPG_LIST.map(function (u) {
+        var own = !!upgs[u.id], can = !own && stars >= u.cost;
+        return '<div class="ws-shop-item' + (own ? ' owned' : '') + '"><b><span>' + u.name + '</span><span>' + (own ? '보유중' : '★ ' + u.cost) + '</span></b><span>' + u.desc + '</span>' +
+          '<button type="button" data-buy="' + u.id + '"' + (own || !can ? ' disabled' : '') + '>' + (own ? '적용 완료' : (can ? '별 ' + u.cost + '개로 열기' : '별이 모자라요')) + '</button></div>';
+      }).join('');
+      g.querySelectorAll('[data-buy]').forEach(function (btn) {
+        btn.onclick = function () {
+          var u = WS_UPG_LIST.find(function (x) { return x.id === btn.dataset.buy; });
+          if (!u || upgs[u.id] || stars < u.cost) return;
+          stars -= u.cost; starsDirty = true; upgs[u.id] = true;
+          if (u.id === 'life' && lives > 0) lives = Math.min(maxLives(), lives + 1);
+          flushStars(); saveUpgs(); snd.init(); snd.chest(); renderShop(); renderLives();
+        };
+      });
+    }
+    function openShop() { state = 'shop'; show(ovTitle, false); show(ovShop, true); renderShop(); }
     function focusFirst(ov) {
       var b = ov.querySelector('.ws-btn.main:not([disabled])') || ov.querySelector('[data-act="exit"]');
       if (b) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }
@@ -2759,7 +2814,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
     }
     function heartsHTML() {
       var h = '';
-      for (var i = 0; i < LIVES; i++) h += i < lives ? SVG.heart : SVG.heartOff;
+      for (var i = 0; i < maxLives(); i++) h += i < lives ? SVG.heart : SVG.heartOff;
       return h;
     }
     function renderLives() {
@@ -2770,7 +2825,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         tLivesEl.setAttribute('aria-label', '생명 ' + lives + '개 남았어요. 그냥 시작할 수 있어요');
         tLivesEl.setAttribute('role', 'img');
       } else {
-        tLivesEl.textContent = (options.startCost ? options.startCost + '을 넣으면' : '시작하면') + ' 생명 ' + LIVES + '개!';
+        tLivesEl.textContent = (options.startCost ? options.startCost + '을 넣으면' : '시작하면') + ' 생명 ' + maxLives() + '개!';
         tLivesEl.removeAttribute('aria-label'); tLivesEl.removeAttribute('role');
       }
       tLivesEl.hidden = false;
@@ -2780,7 +2835,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
     }
     // 동전 넣기: 생명을 채우고 부모의 onStart를 한 번 부른다
     function pay(reason) {
-      lives = LIVES;
+      lives = maxLives();
       if (typeof options.onStart === 'function') {
         try { options.onStart({ reason: reason }); } catch (e) { console.error(e); }
       }
@@ -2801,14 +2856,14 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       if (!startAllowed()) { refreshStart(); return; }
       pay('continue');
       P.inv = 1.2;
-      flash('생명 ' + LIVES + '개! 다시 힘내자!', 2.2);
+      flash('생명 ' + maxLives() + '개! 다시 힘내자!', 2.2);
       startPlay();
     }
     function goOut() {
       clearInput();
       setState('out');
       $('.ws-onote').textContent = '별빛 씨앗 ' + collected + '개는 그대로야. ' +
-        (options.startCost ? options.startCost + '을 넣으면' : '이어 하면') + ' 생명 ' + LIVES + '개로 여기서 다시 해!';
+        (options.startCost ? options.startCost + '을 넣으면' : '이어 하면') + ' 생명 ' + maxLives() + '개로 여기서 다시 해!';
       focusFirst(ovOut);
       flushStars();
     }
@@ -3312,6 +3367,20 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
     }
     function bossAct(b, kind, pcx) {
       var bcx = b.x + b.w / 2;
+      if (stage === 7 && kind === 'roll' && Math.random() < 0.5) {
+        for (var rk = -1; rk <= 1; rk++) L.drops.push({ x: clamp(pcx + rk * 36, L.arena.x0 + 18, L.arena.x1 - 18), y: 12 });
+        snd.rumble(); flash('천장에서 바위가 떨어져! 피해!', 1.8); return;
+      }
+      if ((stage === 8 || stage === 10) && kind === 'jump' && Math.random() < 0.45) {
+        sparkle(bcx, b.y + b.h / 2, 12, '#f5a8ff');
+        b.x = clamp(pcx + (pcx < (b.bx0 + b.bx1) / 2 ? 56 : -56 - b.w), b.bx0, b.bx1);
+        sparkle(b.x + b.w / 2, b.y + b.h / 2, 12, '#f5a8ff'); snd.pop(); return;
+      }
+      if (stage === 9 && kind === 'roll') {
+        L.shots.push({ x: bcx + b.dir * 14, y: b.gy + b.h - 6, vx: b.dir * 86, r: 6, rot: 0 });
+        L.shots.push({ x: bcx + b.dir * 14, y: b.gy + b.h - 24, vx: b.dir * 72, r: 5, rot: 0 });
+        snd.rumble(); return;
+      }
       if (kind === 'minion') {
         var n = 0;
         L.monsters.forEach(function (m) { if (m.spawned && m.st === 'live') n++; });
@@ -3353,8 +3422,10 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
           if (!flags.seen.boss) {
             // 보스 등장 연출 (2026-12-12): 화면이 살짝 어두워지고 큰 글자, 카메라가 보스를 비춘다. 2초 동안 하루와 보스는 멈춘다
             flags.seen.boss = true; bossIntro = BOSS_INTRO; camSlow = BOSS_INTRO + 0.9; b.cool = BOSS_INTRO + 1.2;
-            banner('먹구름 대왕 등장!', 'boss'); snd.bossIntro();
-            flash('먹구름 대왕이다! 가까이 가서 바람방울로 휙!', 4.2);
+            var bNames = { 6: '눈보라 대왕', 7: '동굴 바위왕', 8: '무지개 유령왕', 9: '폭풍 구름 대왕', 10: '별꽃 먹구름 대왕' };
+            b.tname = bNames[stage] || '먹구름 대왕';
+            banner(b.tname + ' 등장!', 'boss'); snd.bossIntro();
+            flash(b.tname + '이다! 가까이 가서 바람방울로 휙!', 4.2);
           }
         }
         return;
@@ -3403,7 +3474,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         L.shots = [];
         L.monsters.forEach(function (m) { if (m.spawned && m.st === 'live') catchMonster(m, true); });
         openGate();
-        flash('해냈다! 먹구름 대왕을 물리쳤어! 문이 열렸어!', 3.2);
+        flash('해냈다! ' + (b.tname || '먹구름 대왕') + '을 물리쳤어! 문이 열렸어!', 3.2);
         playFx('firework', b.cx, b.cy - 30, 1.4); playFx('firework', b.cx - 60, b.cy - 40, 1.1, 0.5); playFx('firework', b.cx + 60, b.cy - 40, 1.1, 1);
         return;
       }
@@ -3541,7 +3612,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       }
     }
     function givePower(type) {
-      P.pow = type; P.powT = PH.powT;
+      P.pow = type; P.powT = powDur();
       snd.power();
       var sp = SHOT[type];
       if (!flags.seen['pow_' + type]) { flags.seen['pow_' + type] = true; flash(sp.first, 2.6); }
@@ -3560,16 +3631,20 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         powBar.style.background = SHOT[P.pow].edge;
         powEl.setAttribute('aria-label', SHOT[P.pow].name);
       }
-      powBar.style.width = Math.max(0, P.powT / PH.powT * 100).toFixed(1) + '%';
+      powBar.style.width = Math.max(0, P.powT / powDur() * 100).toFixed(1) + '%';
     }
 
     // 점프·둥실 (보통 판과 보너스 판이 같이 쓴다)
     function heroJump(inp, dt) {
       P.buf = inp.jumpPressed ? PH.buffer : Math.max(0, P.buf - dt);
       P.coy = P.onGround ? PH.coyote : Math.max(0, P.coy - dt);
+      if (P.onGround) P.airJ = 0;
       if (P.buf > 0 && P.coy > 0) {
-        P.vy = -PH.jv; P.buf = 0; P.coy = 0; P.onGround = false; P.cut = false;
+        P.vy = -PH.jv; P.buf = 0; P.coy = 0; P.onGround = false; P.cut = false; P.airJ = 0;
         flags.jumps++; snd.jump(); dust(P.x + P.w / 2, P.y + P.h, 3);
+      } else if (upgs.djump && inp.jumpPressed && !P.onGround && !P.airJ) {
+        P.vy = -PH.jv * 0.92; P.airJ = 1; P.cut = false;
+        snd.jump(); sparkle(P.x + P.w / 2, P.y + P.h, 6, '#ffffff');
       }
       if (!inp.jump && P.vy < 0 && !P.cut) { P.vy *= 0.45; P.cut = true; }
       var wasGlide = P.gliding;
@@ -3591,7 +3666,8 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       moveY(P.vy * dt);
       for (var i = 0; i < L.seeds.length; i++) {
         var s = L.seeds[i];
-        if (s.got || s.x > P.x + 40) continue;
+        if (s.got || s.x > P.x + 60) continue;
+        if (upgs.magnet) { var bdx = (P.x + P.w / 2) - s.x, bdy = (P.y + P.h / 2) - s.y, bd = Math.hypot(bdx, bdy); if (bd > 2 && bd < 58) { s.x += bdx / bd * 140 * dt; s.y += bdy / bd * 140 * dt; } }
         if (P.x < s.x + 6 && P.x + P.w > s.x - 6 && P.y < s.y + 6 && P.y + P.h > s.y - 6) {
           s.got = true; bonusGot++; stars++; starsDirty = true;
           snd.seed(); sparkle(s.x, s.y, 6);
@@ -3647,6 +3723,17 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       updateIcons(dt);
       updateLoose(dt);
       updateSecret(dt);
+      if (L.goldStars) {
+        for (var gi = 0; gi < L.goldStars.length; gi++) {
+          var gs = L.goldStars[gi];
+          if (!gs.got && Math.abs(P.x + P.w / 2 - gs.x) < 11 && Math.abs(P.y + P.h / 2 - gs.y) < 11) {
+            gs.got = true; stars += 5; extra += 5; starsDirty = true;
+            var gGot = L.goldStars.filter(function (x) { return x.got; }).length;
+            snd.chest(); sparkle(gs.x, gs.y, 14, C.gold); playFx('confetti', gs.x, gs.y, 1.5);
+            flash('황금별 발견! (' + gGot + '/3 · 별 +5!)', 2.4);
+          }
+        }
+      }
 
       if (P.y > ROWS * TILE + 30) { startRespawn('fall'); return; }
       updateMonsters(dt, true);
@@ -3660,6 +3747,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       for (i = 0; i < L.seeds.length; i++) {
         var s = L.seeds[i];
         if (s.got) continue;
+        if (upgs.magnet) { var mdx = (P.x + P.w / 2) - s.x, mdy = (P.y + P.h / 2) - s.y, md = Math.hypot(mdx, mdy); if (md > 2 && md < 56) { s.x += mdx / md * 115 * dt; s.y += mdy / md * 115 * dt; } }
         if (P.x < s.x + 6 && P.x + P.w > s.x - 6 && P.y < s.y + 6 && P.y + P.h > s.y - 6) {
           s.got = true; collected++; countEl.textContent = String(collected);
           stars++; starsDirty = true;
@@ -4188,6 +4276,11 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       drawChest(ox, oy);
       for (i = 0; i < L.icons.length; i++) drawIcon(L.icons[i], ox, oy);
       for (i = 0; i < L.seeds.length; i++) if (!L.seeds[i].got && L.seeds[i].x - ox > -10 && L.seeds[i].x - ox < viewW + 10) drawSeed(L.seeds[i], ox, oy);
+      if (L.goldStars) for (i = 0; i < L.goldStars.length; i++) {
+        var gs = L.goldStars[i]; if (gs.got) continue;
+        var gx = Math.round(gs.x - ox), gy = Math.round(gs.y - oy + Math.sin(T * 4 + i) * 2.5);
+        if (gx > -16 && gx < viewW + 16) { disc(ctx, gx, gy, 8, 'rgba(255,224,80,0.35)'); ctx.drawImage(STAR_IMG, gx - 5, gy - 5, 10, 10); }
+      }
       for (i = 0; i < L.loose.length; i++) drawLoose(L.loose[i], ox, oy);
       if (L.flower) drawFlower(ox, oy);
       for (i = 0; i < L.monsters.length; i++) drawMonster(L.monsters[i], ox, oy);
@@ -17631,7 +17724,7 @@ function windCleared(){const b=s.miniBest||{};return Number.isFinite(b.windstarS
 /* 누적 별: 예전 저장에는 없으니 스테이지별 최고 씨앗을 더한 값으로 시작한다 */
 function windStars(){const b=s.miniBest||{};if(Number.isFinite(b.windstarStars))return b.windstarStars;const sd=b.windstarSeeds||{};let t=0;for(const k in sd)t+=Number(sd[k])||0;if(!sd[1]&&Number.isFinite(b.windstar))t+=b.windstar;return t}
 function openWindStar(){if(wind||kart||bubble||typeof mountMiniGame!=="function")return;sfx.tap();arc=null;const m=$("mini");m.innerHTML='<div class="wind-host" id="windHost"></div>';
-  wind=mountMiniGame($("windHost"),{pixfx:RM||typeof PIXFX==="undefined"?null:PIXFX,startCost:won(WIND_FEE),muted:!!s.muted,cleared:windCleared(),stars:windStars(),cantStartText:"돈이 모자라요. 깨비를 물리치고 다시 와요!",
+  wind=mountMiniGame($("windHost"),{pixfx:RM||typeof PIXFX==="undefined"?null:PIXFX,startCost:won(WIND_FEE),muted:!!s.muted,cleared:windCleared(),stars:windStars(),upgrades:(s.miniBest&&s.miniBest.windstarUpgrades)||{},onUpgrades(u){s.miniBest={...(s.miniBest||{}),windstarUpgrades:u};save()},cantStartText:"돈이 모자라요. 깨비를 물리치고 다시 와요!",
     canStart:()=>s.coins>=WIND_FEE,
     onStart(){if(s.coins<WIND_FEE)return;s.coins-=WIND_FEE;save()},
     onStars(total){s.miniBest={...(s.miniBest||{}),windstarStars:Math.max(0,total|0)};save()},
