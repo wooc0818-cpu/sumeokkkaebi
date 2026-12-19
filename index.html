@@ -1013,6 +1013,54 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 .pond-slot-bar i{display:block;height:100%;background:#59c964;border-radius:999px;transition:width .25s}
 .pond-cap{margin:6px 0 0;font-size:14px;color:#5a3b20;font-family:"Jua",sans-serif;word-break:keep-all}
 .pond-empty{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:3;background:rgba(255,248,235,.92);border:2.5px solid #b58447;border-radius:18px;padding:14px 20px;text-align:center;color:#5a3b20;font-family:"Jua",sans-serif;font-size:16px;max-width:320px;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.pond-dock.rhythm-on{border-color:#f0b238;box-shadow:0 0 0 3px rgba(255,214,92,.4),0 12px 28px rgba(15,24,48,.34)}
+.pond-slots{padding:11px 2px 6px}
+.pond-slot.cue{border-color:#ff9c2a;box-shadow:0 0 0 4px rgba(255,212,74,.72),0 0 14px rgba(255,198,52,.82);transform:scale(1.07)}
+.pond-slot.hit{transform:scale(.92) translateY(2px);border-color:#ff6b2b;box-shadow:0 0 0 5px rgba(255,214,92,.78)}
+.pond-slot-note{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#5c3a16;color:#fff6dc;font-size:10px;font-family:"Jua",sans-serif;padding:0 5px;border-radius:999px;border:1.5px solid #ffd46c;line-height:1.3;pointer-events:none;white-space:nowrap}
+.pond-float-note{position:absolute;z-index:12;pointer-events:none;font-size:15px;font-family:"Jua",sans-serif;color:#fff8d6;text-shadow:0 2px 6px rgba(45,24,8,.7);animation:pondFloatUp .72s ease-out forwards;white-space:nowrap}
+@keyframes pondFloatUp{0%{opacity:1;transform:translate(-50%,0) scale(.86)}35%{opacity:1;transform:translate(-50%,-20px) scale(1.12)}100%{opacity:0;transform:translate(-50%,-46px) scale(.95)}}
+.pond-rhythm-panel{position:absolute;top:58px;right:12px;z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.pond-rhythm-toggle{background:linear-gradient(#fff4d4,#ffd46c);color:#55300a;border:2.5px solid #9e6518;border-radius:999px;padding:6px 13px;font-size:14px;font-family:"Jua",sans-serif;cursor:pointer;box-shadow:0 6px 14px rgba(15,24,48,.24);display:inline-flex;align-items:center;gap:5px}
+.pond-rhythm-toggle:hover{transform:translateY(-1px)}
+.pond-rhythm-drawer{background:rgba(255,248,235,.96);border:3px solid #b58447;border-radius:18px;padding:9px;width:224px;box-sizing:border-box;box-shadow:0 12px 24px rgba(15,24,48,.3);display:flex;flex-direction:column;gap:6px}
+.pond-rhythm-drawer.closed{display:none}
+.pond-rhythm-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-family:"Jua",sans-serif;color:#5a3b20;padding:0 2px 3px;border-bottom:1.5px dashed #dec096}
+.pond-spd-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%}
+.pond-spd-btn{min-width:0;width:100%;box-sizing:border-box;background:#fffdf6;border:2px solid #d9b482;border-radius:999px;padding:4px 2px;font-size:11.5px;line-height:1.25;font-family:"Jua",sans-serif;color:#6e4722;cursor:pointer;white-space:nowrap;text-align:center}
+.pond-spd-btn.on{background:linear-gradient(#ffe699,#ffcf5c);border-color:#b86814;color:#4a2505}
+.pond-song-btn{width:100%;text-align:left;background:#fffdf6;border:2px solid #d9b482;border-radius:12px;padding:6px 9px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:5px;color:#4a2e16;font-family:"Jua",sans-serif;transition:transform .12s,border-color .12s,background .12s}
+.pond-song-btn:hover{background:#fff3d2;border-color:#e07b24;transform:translateX(-2px)}
+.pond-song-btn.playing{background:linear-gradient(#ffe9a6,#ffd46a);border-color:#c26815}
+.pond-song-btn strong{display:block;font-size:13px;line-height:1.25}
+.pond-song-btn small{display:block;font-size:11px;color:#825b33}
+#pondSongList{display:flex;flex-direction:column;gap:6px;max-height:230px;overflow-y:auto;padding-right:2px}
+.pond-song-tag{font-size:10px;padding:1px 6px;border-radius:999px;background:#e7f6e9;color:#246c36;flex-shrink:0}
+.pond-song-tag.mid{background:#fff0d8;color:#9e5210}
+.pond-song-tag.hard{background:#ffe5ea;color:#b02446}
+.pond-rhythm-hud{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:6;display:none;align-items:center;gap:10px;background:rgba(29,36,68,.94);color:#fff7e6;border:2.5px solid #ffd15a;border-radius:999px;padding:6px 16px;box-shadow:0 8px 18px rgba(10,18,42,.34);pointer-events:none;font-family:"Jua",sans-serif;max-width:calc(100% - 24px)}
+.pond-rhythm-hud.on{display:inline-flex}
+.pond-rhythm-hud .rsong{color:#ffe47c;font-size:14px;white-space:nowrap}
+.pond-rhythm-hud .rstat{font-size:13px;white-space:nowrap}
+.pond-rhythm-hud .rcombo{color:#7df2ff}
+.pond-rhythm-prog{width:72px;height:7px;background:rgba(255,255,255,.2);border-radius:999px;overflow:hidden}
+.pond-rhythm-prog i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#ffd15a,#ff8b5a);border-radius:999px}
+.pond-stop-btn{pointer-events:auto;background:linear-gradient(#ff8f8f,#e24d58);color:#fff;border:2.5px solid #7d1e26;border-radius:999px;padding:6px 12px;font-size:14px;font-family:"Jua",sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.22);display:none}
+.pond-stop-btn.on{display:inline-flex;align-items:center;gap:4px}
+.pond-res-bg{position:absolute;inset:0;z-index:11;background:rgba(16,26,52,.5);display:none;align-items:center;justify-content:center;padding:16px}
+.pond-res-bg.on{display:flex}
+.pond-res-card{background:#fff8eb;border:3px solid #b58447;border-radius:22px;padding:18px 20px 16px;width:100%;max-width:320px;text-align:center;color:#4a2e16;font-family:"Jua",sans-serif;box-shadow:0 16px 38px rgba(8,16,38,.4)}
+.pond-res-stars{font-size:30px;letter-spacing:5px;margin-bottom:2px}
+.pond-res-card h3{margin:0;font-size:20px}
+.pond-res-card p{margin:4px 0 12px;font-size:13px;color:#7a5228}
+.pond-res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:14px}
+.pond-res-box{background:#fffdf6;border:2px solid #e0be8d;border-radius:12px;padding:7px 4px}
+.pond-res-box span{display:block;font-size:11px;color:#845b2f}
+.pond-res-box b{display:block;font-size:17px;color:#4a280b}
+.pond-res-btns{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+.pond-res-btn{background:linear-gradient(#fff6dc,#ffe09b);color:#4a2e16;border:2px solid #9e6518;border-radius:999px;padding:6px 12px;font-size:13px;font-family:"Jua",sans-serif;cursor:pointer}
+.pond-res-btn.main{background:linear-gradient(#ffd65c,#f29f24);border-color:#6b3905}
+@media (max-width:560px){.pond-rhythm-drawer{width:196px}.pond-spd-btn{font-size:10.5px;padding:3px 1px}.pond-rhythm-hud{top:52px;gap:7px;padding:4px 10px}.pond-rhythm-prog{width:46px}}
 </style>
 
 <div id="game">
@@ -10916,7 +10964,7 @@ const musicVol=()=>clamp(s.musicVol===undefined?MUSIC_VOL_DEFAULT:Number(s.music
 function musicOn(){return !s.muted&&s.music!==false}
 function musicApplyVol(){
   if(!music.bus)return;
-  const level=musicOn()&&!document.hidden&&music.track===musicTrackId()?musicVol()/100:0;
+  const level=musicOn()&&!document.hidden&&!window._pondRhythmBgmDuck&&music.track===musicTrackId()?musicVol()/100:0;
   if(level===music.level)return;
   music.level=level;
   music.bus.gain.setTargetAtTime(level,ac.currentTime,.03);
@@ -10983,6 +11031,48 @@ setInterval(musicTick,120);
 document.addEventListener("visibilitychange",musicTick);
 ["pointerdown","pointerup","keydown"].forEach(ev=>addEventListener(ev,musicWake,{passive:true}));
 const sfx={ok(){[523,659,784].forEach((f,i)=>beep(f,.14,"square",.05,i*.08))},no(){beep(170,.3,"sawtooth",.05)},hit(){beep(110,.14,"square",.07)},lvl(){[523,659,784,1047].forEach((f,i)=>beep(f,.18,"square",.05,i*.1))},step(){beep(240,.02,"triangle",.012)},tap(){beep(620,.03,"square",.02)}};
+const POND_SCALE=[
+  {n:"도",f:523.25,c:"#ff7a7a"},{n:"레",f:587.33,c:"#ffa44d"},
+  {n:"미",f:659.25,c:"#ffd23f"},{n:"파",f:698.46,c:"#6ad47d"},
+  {n:"솔",f:783.99,c:"#4ec5f1"},{n:"라",f:880.00,c:"#6a8bff"},
+  {n:"시",f:987.77,c:"#b47cff"},{n:"도↑",f:1046.50,c:"#ff72b6"}
+];
+const POND_SPEEDS={
+  slow:{label:"느리게",mul:0.72,fallMs:3300},
+  normal:{label:"보통",mul:0.86,fallMs:2750},
+  orig:{label:"원곡",mul:1.0,fallMs:2200}
+};
+const POND_SONGS=[
+  {id:"star",title:"⭐ 작은 별",diff:"쉬움",tag:"",bpm:104,lead:3,notes:[[0,1],[0,1],[4,1],[4,1],[5,1],[5,1],[4,2],[3,1],[3,1],[2,1],[2,1],[1,1],[1,1],[0,2],[4,1],[4,1],[3,1],[3,1],[2,1],[2,1],[1,2],[4,1],[4,1],[3,1],[3,1],[2,1],[2,1],[1,2],[0,1],[0,1],[4,1],[4,1],[5,1],[5,1],[4,2],[3,1],[3,1],[2,1],[2,1],[1,1],[1,1],[0,2]]},
+  {id:"butterfly",title:"🦋 나비야",diff:"쉬움",tag:"",bpm:112,lead:3,notes:[[4,1],[2,1],[2,2],[3,1],[1,1],[1,2],[0,1],[1,1],[2,1],[3,1],[4,1],[4,1],[4,2],[4,1],[2,1],[2,1],[2,1],[3,1],[1,1],[1,2],[0,1],[2,1],[4,1],[4,1],[2,3]]},
+  {id:"ode",title:"🎼 환희의 송가",diff:"쉬움",tag:"",bpm:108,lead:3,notes:[[2,1],[2,1],[3,1],[4,1],[4,1],[3,1],[2,1],[1,1],[0,1],[0,1],[1,1],[2,1],[2,1.5],[1,0.5],[1,2],[2,1],[2,1],[3,1],[4,1],[4,1],[3,1],[2,1],[1,1],[0,1],[0,1],[1,1],[2,1],[1,1.5],[0,0.5],[0,2]]},
+  {id:"london",title:"🌉 런던 브릿지",diff:"쉬움",tag:"",bpm:112,lead:3,notes:[[4,1.5],[5,0.5],[4,1],[3,1],[2,1],[3,1],[4,2],[1,1],[2,1],[3,2],[2,1],[3,1],[4,2],[4,1.5],[5,0.5],[4,1],[3,1],[2,1],[3,1],[4,2],[1,2],[4,2],[2,1],[0,3]]},
+  {id:"school",title:"🔔 학교종",diff:"보통",tag:"mid",bpm:118,lead:3,notes:[[4,1],[4,1],[5,1],[5,1],[4,1],[4,1],[2,2],[4,1],[4,1],[2,1],[2,1],[1,3],[4,1],[4,1],[5,1],[5,1],[4,1],[4,1],[2,2],[4,1],[2,1],[1,1],[2,1],[0,3]]},
+  {id:"plane",title:"✈️ 비행기",diff:"보통",tag:"mid",bpm:120,lead:3,notes:[[2,1.5],[1,0.5],[0,1],[1,1],[2,1],[2,1],[2,2],[1,1],[1,1],[1,2],[2,1],[4,1],[4,2],[2,1.5],[1,0.5],[0,1],[1,1],[2,1],[2,1],[2,2],[1,1],[1,1],[2,1],[1,1],[0,3]]},
+  {id:"bears",title:"🧸 곰 세 마리",diff:"보통",tag:"mid",bpm:112,lead:3,notes:[[0,1],[0,0.5],[0,0.5],[0,1],[0,1],[2,1],[4,0.5],[4,0.5],[2,1],[0,1],[4,0.5],[4,0.5],[2,1],[4,0.5],[4,0.5],[2,1],[0,1],[0,1],[0,2],[4,0.5],[4,0.5],[2,1],[0,1],[4,0.5],[4,0.5],[4,1],[4,0.5],[4,0.5],[2,1],[0,1],[4,0.5],[4,0.5],[4,1],[4,0.5],[4,0.5],[2,1],[0,1],[4,0.5],[4,0.5],[4,0.5],[5,0.5],[4,1],[7,1],[4,1],[7,1],[4,1],[2,1],[1,1],[0,2]]},
+  {id:"rabbit",title:"🐰 산토끼",diff:"보통",tag:"mid",bpm:110,lead:3,notes:[[4,1],[2,0.5],[2,0.5],[4,1],[2,0.5],[0,0.5],[1,1],[2,0.5],[1,0.5],[0,1],[2,0.5],[4,0.5],[7,0.5],[4,0.5],[7,0.5],[4,0.5],[7,1],[4,0.5],[2,0.5],[4,1],[1,0.5],[2,0.5],[3,1],[2,0.5],[1,0.5],[0,2]]},
+  {id:"jingle",title:"🎄 징글벨",diff:"도전",tag:"hard",bpm:124,lead:3,notes:[[2,1],[2,1],[2,2],[2,1],[2,1],[2,2],[2,1],[4,1],[0,1.5],[1,0.5],[2,3],[3,1],[3,1],[3,1.5],[3,0.5],[3,1],[2,1],[2,1],[2,0.5],[2,0.5],[2,1],[1,1],[1,1],[2,1],[1,2],[4,2],[2,1],[2,1],[2,2],[2,1],[2,1],[2,2],[2,1],[4,1],[0,1.5],[1,0.5],[2,3],[3,1],[3,1],[3,1.5],[3,0.5],[3,1],[2,1],[2,1],[2,0.5],[2,0.5],[4,1],[4,1],[3,1],[1,1],[0,3]]}
+];
+function playDuckNote(idx,boost=1){
+  if(s.muted)return;
+  try{
+    ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==="suspended")ac.resume().catch(()=>{});
+    const f=(POND_SCALE[idx]||POND_SCALE[0]).f,now=ac.currentTime;
+    const o1=ac.createOscillator(),g1=ac.createGain();
+    o1.type="triangle";o1.frequency.setValueAtTime(f,now);
+    g1.gain.setValueAtTime(0.001,now);
+    g1.gain.linearRampToValueAtTime(0.16*boost,now+0.01);
+    g1.gain.exponentialRampToValueAtTime(0.001,now+0.42);
+    o1.connect(g1).connect(ac.destination);o1.start(now);o1.stop(now+0.44);
+    const o2=ac.createOscillator(),g2=ac.createGain();
+    o2.type="sine";o2.frequency.setValueAtTime(f*2,now);
+    g2.gain.setValueAtTime(0.001,now);
+    g2.gain.linearRampToValueAtTime(0.05*boost,now+0.008);
+    g2.gain.exponentialRampToValueAtTime(0.001,now+0.18);
+    o2.connect(g2).connect(ac.destination);o2.start(now);o2.stop(now+0.2);
+  }catch(e){}
+}
 
 /* ───────── 도트 그림 ───────── */
 const K="#32152c",WH="#fffdf4";
@@ -17669,23 +17759,59 @@ function openDuckPond(returnTo="map"){
     <canvas class="pond-cv" id="pondCv"></canvas>
     <div class="pond-top">
       ${backBtn("pondBack")}
-      <div class="pond-badge">호수 · 오리 구경 (${owned.length}/${VOC_DUCKS.length})</div>
+      <div class="pond-badge" id="pondBadge">호수 · 오리 구경 (${owned.length}/${VOC_DUCKS.length})</div>
+      <button type="button" class="pond-stop-btn" id="pondStopRhythm">⏹ 합주 그만하기</button>
       <button type="button" class="pond-feed-btn" id="pondFeedBtn">🍞 먹이 주기 <span id="pondFeedCnt">${s.duckFeed||0}</span></button>
     </div>
-    ${owned.length?"" : `<div class="pond-empty">아직 호수에 놀러 온 오리가 없어요!<br>어휘 던전에서 보스를 물리치면 귀여운 오리가 찾아와요 🦆</div>`}
+    <div class="pond-rhythm-hud" id="pondRhythmHud">
+      <span class="rsong" id="pondRSong">⭐ 작은 별</span>
+      <span class="rstat">점수 <b id="pondRScore">0</b></span>
+      <span class="rstat rcombo">콤보 <b id="pondRCombo">0</b></span>
+      <div class="pond-rhythm-prog"><i id="pondRProg"></i></div>
+    </div>
+    <div class="pond-rhythm-panel" id="pondRhythmPanel">
+      <button type="button" class="pond-rhythm-toggle" id="pondRhythmToggle" aria-expanded="false">🎵 오리 합주 ▸</button>
+      <div class="pond-rhythm-drawer closed" id="pondRhythmDrawer">
+        <div class="pond-rhythm-head"><span>곡을 골라 연주해요</span><span>1~8키</span></div>
+        <div class="pond-spd-row">
+          <button type="button" class="pond-spd-btn on" data-rspd="slow">🐢 느리게</button>
+          <button type="button" class="pond-spd-btn" data-rspd="normal">🐥 보통</button>
+          <button type="button" class="pond-spd-btn" data-rspd="orig">🎵 원곡</button>
+        </div>
+        <div id="pondSongList"></div>
+      </div>
+    </div>
+    ${owned.length?"" : `<div class="pond-empty" id="pondEmpty">아직 호수에 놀러 온 오리가 없어요!<br>어휘 던전에서 보스를 물리치면 귀여운 오리가 찾아와요 🦆</div>`}
     <div class="pond-dock" id="pondDock">
       <div class="pond-dock-bar">
         <button type="button" class="pond-dock-toggle" id="pondDockToggle" aria-expanded="true">오리 목록 접기 ▾</button>
       </div>
       <div class="pond-slots" id="pondSlots">
-        ${VOC_DUCKS.map(d=>{
-          const has=ownedSet.has(d.id),src=has?duckThumbUrl(d.id):"";
+        ${VOC_DUCKS.map((d,i)=>{
+          const has=ownedSet.has(d.id),src=has?duckThumbUrl(d.id):"",sc=POND_SCALE[i]||POND_SCALE[0];
           return has
-            ? `<button type="button" class="pond-slot" data-pduck="${d.id}" title="${esc(d.n)}">${src?`<img src="${src}" alt="${esc(d.n)}">`:"🦆"}<span class="pond-slot-bar"><i data-pbar="${d.id}" style="width:0%"></i></span></button>`
-            : `<button type="button" class="pond-slot locked" data-plock="${d.id}" title="잠긴 오리">?</button>`;
+            ? `<button type="button" class="pond-slot" data-pduck="${d.id}" data-pidx="${i}" title="${esc(d.n)} (${sc.n})"><span class="pond-slot-note">${sc.n}</span>${src?`<img src="${src}" alt="${esc(d.n)}">`:"🦆"}<span class="pond-slot-bar"><i data-pbar="${d.id}" style="width:0%"></i></span></button>`
+            : `<button type="button" class="pond-slot locked" data-plock="${d.id}" data-pidx="${i}" title="잠긴 오리 (${sc.n})"><span class="pond-slot-note">${sc.n}</span>?</button>`;
         }).join("")}
       </div>
-      <p class="pond-cap" id="pondCap">오리를 눌러 반가워해 주세요!</p>
+      <p class="pond-cap" id="pondCap">오리를 누르면 도·레·미·파·솔·라·시·도 소리가 나요!</p>
+    </div>
+    <div class="pond-res-bg" id="pondResModal">
+      <div class="pond-res-card">
+        <div class="pond-res-stars" id="pondResStars">★★★</div>
+        <h3 id="pondResTitle">연주 완료!</h3>
+        <p id="pondResSub">오리들이 신나게 박수 치고 있어요 🦆</p>
+        <div class="pond-res-grid">
+          <div class="pond-res-box"><span>점수</span><b id="pondResScore">0</b></div>
+          <div class="pond-res-box"><span>최대 콤보</span><b id="pondResCombo">0</b></div>
+          <div class="pond-res-box"><span>정확도</span><b id="pondResAcc">100%</b></div>
+        </div>
+        <div class="pond-res-btns">
+          <button type="button" class="pond-res-btn main" id="pondResRetry">🔁 다시 하기</button>
+          <button type="button" class="pond-res-btn" id="pondResPick">🎵 다른 곡</button>
+          <button type="button" class="pond-res-btn" id="pondResBack">🌊 호수로</button>
+        </div>
+      </div>
     </div>
   </div>`;
   const goBack=()=>{
@@ -17805,30 +17931,210 @@ function openDuckPond(returnTo="map"){
     }
     if(cap)cap.textContent=`오리 먹이를 뿌렸어요! (남은 먹이 ${s.duckFeed}개)`;
   };
-  const greetDuck=(d)=>{
+  const rStarPops=[],rJudgeTexts=[];
+  const rhythm={
+    active:false,finished:false,song:null,speed:"slow",startTime:0,fallMs:3300,totalMs:0,
+    notes:[],score:0,combo:0,maxCombo:0,perfect:0,good:0,miss:0,lastCd:4,laneXs:[],hitY:280,topY:96
+  };
+  const syncRhythmLanes=()=>{
+    const wrap=$("duckPondWrap"),dock=$("pondDock");
+    if(!wrap||!dock)return;
+    const wr=wrap.getBoundingClientRect(),dr=dock.getBoundingClientRect();
+    rhythm.laneXs=[];
+    $("pondSlots")?.querySelectorAll(".pond-slot").forEach(b=>{
+      const br=b.getBoundingClientRect();
+      rhythm.laneXs.push(br.left-wr.left+br.width/2);
+    });
+    rhythm.dockX=Math.max(12,dr.left-wr.left);
+    rhythm.dockW=Math.min(wr.width-24,Math.max(280,dr.width));
+    rhythm.hitY=Math.max(185,dr.top-wr.top-42);
+    rhythm.topY=144;
+  };
+  const spawnPondFloatNote=(btn,text,col="#fff8d6")=>{
+    const wrap=$("duckPondWrap");
+    if(!wrap||!btn)return;
+    const wr=wrap.getBoundingClientRect(),br=btn.getBoundingClientRect();
+    const el=document.createElement("div");
+    el.className="pond-float-note";el.textContent=text;
+    el.style.left=`${br.left-wr.left+br.width/2}px`;
+    el.style.top=`${br.top-wr.top-6}px`;
+    el.style.color=col;
+    wrap.appendChild(el);
+    setTimeout(()=>el.remove(),740);
+  };
+  const updateRhythmHud=()=>{
+    const sc=$("pondRScore"),cb=$("pondRCombo");
+    if(sc)sc.textContent=rhythm.score.toLocaleString();
+    if(cb)cb.textContent=String(rhythm.combo);
+  };
+  const renderPondSongList=()=>{
+    const box=$("pondSongList");if(!box)return;
+    box.innerHTML=POND_SONGS.map(sg=>{
+      const cur=rhythm.active&&rhythm.song&&rhythm.song.id===sg.id;
+      return `<button type="button" class="pond-song-btn${cur?" playing":""}" data-rsong="${sg.id}"><div><strong>${sg.title}</strong><small>${sg.notes.length}음 · ${(POND_SPEEDS[rhythm.speed]||POND_SPEEDS.slow).label}</small></div><span class="pond-song-tag${sg.tag?" "+sg.tag:""}">${sg.diff}</span></button>`;
+    }).join("");
+    box.querySelectorAll("[data-rsong]").forEach(b=>{
+      b.onclick=()=>{const sg=POND_SONGS.find(x=>x.id===b.dataset.rsong);if(sg)startPondRhythm(sg)};
+    });
+  };
+  const startPondRhythm=(sg)=>{
+    const dock=$("pondDock");
+    if(dock&&dock.classList.contains("folded")){
+      dock.classList.remove("folded");
+      const tg=$("pondDockToggle");if(tg){tg.setAttribute("aria-expanded","true");tg.textContent="오리 목록 접기 ▾"}
+    }
+    if(pondState?.feedMode){
+      pondState.feedMode=false;
+      const fb=$("pondFeedBtn");if(fb)fb.classList.remove("on");
+    }
+    const emptyEl=$("pondEmpty");if(emptyEl)emptyEl.style.display="none";
+    const res=$("pondResModal");if(res)res.classList.remove("on");
+    const spdCfg=POND_SPEEDS[rhythm.speed]||POND_SPEEDS.slow;
+    const beatMs=60000/(sg.bpm*spdCfg.mul);
+    rhythm.fallMs=spdCfg.fallMs;
+    let curBeat=sg.lead;
+    rhythm.notes=sg.notes.map(([lane,dur],i)=>{const beat=curBeat,hitTime=curBeat*beatMs;curBeat+=dur;return{id:i,lane,dur,beat,hitTime,judged:false,res:null}});
+    rhythm.totalBeats=curBeat;
+    rhythm.totalMs=(curBeat+1.6)*beatMs;
+    rhythm.active=true;rhythm.finished=false;rhythm.song=sg;
+    rhythm.score=0;rhythm.combo=0;rhythm.maxCombo=0;rhythm.perfect=0;rhythm.good=0;rhythm.miss=0;rhythm.lastCd=4;
+    rhythm.startTime=performance.now();
+    window._pondRhythmBgmDuck=true;if(typeof musicApplyVol==="function")musicApplyVol();
+    if(dock)dock.classList.add("rhythm-on");
+    $("pondRhythmHud")?.classList.add("on");
+    $("pondStopRhythm")?.classList.add("on");
+    const fb=$("pondFeedBtn");if(fb)fb.style.display="none";
+    const bdg=$("pondBadge");if(bdg)bdg.style.display="none";
+    const rs=$("pondRSong");if(rs)rs.textContent=sg.title;
+    const cap=$("pondCap");if(cap)cap.textContent="오리가 반짝이는 선에 닿을 때 아래 슬롯(또는 1~8키)을 눌러주세요!";
+    const dr=$("pondRhythmDrawer"),rt=$("pondRhythmToggle");
+    if(dr&&rt){dr.classList.add("closed");rt.setAttribute("aria-expanded","false");rt.textContent="🎵 오리 합주 ▸"}
+    renderPondSongList();updateRhythmHud();syncRhythmLanes();
+  };
+  const stopPondRhythm=()=>{
+    rhythm.active=false;rhythm.finished=false;rhythm.song=null;rhythm.notes=[];
+    window._pondRhythmBgmDuck=false;if(typeof musicApplyVol==="function")musicApplyVol();
+    $("pondResModal")?.classList.remove("on");
+    $("pondDock")?.classList.remove("rhythm-on");
+    $("pondRhythmHud")?.classList.remove("on");
+    $("pondStopRhythm")?.classList.remove("on");
+    const fb=$("pondFeedBtn");if(fb)fb.style.display="";
+    const emptyEl=$("pondEmpty");if(emptyEl)emptyEl.style.display="";
+    const bdg=$("pondBadge");if(bdg){bdg.style.display="";bdg.textContent=`호수 · 오리 구경 (${owned.length}/${VOC_DUCKS.length})`}
+    const cap=$("pondCap");if(cap)cap.textContent="오리를 누르면 도·레·미·파·솔·라·시·도 소리가 나요!";
+    $("pondSlots")?.querySelectorAll(".pond-slot").forEach(b=>b.classList.remove("cue"));
+    renderPondSongList();
+  };
+  const finishPondRhythm=()=>{
+    rhythm.finished=true;
+    $("pondSlots")?.querySelectorAll(".pond-slot").forEach(b=>b.classList.remove("cue"));
+    const total=Math.max(1,rhythm.notes.length);
+    const acc=Math.round(((rhythm.perfect+rhythm.good*0.7)/total)*100);
+    const stars=acc>=85?"★★★":acc>=55?"★★☆":"★☆☆";
+    const setT=(id,v)=>{const e=$(id);if(e)e.textContent=v};
+    setT("pondResStars",stars);
+    setT("pondResTitle",`${rhythm.song.title} 완주!`);
+    setT("pondResSub",acc>=85?"완벽한 합주예요! 오리들이 환호해요 🎉":acc>=55?"멋진 연주였어요! 한 번 더 쳐볼까요? 🦆":"끝까지 완주했어요! 천천히 다시 쳐봐요 💛");
+    setT("pondResScore",rhythm.score.toLocaleString());
+    setT("pondResCombo",String(rhythm.maxCombo));
+    setT("pondResAcc",`${acc}%`);
+    $("pondResModal")?.classList.add("on");
+    [0,2,4,7].forEach((n,i)=>setTimeout(()=>playDuckNote(n,0.9),i*115));
+  };
+  const greetDuck=(d,opts={})=>{
     const now=performance.now();
     d.hopUntil=now+520;
     d.say=pick(lines);
     d.sayUntil=now+1700;
     pondState.sel=d.id;
     hearts.push({x:d.x,y:d.y-0.06,t0:now});
-    sfx.tap();
-    const cap=$("pondCap"),f=Math.round(duckFullness(d.id));
-    if(cap)cap.textContent=`${d.name}: “${d.say}” (배부름 ${f}%${f>=100?" · 배불러요!":f<=0?" · 배고파요!":""})`;
-    $("pondSlots")?.querySelectorAll(".pond-slot").forEach(b=>b.classList.toggle("active",b.dataset.pduck===d.id));
+    if(!opts.silent)sfx.tap();
+    if(!rhythm.active){
+      const cap=$("pondCap"),f=Math.round(duckFullness(d.id));
+      if(cap)cap.textContent=`${d.name}: “${d.say}” (배부름 ${f}%${f>=100?" · 배불러요!":f<=0?" · 배고파요!":""})`;
+      $("pondSlots")?.querySelectorAll(".pond-slot").forEach(b=>b.classList.toggle("active",b.dataset.pduck===d.id));
+    }
   };
-  $("pondSlots")?.querySelectorAll("[data-pduck]").forEach(btn=>{
-    btn.onclick=()=>{const d=ducks.find(x=>x.id===btn.dataset.pduck);if(d)greetDuck(d)};
-  });
-  $("pondSlots")?.querySelectorAll("[data-plock]").forEach(btn=>{
-    btn.onclick=()=>{
-      sfx.tap();
-      const info=VOC_DUCK_MAP[btn.dataset.plock];
+  const hitPondSlot=(idx,btnEl)=>{
+    const btn=btnEl||$("pondSlots")?.querySelector(`[data-pidx="${idx}"]`);
+    const sc=POND_SCALE[idx]||POND_SCALE[0];
+    if(btn){
+      btn.classList.remove("hit");void btn.offsetWidth;btn.classList.add("hit");
+      setTimeout(()=>btn.classList.remove("hit"),130);
+    }
+    const duckInfo=VOC_DUCKS[idx];
+    const sw=duckInfo?ducks.find(x=>x.id===duckInfo.id):null;
+    if(rhythm.active&&!rhythm.finished){
+      const now=performance.now(),elapsed=now-rhythm.startTime;
+      let best=null,bestAbs=9999;
+      for(const n of rhythm.notes){
+        if(n.judged||n.lane!==idx)continue;
+        const df=Math.abs(n.hitTime-elapsed);
+        if(df<bestAbs){bestAbs=df;best=n}
+      }
+      const lx=rhythm.laneXs[idx]||pondW/2,ly=rhythm.hitY;
+      if(best&&bestAbs<=350){
+        best.judged=true;
+        playDuckNote(idx,1.08);
+        if(sw)sw.hopUntil=now+520;
+        if(bestAbs<=170){
+          best.res="PERFECT";rhythm.perfect++;rhythm.combo++;
+          rhythm.score+=100+Math.min(rhythm.combo,20)*5;
+          for(let k=0;k<12;k++){const a=(Math.PI*2*k)/12+Math.random()*0.4,sp=55+Math.random()*95;rStarPops.push({x:lx,y:ly,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-45,t0:now,col:"#ffe066"})}
+          rJudgeTexts.push({x:lx,y:ly-22,text:"PERFECT!",col:"#ffe46b",t0:now});
+          spawnPondFloatNote(btn,`♪ ${sc.n}`,"#ffe46b");
+        }else{
+          best.res="GOOD";rhythm.good++;rhythm.combo++;
+          rhythm.score+=60;
+          for(let k=0;k<8;k++){const a=(Math.PI*2*k)/8+Math.random()*0.4,sp=45+Math.random()*80;rStarPops.push({x:lx,y:ly,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-40,t0:now,col:"#8df7b2"})}
+          rJudgeTexts.push({x:lx,y:ly-22,text:"GOOD!",col:"#8df7b2",t0:now});
+          spawnPondFloatNote(btn,`♪ ${sc.n}`,"#8df7b2");
+        }
+        if(rhythm.combo>rhythm.maxCombo)rhythm.maxCombo=rhythm.combo;
+        if(rhythm.combo>0&&rhythm.combo%5===0)rJudgeTexts.push({x:pondW/2,y:rhythm.topY+44,text:`✨ ${rhythm.combo} COMBO!`,col:"#7df2ff",t0:now});
+        updateRhythmHud();
+      }else{
+        playDuckNote(idx,0.75);
+        spawnPondFloatNote(btn,`♪ ${sc.n}`,"#e2f1ff");
+      }
+      return;
+    }
+    playDuckNote(idx,1);
+    spawnPondFloatNote(btn,`♪ ${sc.n}`);
+    if(sw){
+      greetDuck(sw,{silent:true});
+    }else if(duckInfo){
       const cap=$("pondCap");
-      if(cap&&info)cap.textContent=`🔒 ${info.how}`;
+      if(cap)cap.textContent=`🔒 ${duckInfo.how} (♪ ${sc.n})`;
       $("pondSlots")?.querySelectorAll(".pond-slot").forEach(b=>b.classList.remove("active"));
+    }
+  };
+  $("pondSlots")?.querySelectorAll(".pond-slot").forEach(btn=>{
+    btn.onpointerdown=(e)=>{e.preventDefault();hitPondSlot(Number(btn.dataset.pidx),btn)};
+  });
+  const rToggle=$("pondRhythmToggle"),rDrawer=$("pondRhythmDrawer");
+  if(rToggle&&rDrawer){
+    rToggle.onclick=()=>{
+      const closed=rDrawer.classList.toggle("closed");
+      rToggle.setAttribute("aria-expanded",String(!closed));
+      rToggle.textContent=closed?"🎵 오리 합주 ▸":"🎵 오리 합주 ▾";
+    };
+  }
+  $("pondRhythmDrawer")?.querySelectorAll("[data-rspd]").forEach(b=>{
+    b.onclick=()=>{
+      rhythm.speed=b.dataset.rspd;
+      $("pondRhythmDrawer")?.querySelectorAll("[data-rspd]").forEach(x=>x.classList.toggle("on",x===b));
+      renderPondSongList();
     };
   });
+  const stopBtn=$("pondStopRhythm");if(stopBtn)stopBtn.onclick=stopPondRhythm;
+  const rRetry=$("pondResRetry");if(rRetry)rRetry.onclick=()=>{if(rhythm.song)startPondRhythm(rhythm.song)};
+  const rPick=$("pondResPick");if(rPick)rPick.onclick=()=>{
+    stopPondRhythm();
+    if(rDrawer&&rToggle){rDrawer.classList.remove("closed");rToggle.setAttribute("aria-expanded","true");rToggle.textContent="🎵 오리 합주 ▾"}
+  };
+  const rBack=$("pondResBack");if(rBack)rBack.onclick=stopPondRhythm;
+  renderPondSongList();
   const cvP=$("pondCv");
   cvP.addEventListener("pointerdown",e=>{
     const r=cvP.getBoundingClientRect();
@@ -17849,9 +18155,24 @@ function openDuckPond(returnTo="map"){
     if(cvP.width!==pw||cvP.height!==ph){cvP.width=pw;cvP.height=ph;pondBgKey=""}
   };
   syncPondSize();
-  const onPondResize=()=>{if(pondState)syncPondSize()};
+  const onPondResize=()=>{if(pondState){syncPondSize();syncRhythmLanes()}};
+  const onPondKey=(e)=>{
+    if(!pondState||e.repeat)return;
+    const k=e.key.toLowerCase();
+    const map1="12345678",map2="asdfghjk";
+    let idx=map1.indexOf(k);if(idx<0)idx=map2.indexOf(k);
+    if(idx>=0){e.preventDefault();hitPondSlot(idx);return}
+    if(k==="escape"&&rhythm.active){e.preventDefault();stopPondRhythm()}
+  };
   window.addEventListener("resize",onPondResize);
-  pondState.cleanup=()=>{window.removeEventListener("resize",onPondResize)};
+  window.addEventListener("keydown",onPondKey);
+  syncRhythmLanes();
+  pondState.cleanup=()=>{
+    window.removeEventListener("resize",onPondResize);
+    window.removeEventListener("keydown",onPondKey);
+    window._pondRhythmBgmDuck=false;
+    if(typeof musicApplyVol==="function")musicApplyVol();
+  };
   const step=(now)=>{
     if(!pondState||!$("pondCv"))return;
     const dt=Math.min(0.05,Math.max(0.001,(now-pondState.last)/1000));
@@ -17957,7 +18278,7 @@ function openDuckPond(returnTo="map"){
         }
       }
     }
-    const sorted=[...ducks].sort((a,b)=>a.y-b.y);
+    const sorted=rhythm.active?[]:[...ducks].sort((a,b)=>a.y-b.y);
     const duckSize=Math.round(clamp(Math.min(w,h)*0.27,96,150));
     for(const d of sorted){
       const px=d.x*w,py=d.y*h;
@@ -18069,6 +18390,134 @@ function openDuckPond(returnTo="map"){
         g.drawImage(handSp,-handW*0.48,-hh*0.45,handW,hh);
       }
       g.restore();
+    }
+    // 7. Duck Beat Rhythm Game overlay (lanes, hit line, falling duck notes, particles)
+    if(rhythm.active&&rhythm.song){
+      const elapsed=now-rhythm.startTime;
+      const prog=clamp(elapsed/Math.max(1,rhythm.totalMs),0,1);
+      const pb=$("pondRProg");if(pb)pb.style.width=`${(prog*100).toFixed(1)}%`;
+      const laneW=rhythm.laneXs.length>=2?clamp(Math.abs(rhythm.laneXs[1]-rhythm.laneXs[0])-6,34,58):46;
+      for(let i=0;i<VOC_DUCKS.length;i++){
+        const lx=rhythm.laneXs[i];if(!lx)continue;
+        const lg=g.createLinearGradient(0,rhythm.topY,0,rhythm.hitY);
+        lg.addColorStop(0,"rgba(255,255,255,0.04)");lg.addColorStop(1,"rgba(255,248,220,0.26)");
+        g.fillStyle=lg;g.beginPath();g.roundRect(lx-laneW/2,rhythm.topY,laneW,rhythm.hitY-rhythm.topY+10,14);g.fill();
+        g.strokeStyle="rgba(255,255,255,0.28)";g.lineWidth=1.5;g.stroke();
+        g.fillStyle="rgba(255,232,145,0.26)";g.strokeStyle="rgba(255,224,102,0.88)";g.lineWidth=2.5;
+        g.beginPath();g.arc(lx,rhythm.hitY,Math.min(22,laneW*0.44),0,Math.PI*2);g.fill();g.stroke();
+      }
+      if(rhythm.laneXs.length>=8){
+        g.save();g.strokeStyle="#ffe066";g.lineWidth=4;g.shadowColor="rgba(255,212,74,.9)";g.shadowBlur=10;
+        g.beginPath();g.moveTo(rhythm.laneXs[0]-laneW/2-6,rhythm.hitY);g.lineTo(rhythm.laneXs[7]+laneW/2+6,rhythm.hitY);g.stroke();
+        g.restore();
+      }
+      const spdCfg=POND_SPEEDS[rhythm.speed]||POND_SPEEDS.slow,beatMs=60000/(rhythm.song.bpm*spdCfg.mul);
+      const curBeat=elapsed/beatMs;
+      {
+        const stW=clamp(rhythm.dockW||Math.min(w-24,620),280,w-24);
+        const stX=rhythm.dockX!=null&&rhythm.dockW?rhythm.dockX:(w-stW)/2;
+        const stY=58,stH=74,playX=stX+Math.max(66,stW*0.28);
+        const pxPerBeat=clamp(stW/12.5,36,56);
+        const lineGap=8.5,lineBotY=stY+46;
+        g.save();
+        g.fillStyle="#fffbf0";g.beginPath();g.roundRect(stX,stY,stW,stH,16);g.fill();
+        g.save();g.beginPath();g.roundRect(stX+2,stY+2,stW-4,stH-4,14);g.clip();
+        g.fillStyle="#ffefc2";g.fillRect(stX+2,stY+2,Math.max(0,playX-stX-2),stH-4);
+        g.strokeStyle="#c4a47e";g.lineWidth=1;
+        for(let li=0;li<5;li++){const ly=lineBotY-li*lineGap;g.beginPath();g.moveTo(stX+12,ly);g.lineTo(stX+stW-12,ly);g.stroke()}
+        g.strokeStyle="rgba(138,100,60,.55)";g.lineWidth=1.5;
+        for(let mb=rhythm.song.lead;mb<=rhythm.totalBeats+4;mb+=4){
+          const bx=playX+(mb-curBeat)*pxPerBeat-pxPerBeat*0.35;
+          if(bx>stX+36&&bx<stX+stW-10){g.beginPath();g.moveTo(bx,lineBotY-4*lineGap);g.lineTo(bx,lineBotY);g.stroke()}
+        }
+        g.strokeStyle="#f09a1e";g.lineWidth=3;
+        g.beginPath();g.moveTo(playX,stY+6);g.lineTo(playX,stY+stH-6);g.stroke();
+        for(const n of rhythm.notes){
+          const nx=playX+(n.beat-curBeat)*pxPerBeat;
+          if(nx<stX+30||nx>stX+stW+16)continue;
+          const ny=lineBotY-(n.lane-2)*(lineGap/2);
+          const sc=POND_SCALE[n.lane]||POND_SCALE[0];
+          const near=Math.abs(n.hitTime-elapsed)<=240;
+          const passed=n.hitTime<elapsed-240;
+          if(n.lane===0){g.strokeStyle="#8a643c";g.lineWidth=1.6;g.beginPath();g.moveTo(nx-9,ny);g.lineTo(nx+9,ny);g.stroke()}
+          if(near){g.fillStyle="rgba(255,220,90,.75)";g.strokeStyle="#e87a24";g.lineWidth=2;g.beginPath();g.arc(nx,ny,12,0,Math.PI*2);g.fill();g.stroke()}
+          const rx=near?6.5:5,ry=near?5:4;
+          const fillN=near?sc.c:n.res==="MISS"?"#d4b6a8":(passed||n.judged)?"#e29e2e":(n.dur>=2?"#fffdf6":"#4a2e16");
+          const strokeN=near?"#2d1709":n.res==="MISS"?"#a37e70":(passed||n.judged)?"#9e6210":"#4a2e16";
+          g.strokeStyle=strokeN;g.lineWidth=1.8;
+          g.beginPath();g.moveTo(nx+rx-1,ny);g.lineTo(nx+rx-1,ny-19);g.stroke();
+          g.fillStyle=fillN;g.beginPath();g.ellipse(nx,ny,rx,ry,0,0,Math.PI*2);g.fill();g.stroke();
+          g.font=near?'12px "Jua",sans-serif':'10.5px "Jua",sans-serif';g.textAlign="center";g.textBaseline="middle";
+          g.fillStyle=near?"#c95308":n.res==="MISS"?"#b08a7c":(passed||n.judged)?"#a66d1c":"#5a3b20";
+          g.fillText(sc.n,nx,stY+stH-10);
+        }
+        g.fillStyle="#ffefc2";g.fillRect(stX+2,stY+2,34,stH-4);
+        g.fillStyle="#8c5416";g.font='22px "Jua",sans-serif';g.textAlign="center";g.textBaseline="middle";
+        g.fillText("♪",stX+20,stY+34);
+        g.restore();
+        g.strokeStyle="#b58447";g.lineWidth=3;g.beginPath();g.roundRect(stX,stY,stW,stH,16);g.stroke();
+        g.restore();
+      }
+      if(curBeat<rhythm.song.lead){
+        const rem=Math.ceil(rhythm.song.lead-curBeat);
+        if(rem!==rhythm.lastCd&&rem>=1&&rem<=3){rhythm.lastCd=rem;beep(540+(3-rem)*110,0.07,"sine",0.05)}
+        g.save();g.font='54px "Jua",sans-serif';g.textAlign="center";g.textBaseline="middle";
+        g.lineWidth=7;g.strokeStyle="#5a320e";g.fillStyle="#fff8dc";
+        const lbl=rem>=1?String(rem):"🎵";
+        g.strokeText(lbl,w/2,h*0.48);g.fillText(lbl,w/2,h*0.48);g.restore();
+      }
+      const cueSet=new Set();
+      const fallDuckSz=Math.round(clamp(Math.min(w,h)*0.23,84,126));
+      for(const n of rhythm.notes){
+        if(n.judged)continue;
+        const leftMs=n.hitTime-elapsed;
+        if(leftMs<-350){
+          n.judged=true;n.res="MISS";rhythm.miss++;rhythm.combo=0;updateRhythmHud();
+          rJudgeTexts.push({x:rhythm.laneXs[n.lane]||w/2,y:rhythm.hitY-22,text:"MISS",col:"#ffb8b8",t0:now});
+          continue;
+        }
+        if(leftMs<=rhythm.fallMs){
+          const t=1-leftMs/rhythm.fallMs;
+          const y=rhythm.topY+t*(rhythm.hitY-rhythm.topY);
+          const x=rhythm.laneXs[n.lane]||w/2;
+          const wad=RM?0:Math.sin(now*0.01+n.id)*3;
+          if(leftMs<=340&&leftMs>=-200)cueSet.add(n.lane);
+          const rp=RM?0.4:((now/1200+n.id*0.37)%1);
+          g.strokeStyle=`rgba(235,250,255,${(0.62*(1-rp)).toFixed(2)})`;g.lineWidth=2;
+          g.beginPath();g.ellipse(x+wad,y+fallDuckSz*0.24,fallDuckSz*(0.30+rp*0.24),fallDuckSz*(0.11+rp*0.09),0,0,Math.PI*2);g.stroke();
+          const dInfo=VOC_DUCKS[n.lane],df=dInfo&&ownedSet.has(dInfo.id)?duckFrames(dInfo.id):null;
+          const sp=df?df[RM?0:(Math.floor(now/140)%df.length)]:null;
+          if(sp){
+            g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";
+            g.drawImage(sp,x-fallDuckSz/2+wad,y-fallDuckSz*0.58,fallDuckSz,fallDuckSz);
+          }else{
+            g.save();g.fillStyle="#ffd966";g.strokeStyle="#4d3420";g.lineWidth=2.5;
+            g.beginPath();g.arc(x+wad,y,fallDuckSz*0.34,0,Math.PI*2);g.fill();g.stroke();
+            g.fillStyle="#4d3420";g.font='28px "Jua",sans-serif';g.textAlign="center";g.textBaseline="middle";
+            g.fillText("🐥",x+wad,y+2);g.restore();
+          }
+          const sc=POND_SCALE[n.lane]||POND_SCALE[0];
+          g.save();g.fillStyle=sc.c;g.strokeStyle="#3c1f0d";g.lineWidth=2;
+          g.beginPath();g.roundRect(x-16,y+fallDuckSz*0.25,32,18,9);g.fill();g.stroke();
+          g.fillStyle="#2b1606";g.font='12px "Jua",sans-serif';g.textAlign="center";g.textBaseline="middle";
+          g.fillText(sc.n,x,y+fallDuckSz*0.25+9.5);g.restore();
+        }
+      }
+      $("pondSlots")?.querySelectorAll(".pond-slot").forEach(b=>b.classList.toggle("cue",cueSet.has(Number(b.dataset.pidx))));
+      if(!rhythm.finished&&elapsed>=rhythm.totalMs&&rhythm.notes.every(n=>n.judged))finishPondRhythm();
+    }
+    for(let i=rStarPops.length-1;i>=0;i--){
+      const p=rStarPops[i],age=(now-p.t0)/580;
+      if(age>=1){rStarPops.splice(i,1);continue}
+      g.save();g.globalAlpha=1-age;g.fillStyle=p.col;
+      g.beginPath();g.arc(p.x+p.vx*age,p.y+p.vy*age+95*age*age,4.5*(1-age*0.4),0,Math.PI*2);g.fill();g.restore();
+    }
+    for(let i=rJudgeTexts.length-1;i>=0;i--){
+      const jt=rJudgeTexts[i],age=(now-jt.t0)/680;
+      if(age>=1){rJudgeTexts.splice(i,1);continue}
+      g.save();g.globalAlpha=1-age;g.font='17px "Jua",sans-serif';g.textAlign="center";g.textBaseline="middle";
+      g.lineWidth=4;g.strokeStyle="#2d1709";g.fillStyle=jt.col;
+      g.strokeText(jt.text,jt.x,jt.y-age*26);g.fillText(jt.text,jt.x,jt.y-age*26);g.restore();
     }
     pondRaf=requestAnimationFrame(step);
   };
