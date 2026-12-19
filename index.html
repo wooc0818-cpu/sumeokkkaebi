@@ -1020,7 +1020,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 .pond-dock.rhythm-on .pond-slot img{max-height:56px}
 .pond-dock.rhythm-on .pond-slot-note{top:-11px;font-size:12px;padding:1px 8px}
 .pond-dock.rhythm-on .pond-cap{margin:4px 0 0;font-size:13px}
-.pond-slots{padding:11px 2px 6px}
+.pond-slots{padding:11px 2px 6px;touch-action:none;user-select:none;-webkit-user-select:none}
 .pond-slot.cue{border-color:#ff9c2a;box-shadow:0 0 0 4px rgba(255,212,74,.72),0 0 14px rgba(255,198,52,.82);transform:scale(1.07)}
 .pond-slot.hit{transform:scale(.92) translateY(2px);border-color:#ff6b2b;box-shadow:0 0 0 5px rgba(255,214,92,.78)}
 .pond-slot-note{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#5c3a16;color:#fff6dc;font-size:10px;font-family:"Jua",sans-serif;padding:0 5px;border-radius:999px;border:1.5px solid #ffd46c;line-height:1.3;pointer-events:none;white-space:nowrap}
@@ -18117,9 +18117,36 @@ function openDuckPond(returnTo="map"){
       $("pondSlots")?.querySelectorAll(".pond-slot").forEach(b=>b.classList.remove("active"));
     }
   };
-  $("pondSlots")?.querySelectorAll(".pond-slot").forEach(btn=>{
-    btn.onpointerdown=(e)=>{e.preventDefault();hitPondSlot(Number(btn.dataset.pidx),btn)};
-  });
+  const slotsEl=$("pondSlots");
+  if(slotsEl){
+    const activeDrag=new Map();
+    const pressSlot=(pid,btn)=>{
+      if(!btn)return;
+      const pidx=Number(btn.dataset.pidx);
+      if(activeDrag.get(pid)===pidx)return;
+      activeDrag.set(pid,pidx);
+      hitPondSlot(pidx,btn);
+    };
+    slotsEl.addEventListener("pointerdown",(e)=>{
+      const btn=e.target&&e.target.closest?e.target.closest(".pond-slot"):null;
+      if(!btn)return;
+      e.preventDefault();
+      if(slotsEl.setPointerCapture){try{slotsEl.setPointerCapture(e.pointerId)}catch(_){}}
+      pressSlot(e.pointerId,btn);
+    });
+    slotsEl.addEventListener("pointermove",(e)=>{
+      if(!activeDrag.has(e.pointerId))return;
+      if(e.pointerType==="mouse"&&!(e.buttons&1)){activeDrag.delete(e.pointerId);return}
+      e.preventDefault();
+      const el=document.elementFromPoint(e.clientX,e.clientY);
+      const btn=el&&el.closest?el.closest("#pondSlots .pond-slot"):null;
+      if(btn)pressSlot(e.pointerId,btn);
+    });
+    const endDrag=(e)=>{activeDrag.delete(e.pointerId)};
+    slotsEl.addEventListener("pointerup",endDrag);
+    slotsEl.addEventListener("pointercancel",endDrag);
+    slotsEl.addEventListener("lostpointercapture",endDrag);
+  }
   const rToggle=$("pondRhythmToggle"),rDrawer=$("pondRhythmDrawer");
   if(rToggle&&rDrawer){
     rToggle.onclick=()=>{
