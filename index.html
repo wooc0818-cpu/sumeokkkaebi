@@ -10826,7 +10826,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       '.hak-card h2{margin:0 0 6px;font-size:30px}',
       '.hak-card p{margin:4px 0;font-size:19px;line-height:1.4}',
       '.hak-card .hak-small{font-size:16px;opacity:.85}',
-      '.hak-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0 6px}',
+      '.hak-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0 6px;max-height:46vh;overflow-y:auto;padding:2px 2px 6px}',
       '.hak-st{position:relative;font-size:24px;font-weight:900;min-height:64px;border-radius:16px;border:3px solid var(--ink);background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--ink)}',
       '.hak-st.done{background:var(--accent)}',
       '.hak-st:disabled{opacity:.45;box-shadow:none;cursor:default}',
@@ -11145,6 +11145,8 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
             grid.appendChild(b);
           })(i);
         }
+        var defBtn = grid.querySelector('[data-def]');
+        if (defBtn && N > 10 && defBtn.scrollIntoView) { try { defBtn.scrollIntoView({ block: 'center' }); } catch (e) {} }
         if (!payOk) c.querySelector('.hak-need').textContent = opts.cantStartText || '돈이 모자라요.';
         else if (lives <= 0) c.querySelector('.hak-need').textContent = '스테이지를 누르면 ' + cost + '을 내고 시작해요.';
       }
@@ -12606,7 +12608,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
   var K = global.HaruArcadeKit, A = K.ART, txt = K.text;
   var W = 240, H = 180, T = 16, TOP = 20, BTN_Y = 156;
 
-  var NAMES = ['첫 상자', '한 칸 돌기', '상자 둘', '두 방', '세 갈래', '좁은 길', '가운데 꽃밭', '세 친구', '구불구불', '깨비 창고'];
+  var NAMES = ['첫 상자', '한 칸 돌기', '상자 둘', '두 방', '세 갈래', '좁은 길', '가운데 꽃밭', '세 친구', '구불구불', '깨비 창고', '햇살 창고', '기둥 사이', '두 갈래 방', '꼬불 골목', '꽃길 나들이', '별빛 다락', '조약돌 방', '작은 미로', '구름 창고', '무지개 방', '세 상자 숲', '돌다리 건너', '사각 마당', '바람 골목', '꽃잎 정원', '달빛 창고', '산들 오솔길', '보물 방', '도토리 창고', '반짝 복도', '나비 마당', '숲속 창고', '물결 골목', '새벽 다락', '별꽃 정원', '은하수 방', '구슬 창고', '노을 마당', '황금 열쇠', '마법 복도', '네 상자 방', '수정 창고', '눈꽃 미로', '솜사탕 방', '푸른 다락', '별똥별 창고', '무지개 다리', '용기 방', '달빛 궁전', '전설의 창고'];
   // # 벽, $ 상자, . 꽃 칸, * 꽃 칸 위 상자, @ 하루, 빈칸 = 바닥
   var LEVELS = [
     ['#######', '#@ $ .#', '#######'],
@@ -12618,9 +12620,49 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
     [' ######', ' #    #', '##$## #', '#  .  #', '# $.$ #', '#  .  ##', '## @   #', ' #######'],
     ['#########', '#   #   #', '# $ $ $ #', '#   @   #', '##.#.#.##', ' ####### '],
     ['########', '#.  #  #', '#.$ $  #', '#   # @#', '## ##  #', '#  $   #', '#.     #', '########'],
-    ['########', '#  #   #', '# $  $ #', '#. ##. #', '#  $   #', '## # .##', ' #  @ # ', ' ###### ']
+    ['########', '#  #   #', '# $  $ #', '#. ##. #', '#  $   #', '## # .##', ' #  @ # ', ' ###### '],
+    ['########', '# .$.  #', '# @    #', '#  ##$ #', '#      #', '########'],
+    ['########', '#  .   #', '# ##   #', '# $ .$@#', '#      #', '########'],
+    ['########', '#   .$ #', '# # #  #', '# $    #', '#   +  #', '########'],
+    ['########', '#      #', '# #   $#', '#@  #  #', '# ###  #', '# $  ..#', '########'],
+    ['########', '#      #', '#   @$ #', '#  ##  #', '#. # $ #', '#   .  #', '########'],
+    ['########', '#      #', '#   ## #', '# .  $ #', '#+   $ #', '########'],
+    ['########', '#..    #', '# ## $ #', '# #    #', '# $ ## #', '#   @  #', '########'],
+    ['########', '#      #', '#$#$#@ #', '#.# .  #', '#      #', '#      #', '########'],
+    ['########', '# @ .  #', '# ###  #', '#  #   #', '# $# $ #', '# .    #', '########'],
+    ['########', '# $  ..#', '# #    #', '# $ #  #', '#   @  #', '########'],
+    ['########', '# @    #', '#.*  $ #', '# # #  #', '# .  $ #', '########'],
+    ['########', '# $.   #', '#  ##  #', '#@$#   #', '# $  ..#', '########'],
+    ['########', '#    + #', '#  $ $ #', '#   ##.#', '# $.   #', '########'],
+    ['########', '#   $..#', '# $ # @#', '# #.# $#', '#      #', '########'],
+    ['########', '#     .#', '#.# #  #', '#.$ $$ #', '#@     #', '########'],
+    ['########', '#   .  #', '#  # $ #', '#$#@$  #', '#.  .  #', '########'],
+    ['########', '#      #', '# $   $#', '#@# # .#', '# $ . .#', '########'],
+    ['########', '# $  . #', '#@ .# .#', '# $# $ #', '#      #', '########'],
+    ['#########', '# *.    #', '# $  @  #', '# # ##  #', '#  $    #', '#      .#', '#########'],
+    ['#########', '#  .    #', '# $# # $#', '#  #.  .#', '# ##  $@#', '#       #', '#########'],
+    ['#########', '#       #', '# #  . $#', '# #    .#', '#  #$ @ #', '#    *  #', '#########'],
+    ['#########', '#     @ #', '# #.    #', '# #.# $ #', '# #$#   #', '# $  .  #', '#########'],
+    ['#########', '# .  @  #', '#$ ##  $#', '#.      #', '#  $  #.#', '#       #', '#########'],
+    ['#########', '# .  $  #', '# ###   #', '#.#     #', '#*   $  #', '#      @#', '#########'],
+    ['#########', '#       #', '# $ ##  #', '#   #   #', '# $.#$  #', '#  .@.  #', '#########'],
+    ['#########', '#     $.#', '#   ##$ #', '# #     #', '#$      #', '#. .  @ #', '#########'],
+    ['#########', '# $ . . #', '#      .#', '#   #  $#', '# $  ## #', '#@      #', '#########'],
+    ['#########', '# .   $ #', '# $#. $ #', '#  #.## #', '#       #', '# @     #', '#########'],
+    ['########', '# *. $ #', '#.#    #', '#$ ##$ #', '#  .@  #', '########'],
+    ['########', '#*  .  #', '#    $@#', '# #$#  #', '#.  .$ #', '########'],
+    ['########', '# $ .  #', '#  #  .#', '# #.$*$#', '#  @   #', '########'],
+    ['########', '#      #', '# $ #* #', '# #*  $#', '#  .@ .#', '########'],
+    ['########', '# $.  .#', '# $ ##*#', '# @#   #', '# $   .#', '########'],
+    ['########', '#  . $ #', '# ##@$ #', '# $.  .#', '# $.   #', '########'],
+    ['#########', '#       #', '#  ## $@#', '#  $ ##.#', '#       #', '#.    $.#', '#########'],
+    ['#########', '#  @    #', '# # $# $#', '# #  #  #', '# #  . .#', '#  $  . #', '#########'],
+    ['#########', '# $  .  #', '#@   ##$#', '# #   ..#', '#   $ # #', '#       #', '#########'],
+    ['#########', '#     @ #', '#.  ##$ #', '#  ###  #', '#$.$ #  #', '# .     #', '#########'],
+    ['#########', '#.    $ #', '#. ## #.#', '# #     #', '#$$    @#', '#       #', '#########'],
+    ['#########', '#.$    .#', '#  #   @#', '# $## # #', '#   ##  #', '#   *   #', '#########']
   ];
-  var BEST = [3, 6, 14, 19, 25, 19, 24, 26, 37, 39];
+  var BEST = [3, 6, 14, 19, 25, 19, 24, 26, 37, 39, 16, 17, 19, 20, 20, 21, 21, 21, 25, 27, 20, 20, 21, 21, 23, 24, 24, 24, 24, 24, 24, 24, 24, 24, 26, 26, 28, 29, 22, 23, 23, 25, 26, 28, 28, 28, 30, 30, 31, 34];
   var DIRS = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
 
   var spr = null;
@@ -20473,9 +20515,10 @@ function closeBubbleArena(){if(!bubble)return;const b=bubble;bubble=null;b.destr
 /* 새 오락기 5대(2026-12-19): 별빛 비행·꽃밭 지키기·블록 깨기·상자 밀기·눈썰매. 원본은 팀작업/새오락기/<id>/<id>.js(<script id="<id>-src">),
    함께 쓰는 틀은 팀작업/새오락기/kit/arcade-kit.js(<script id="arcade-kit-src">, window.HaruArcadeKit). 바람별처럼 300원에 생명 5개, 스테이지 10개.
    저장: s.miniBest.<id>Stage(깬 스테이지 0~10)·<id>Stars(모은 별 누적)·<id>Rank(스테이지별 1~3별). 예전 저장에는 없으니 0부터 시작한다. */
-function kitCleared(id){const v=(s.miniBest||{})[id+"Stage"];return Number.isFinite(v)?Math.max(0,Math.min(10,v|0)):0}
+const KIT_MAX={boxpush:50};
+function kitCleared(id){const mx=KIT_MAX[id]||10,v=(s.miniBest||{})[id+"Stage"];return Number.isFinite(v)?Math.max(0,Math.min(mx,v|0)):0}
 function kitStars(id){const v=(s.miniBest||{})[id+"Stars"];return Number.isFinite(v)?Math.max(0,v|0):0}
-function kitBest(id){const n=kitCleared(id),st=kitStars(id),t=n>=10?"10스테이지 모두 깼어요":n>0?`${n}스테이지까지 깼어요`:"아직 기록이 없어요";return st?`${t} · 별 ${st}개`:t}
+function kitBest(id){const mx=KIT_MAX[id]||10,n=kitCleared(id),st=kitStars(id),t=n>=mx?`${mx}스테이지 모두 깼어요`:n>0?`${n}스테이지까지 깼어요`:"아직 기록이 없어요";return st?`${t} · 별 ${st}개`:t}
 function openKitGame(id,fn){const mk=window.HaruMiniGames&&window.HaruMiniGames[fn];if(wind||kart||bubble||kitGame||typeof mk!=="function")return;sfx.tap();arc=null;const m=$("mini");m.innerHTML='<div class="wind-host" id="kitHost"></div>';
   kitGame=mk($("kitHost"),{debug:/[?&]debug/.test(location.search),startCost:won(KIT_FEE),muted:!!s.muted,cleared:kitCleared(id),stars:kitStars(id),ranks:(s.miniBest&&s.miniBest[id+"Rank"])||null,cantStartText:"돈이 모자라요. 깨비를 물리치고 다시 와요!",
     canStart:()=>s.coins>=KIT_FEE,
