@@ -11441,14 +11441,14 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       clouds = [];
       for (var i = 0; i < 9; i++) clouds.push({ x: api.rand() * W, y: api.rand() * H, r: 6 + (api.rand() * 10 | 0), v: 12 + api.rand() * 22 });
       bg = makeBg(n);
-      t = 0; nextWave = 1.2; waveEnd = 58 + n * 7; hurtCount = 0; phase = 'waves'; endT = 0;
+      t = 0; nextWave = 0.4; waveEnd = 36 + n * 4; hurtCount = 0; phase = 'waves'; endT = 0;
       power = null; powT = 0; shieldOn = false; fireT = 0; waveN = 0; itemT = 14;
     }
 
     // ── 깨비 만들기 ──
     function foe(type, x, y, o) {
       var f = { id: ++idc, type: type, x: x, y: y, vx: 0, vy: 0, hp: 1, r: 6, t: 0, flash: 0, shootT: 9, phase: 0 };
-      if (type === 'float') { f.hp = 1; f.vy = 26 + g0.stage * 1.6; }
+      if (type === 'float') { f.hp = 1; f.vy = 33 + g0.stage * 1.8; }
       if (type === 'hop') { f.hp = 2; f.vy = 22 + g0.stage; f.vx = (x < W / 2 ? 1 : -1) * (34 + g0.stage * 2); }
       if (type === 'cloud') { f.hp = 3 + (g0.stage >> 2); f.vy = 40; f.stopY = 30 + api.rand() * 50; f.shootT = 1.2 + api.rand(); }
       if (type === 'dive') { f.hp = 1; f.vy = 36; f.stopY = 30 + api.rand() * 40; }
@@ -11469,8 +11469,9 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       }
     ];
     function pickForm() {
-      var s = g0.stage, pool = [0, 1, 2, 6];
-      if (s >= 2) pool.push(3);
+      if (waveN > 0 && waveN % 5 === 4) return 6;
+      var s = g0.stage, pool = [0, 1, 2];
+      if (s >= 2 || waveN >= 2) pool.push(3);
       if (s >= 3) pool.push(4, 3);
       if (s >= 4) pool.push(5);
       if (s >= 6) pool.push(4, 5, 0);
@@ -11582,11 +11583,12 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 
       // 물결 만들기
       if (phase === 'waves') {
+        if (foes.length === 0 && nextWave > 0.55 && t < waveEnd) nextWave = 0.55;
         nextWave -= dt;
         if (nextWave <= 0 && t < waveEnd) {
           FORMS[pickForm()]();
           waveN++;
-          nextWave = Math.max(1.4, 3.1 - g0.stage * 0.15) + api.rand() * 0.8;
+          nextWave = Math.max(1.0, 2.0 - g0.stage * 0.1) + api.rand() * 0.45;
         }
         itemT -= dt;
         if (itemT <= 0) { itemT = 16 + api.rand() * 6; items.push({ kind: POWS[(api.rand() * POWS.length) | 0], x: 24 + api.rand() * (W - 48), y: -10, vy: 24 }); }
