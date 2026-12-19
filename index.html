@@ -4521,7 +4521,8 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
   // 저장값을 믿을 수 있는 모양으로 고친다. 예전 저장(조개 없음)은 조개 0·기본 색으로 시작한다.
   function normGarage(g) {
     g = g && typeof g === 'object' ? g : {};
-    var out = { shells: Math.max(0, Math.floor(Number(g.shells) || 0)), owned: [], equip: {} };
+    var gt = g.tune && typeof g.tune === 'object' ? g.tune : {};
+    var out = { shells: Math.max(0, Math.floor(Number(g.shells) || 0)), owned: [], equip: {}, tune: { engine: clamp(Math.floor(Number(gt.engine) || 0), 0, 3), tire: clamp(Math.floor(Number(gt.tire) || 0), 0, 3), spring: clamp(Math.floor(Number(gt.spring) || 0), 0, 3) }, ghosts: (g.ghosts && typeof g.ghosts === 'object') ? g.ghosts : {} };
     var owned = Array.isArray(g.owned) ? g.owned : [];
     GCATS.forEach(function (cat) {
       GARAGE[cat].forEach(function (it) { var key = cat + ':' + it.id; if (it.price > 0 && owned.indexOf(key) >= 0) out.owned.push(key); });
@@ -5375,7 +5376,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       try { return normGarage(JSON.parse(lsGet('sea-kart-garage') || 'null')); } catch (e) { return normGarage(null); }
     })();
     function saveGarage() {
-      var copy = { shells: garage.shells, owned: garage.owned.slice(), equip: { color: garage.equip.color, flag: garage.equip.flag, horn: garage.equip.horn } };
+      var copy = { shells: garage.shells, owned: garage.owned.slice(), equip: { color: garage.equip.color, flag: garage.equip.flag, horn: garage.equip.horn }, tune: Object.assign({}, garage.tune), ghosts: garage.ghosts || {} };
       if (parentGarage) { try { options.onGarage(copy); } catch (e) { console.error(e); } }
       else lsSet('sea-kart-garage', JSON.stringify(copy));
     }
@@ -5437,7 +5438,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       shots = []; parts = [];
       flags = { lastLap: false, itemTip: false, grassT: 0, seen: {} };
       msg = { text: '', t: 0 }; hintMsg = { text: '', t: 0 };
-      finishCount = 0; completedRun = false; raceMs = 0; countT = 0; finishT = 0; bgX = 0;
+      finishCount = 0; completedRun = false; raceMs = 0; ghostRec = []; ghostLastMs = -1000; countT = 0; finishT = 0; bgX = 0;
       lastPlace = 0; renderItem();
     }
     var P = function () { return karts[0]; };
@@ -5603,6 +5604,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
     });
     // ----- 차고 -----
     // 버튼을 누르면 미리 보기(경적은 소리), 가진 것은 바로 끼운다. 안 가진 것은 "사기"를 눌러 조개로 사고 바로 끼운다.
+    var ghostRec = [], ghostLastMs = -1000;
     var gOpen = false, gLook = null;
     var gsecsEl = $('.ks-gsecs'), gmsgEl = $('.ks-gmsg'), gnumEl = $('.ks-gnum'), gbuyBtn = $('[data-g="buy"]'), gopenBtn = $('.ks-gopen');
     var gprev = $('.ks-gprev'), gpctx = gprev.getContext('2d'), GI_IMG = {};
@@ -5651,6 +5653,17 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         });
         html += '</div></div>';
       });
+      var TUNES = [
+        { id: 'engine', name: '엔진', desc: '최고속도 UP', prices: [15, 25, 40] },
+        { id: 'tire', name: '타이어', desc: '코너 안정 UP', prices: [15, 25, 40] },
+        { id: 'spring', name: '스프링', desc: '점프·착지 가속', prices: [15, 25, 40] }
+      ];
+      html += '<div class="ks-gsec"><h3>성능 튜닝 (조개)</h3><div class="ks-grow" role="group" aria-label="성능 튜닝">';
+      TUNES.forEach(function (t) {
+        var lv = (garage.tune && garage.tune[t.id]) || 0, max = lv >= 3, price = max ? 0 : t.prices[lv];
+        html += '<button type="button" class="ks-gi' + (max ? ' on' : '') + (!max && garage.shells < price ? ' poor' : '') + '" data-tune="' + t.id + '"><span class="ks-hn">Lv.' + lv + '</span><b>' + t.name + '</b><small>' + (max ? '최고 단계' : SVG.shell + price) + '</small></button>';
+      });
+      html += '</div></div>';
       gsecsEl.innerHTML = html;
       if (gLook && !owns(gLook.cat, gLook.id)) {
         var it = gItem(gLook.cat, gLook.id);
@@ -5668,6 +5681,16 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       if (FLAGS[look.flag]) g.drawImage(FLAGS[look.flag][Math.floor(clock * 4) % 2], 6 + 27, 8 - 3);
     }
     on(gsecsEl, 'click', function (e) {
+      var tb = e.target.closest ? e.target.closest('[data-tune]') : null;
+      if (tb && gOpen) {
+        var tid = tb.dataset.tune, tPrices = [15, 25, 40], lv = (garage.tune && garage.tune[tid]) || 0;
+        if (lv >= 3) { gmsgEl.textContent = '이미 최고 단계예요!'; return; }
+        var pr = tPrices[lv];
+        if (garage.shells < pr) { gmsgEl.textContent = '조개가 ' + (pr - garage.shells) + '개 더 필요해요!'; return; }
+        garage.shells -= pr; garage.tune[tid] = lv + 1; saveGarage(); snd.buy();
+        gmsgEl.textContent = (tid === 'engine' ? '엔진' : tid === 'tire' ? '타이어' : '스프링') + ' Lv.' + (lv + 1) + ' 튜닝 완료!';
+        renderGarage(); return;
+      }
       var b = e.target.closest ? e.target.closest('[data-cat]') : null; if (!b || !gOpen) return;
       var cat = b.dataset.cat, id = b.dataset.id, it = gItem(cat, id); if (!it) return;
       if (cat === 'horn') snd.horn(id);
@@ -5814,6 +5837,10 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
           // 조개: 길에서 주운 것 + 순위 덤. 결승에 들어와야 쌓인다.
           lastEarn = { run: runShells, bonus: RANK_BONUS[k.place] || 0 };
           lastEarn.total = lastEarn.run + lastEarn.bonus;
+          if (ghostRec.length > 4) {
+            var prevG = garage.ghosts && garage.ghosts[course];
+            if (!prevG || !prevG.ms || k.timeMs < prevG.ms) { garage.ghosts = garage.ghosts || {}; garage.ghosts[course] = { ms: Math.round(k.timeMs), pts: ghostRec.slice(0, 200) }; }
+          }
           garage.shells += lastEarn.total; saveGarage();
           if (typeof options.onComplete === 'function') {
             try { options.onComplete({ place: k.place, totalRacers: karts.length, laps: LAPS, timeMs: k.timeMs, course: course, cleared: cleared, shells: lastEarn.total, shellTotal: garage.shells }); } catch (e) { console.error(e); }
@@ -5859,7 +5886,8 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
     }
     function tryJump(k) {
       if (k.jz > 0 || k.jv > 0 || k.fallT > 0) return;
-      k.jv = JUMP_V; k.jz = 0.001; k.jumps++;
+      var spLv = !k.cpu ? ((garage.tune && garage.tune.spring) || 0) : 0;
+      k.jv = JUMP_V * (1 + spLv * 0.09); k.jz = 0.001; k.jumps++;
       if (!k.cpu) snd.jump();
     }
     function startFall(k, h) {
@@ -5963,7 +5991,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       k.steer = steer;
       if (k.flyT > 0) { fly(k, dt, seg); return; }
       // 속도
-      var top = MAX;
+      var top = MAX * (!k.cpu ? (1 + ((garage.tune && garage.tune.engine) || 0) * 0.04) : 1);
       if (k.cpu) {
         var gap = (k.dist - P().dist) / SEG, rubber = gap > 40 ? 0.92 : gap < -45 ? 1.08 : 1;
         top = MAX * k.r.skill * rubber * (1 - Math.abs(seg.curve) * 0.018);
@@ -5984,7 +6012,17 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       } else {
         k.x += steer * ds;
         // 코너에서는 핸들을 돌리지 않으면 바깥으로 밀려난다(저절로 돌지 않음)
-        k.x -= ds * pct * seg.curve * CENT;
+        var tireMul = !k.cpu ? Math.max(0.42, 1 - ((garage.tune && garage.tune.tire) || 0) * 0.18) : 1;
+        k.x -= ds * pct * seg.curve * CENT * tireMul;
+        if (!k.cpu) {
+          if (Math.abs(seg.curve) >= 0.7 && steer !== 0 && k.jz <= 0 && !k.offroad && k.speed > MAX * 0.55) {
+            k.driftT = (k.driftT || 0) + dt;
+            if (k.driftT > 0.25 && Math.random() < 0.55) part(viewW / 2 + (steer > 0 ? -12 : 12), PLAYER_Y - 1, -steer * 28, -10 - Math.random() * 14, 0.24, k.driftT >= 0.8 ? '#ffd447' : '#ff9b3d', 2);
+          } else if (k.driftT > 0) {
+            if (k.driftT >= 0.8) { k.boostT = Math.max(k.boostT, 0.95); snd.boost(); tip('드리프트 미니 터보!', 1.2); }
+            k.driftT = 0;
+          }
+        }
         // 직선에서만 키를 놓으면 도로 쪽으로 천천히 돌아온다
         if (!steer && Math.abs(seg.curve) < 0.3 && Math.abs(k.x) > 0.55) k.x -= Math.sign(k.x) * dt * 0.6;
         if (k.offroad) { flags.grassT += dt; if (flags.grassT > 0.6) { tip('길로 돌아가요!', 1.2); flags.grassT = -2; } } else if (flags.grassT > 0) flags.grassT = 0;
@@ -5995,7 +6033,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         k.jv -= JUMP_G * dt; k.jz += k.jv * dt;
         if (k.jz <= 0) {
           k.jz = 0; k.jv = 0;
-          if (!k.cpu) { snd.land(); for (var q = 0; q < 6; q++) part(viewW / 2 + (q < 3 ? -12 : 12) + (Math.random() - 0.5) * 6, PLAYER_Y - 1, (q < 3 ? -1 : 1) * (20 + Math.random() * 30), -8 - Math.random() * 12, 0.3, '#ffffff', 1); }
+          if (!k.cpu) { var spLvL = (garage.tune && garage.tune.spring) || 0; if (spLvL > 0) k.boostT = Math.max(k.boostT, 0.2 + spLvL * 0.1); snd.land(); for (var q = 0; q < 6; q++) part(viewW / 2 + (q < 3 ? -12 : 12) + (Math.random() - 0.5) * 6, PLAYER_Y - 1, (q < 3 ? -1 : 1) * (20 + Math.random() * 30), -8 - Math.random() * 12, 0.3, '#ffffff', 1); }
         }
       }
       advance(k, k.speed * dt);
@@ -6021,6 +6059,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 
     function updateRace(dt) {
       raceMs += dt * 1000;
+      if (raceMs - ghostLastMs >= 320 && ghostRec.length < 200) { ghostLastMs = raceMs; var gp = P(); ghostRec.push([Math.round(raceMs), Math.round(gp.z), Math.round(gp.x * 100) / 100]); }
       var inp = readInput();
       var pk = P();
       for (var i = 0; i < karts.length; i++) {
@@ -6372,6 +6411,15 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         if (dzWrap(k.z, camZ) < 40) return;
         list.push({ n: a.n, sc: a.sc, draw: function (sc) { drawKart(k, a.x, a.y, sc); } });
       })(karts[i]);
+      var gh = garage.ghosts && garage.ghosts[course];
+      if (state === 'race' && gh && gh.pts && gh.pts.length > 1) {
+        var pts = gh.pts, gi = 0;
+        while (gi < pts.length - 2 && pts[gi + 1][0] < raceMs) gi++;
+        var p0 = pts[gi], p1 = pts[gi + 1], f = clamp((raceMs - p0[0]) / Math.max(1, p1[0] - p0[0]), 0, 1);
+        var gz = wrapZ(p0[1] + dzWrap(p1[1], p0[1]) * f), gx = p0[2] + (p1[2] - p0[2]) * f;
+        var ga = at(gz, gx);
+        if (ga && dzWrap(gz, camZ) >= 40) list.push({ n: ga.n, sc: ga.sc, draw: function (sc) { ctx.save(); ctx.globalAlpha = 0.45; drawKart({ idx: 0, steer: 0, jz: 0, spinT: 0, wob: 0, flyT: 0, shieldT: 0, fallT: 0 }, ga.x, ga.y, sc); ctx.restore(); } });
+      }
       list.sort(function (p, q) { return q.n - p.n; });
       for (i = 0; i < list.length; i++) list[i].draw(list[i].sc);
       // 내 카트
@@ -17757,7 +17805,7 @@ function openSeaKart(){const mk=window.HaruMiniGames&&window.HaruMiniGames.seaKa
     onGarage(g){s.miniBest={...(s.miniBest||{}),seakartGarage:g};save()},
     canStart:()=>s.coins>=KART_FEE,
     onStart(){if(s.coins<KART_FEE)return;s.coins-=KART_FEE;save()},
-    onComplete({place,timeMs,course,cleared}){const b=s.miniBest||{},c=course||1,old=kartRec(c),rec={...(b.seakartRec||{})};
+    onComplete({place,timeMs,course,cleared}){if(place===1)s.coins+=100;const b=s.miniBest||{},c=course||1,old=kartRec(c),rec={...(b.seakartRec||{})};
       rec[c]={place:old?Math.min(old.place,place):place,ms:old&&Number.isFinite(old.ms)?Math.min(old.ms,timeMs):timeMs};
       s.miniBest={...b,seakartCourse:Math.max(kartCleared(),Number.isFinite(cleared)?cleared:0),seakartRec:rec,
         ...(c===1?{seakart:Number.isFinite(b.seakart)?Math.min(b.seakart,place):place,seakartMs:Number.isFinite(b.seakartMs)?Math.min(b.seakartMs,timeMs):timeMs}:{})};save()},
