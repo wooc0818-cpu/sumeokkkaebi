@@ -10981,6 +10981,11 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       '.hak-ic{font-size:18px;font-weight:900;min-width:56px;min-height:48px;padding:6px 12px;border-radius:14px;border:3px solid var(--ink);background:#fff;color:var(--ink);box-shadow:0 3px 0 var(--ink)}',
       '.hak-scr{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:72px 16px 16px;box-sizing:border-box;background:rgba(30,24,60,.55)}',
       '.hak-scr[hidden],.hak [hidden]{display:none!important}',
+      /* 판 끝 결과(2026-12-20, A-6): 별이 띵·띵·띵 하나씩 켜지고, 새 기록이면 도장 */
+      '.hak-rs{display:inline-block;opacity:.25;transition:opacity .12s}.hak-rs.on{opacity:1;animation:hakPop .28s ease-out}',
+      '@keyframes hakPop{0%{transform:scale(.4)}60%{transform:scale(1.35)}100%{transform:scale(1)}}',
+      '.hak-new{display:inline-block;margin-left:6px;padding:2px 8px;border:3px solid #e8475f;border-radius:10px;color:#e8475f;font-size:16px;font-weight:900;transform:rotate(-8deg);vertical-align:middle;opacity:0}.hak-new.on{opacity:1;animation:hakPop .3s ease-out}',
+      '@media (prefers-reduced-motion:reduce){.hak-rs.on,.hak-new.on{animation:none}}',
       '.hak-card{background:var(--panel);color:var(--ink);border:4px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);padding:18px 22px;max-width:620px;width:100%;max-height:100%;overflow:auto;box-sizing:border-box;text-align:center}',
       '.hak-card h2{margin:0 0 6px;font-size:30px}',
       '.hak-card p{margin:4px 0;font-size:19px;line-height:1.4}',
@@ -11365,14 +11370,24 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         sfx('clear');
         var first = stage > cleared;
         if (first) cleared = stage;
+        var better = rank > (ranks[stage] || 0) && !first;
         ranks[stage] = Math.max(ranks[stage] || 0, rank);
         if (!hasExtRanks) { try { localStorage.setItem(LS + 'ranks', JSON.stringify(ranks)); } catch (e) { /* 무시 */ } }
         if (!Number.isFinite(opts.cleared)) localStorage.setItem(LS + 'cleared', String(cleared));
         if (typeof opts.onComplete === 'function') opts.onComplete({ stage: stage, collected: collected, total: stars, cleared: cleared, rank: rank });
         flushStars();
-        var c = card('<h2>' + stage + '스테이지 성공!</h2><p style="font-size:34px;color:#f5a400;text-shadow:0 2px 0 #3d2f66">' + '★'.repeat(rank) + '<span style="opacity:.25">' + '★'.repeat(3 - rank) + '</span></p>' +
+        var c = card('<h2>' + stage + '스테이지 성공!</h2><p style="font-size:34px;color:#f5a400;text-shadow:0 2px 0 #3d2f66"><span class="hak-rs">★</span><span class="hak-rs">★</span><span class="hak-rs">★</span>' + (better ? '<span class="hak-new">새 기록!</span>' : '') + '</p>' +
           '<p>별 ' + collected + '개를 모았어요.</p>' + (stage === N && first ? '<p><b>모든 스테이지를 깼어요! 최고예요!</b></p>' : '') +
+          (stage < N && def.stageNames[stage] ? '<p class="hak-small">다음 판: <b>' + (stage + 1) + '. ' + def.stageNames[stage] + '</b></p>' : '') +
           '<p class="hak-small">지금까지 모은 별 ' + stars + '개 · 남은 생명 ' + lives + '개</p><div class="hak-btns"></div>');
+        var rs = c.querySelectorAll('.hak-rs'), nw = c.querySelector('.hak-new');
+        [0, 1, 2].forEach(function (i) {
+          setTimeout(function () {
+            if (dead || state !== 'clear' || !c.isConnected) return;
+            if (i < rank) { rs[i].classList.add('on'); sfx('star'); }
+            if (i === 2 && nw) nw.classList.add('on');
+          }, 350 + i * 320);
+        });
         var bs = c.querySelector('.hak-btns');
         if (stage < N) bs.appendChild(btn('다음 스테이지 ▶', '', function () { begin(stage + 1); }, true));
         bs.appendChild(btn('다시 하기', 'plain', function () { begin(stage); }, stage >= N));
