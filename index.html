@@ -20809,7 +20809,7 @@ const ARCADE_GAMES=[
   {id:"snowsled",n:"눈썰매 달리기",fee:KIT_FEE,color:"#3c8fb8",trim:"#ffffff",desc:"300원에 생명 5개! 톡 눌러 점프, 한 번 더 누르면 2단 점프. 눈깨비를 따돌려요!",screen:()=>kitThumb("snowsled"),open:()=>openKitGame("snowsled","snowSled"),best:()=>kitBest("snowsled")},
 ];
 function openArcade(){if(awardArcade().length)save();closeMiniGames();const m=arcPanel();arcFrom="arcade";
-  m.innerHTML=`<div class="arc-menu"><header class="arc-top">${backBtn("arcExit")}<div class="arc-title"><p class="mini-kicker">달빛 마을 오락실 · v23</p><h2>어떤 놀이를 할까요?</h2></div><p class="moneyline"><span class="coin"></span> <b>${won(s.coins)}</b></p></header><div class="arc-hall arc-grid">${ARCADE_GAMES.map(g=>{const poor=s.coins<g.fee;return`<div class="cab-wrap"><button class="cab" data-cab="${g.id}" style="--cab:${g.color};--trim:${g.trim}" aria-label="${g.n}${g.sub?" · "+g.sub:""}, 한 판 ${won(g.fee)}${poor?", 구경·차고 가능":""}"><span class="cab-marquee"><span>${g.n}${g.sub?`<small class="cab-sub">${g.sub}</small>`:""}</span></span><span class="cab-bezel"><span class="cab-screen"><img src="${g.screen()}" alt=""><em>${poor?"구경 · 기록 보기":"누르면 시작!"}</em></span></span><span class="cab-panel" aria-hidden="true"><i class="cab-stick"></i><i class="cab-b"></i><i class="cab-b b2"></i></span><span class="cab-door"><span class="cab-slot" aria-hidden="true"></span><b>한 판 ${won(g.fee)}</b></span></button><p class="cab-desc">${g.desc}<br><small>${g.best()}</small></p></div>`}).join("")}</div></div>`;
+  m.innerHTML=`<div class="arc-menu"><header class="arc-top">${backBtn("arcExit")}<div class="arc-title"><p class="mini-kicker">달빛 마을 오락실 · v24</p><h2>어떤 놀이를 할까요?</h2></div><p class="moneyline"><span class="coin"></span> <b>${won(s.coins)}</b></p></header><div class="arc-hall arc-grid">${ARCADE_GAMES.map(g=>{const poor=s.coins<g.fee;return`<div class="cab-wrap"><button class="cab" data-cab="${g.id}" style="--cab:${g.color};--trim:${g.trim}" aria-label="${g.n}${g.sub?" · "+g.sub:""}, 한 판 ${won(g.fee)}${poor?", 구경·차고 가능":""}"><span class="cab-marquee"><span>${g.n}${g.sub?`<small class="cab-sub">${g.sub}</small>`:""}</span></span><span class="cab-bezel"><span class="cab-screen"><img src="${g.screen()}" alt=""><em>${poor?"구경 · 기록 보기":"누르면 시작!"}</em></span></span><span class="cab-panel" aria-hidden="true"><i class="cab-stick"></i><i class="cab-b"></i><i class="cab-b b2"></i></span><span class="cab-door"><span class="cab-slot" aria-hidden="true"></span><b>한 판 ${won(g.fee)}</b></span></button><p class="cab-desc">${g.desc}<br><small>${g.best()}</small></p></div>`}).join("")}</div></div>`;
   m.querySelectorAll("[data-cab]").forEach(b=>b.onclick=()=>ARCADE_GAMES.find(g=>g.id===b.dataset.cab)?.open());$("arcExit").onclick=exitArcade}
 function windThumb(){const c=document.createElement("canvas");c.width=96;c.height=72;const g=c.getContext("2d");g.imageSmoothingEnabled=false;
   [["#9cc3ff",0],["#b9d3ff",18],["#dbe3ff",36],["#fbe5ea",54]].forEach(([f,y])=>{g.fillStyle=f;g.fillRect(0,y,96,18)});
@@ -22040,7 +22040,7 @@ function showTitle(){clearPlayTimer();closeMiniGames();arc=null;cook=null;$("min
   o.innerHTML=`<h1>수먹깨비</h1><p>도깨비가 먹어 버린 숫자를 되찾으러 가요</p><div class="menu"><button class="big" id="startBtn">게임 시작</button><button class="big dim" id="settingsBtn">설정</button></div>`;
   $("startBtn").onclick=()=>{sfx.tap();showPlayTimer()};$("settingsBtn").onclick=()=>{sfx.tap();openSettings()}}
 function showPlayTimer(){const o=$("overlay");
-  const MIN_M=5,MAX_M=180,STEP_M=5,PX_STEP=24;
+  const MIN_M=5,MAX_M=60,STEP_M=5,PX_STEP=28;
   playTimerMins=clamp(Math.round((playTimerMins>0?playTimerMins:(playTimerLastMins||30))/STEP_M)*STEP_M,MIN_M,MAX_M);
   playTimerLastMins=playTimerMins;
   const fmtLabel=m=>{const h=Math.floor(m/60),r=m%60;return h===0?`${r}분`:(r===0?`${h}시간`:`${h}시간 ${r}분`)};
@@ -22051,10 +22051,10 @@ function showPlayTimer(){const o=$("overlay");
   const vp=$("ptRulerViewport"),strip=$("ptRulerStrip"),bigEl=$("ptBigTime"),endEl=$("ptEndTime"),hudEl=$("ptHudText"),ctaBtn=$("timerNextBtn");
   const ticks=new Map();
   for(let m=MIN_M;m<=MAX_M;m+=STEP_M){
-    const idx=(m-MIN_M)/STEP_M,el=document.createElement("div"),isMaj=m===MIN_M||m%30===0;
+    const idx=(m-MIN_M)/STEP_M,el=document.createElement("div"),isMaj=m===MIN_M||m%15===0;
     el.className="pt-ruler-tick"+(isMaj?" major":"");
     el.style.left=(idx*PX_STEP)+"px";
-    let lbl="";if(m===5)lbl="5분";else if(m%60===0)lbl=`${m/60}시간`;else if(m%30===0)lbl=`${m}분`;
+    let lbl="";if(m===5)lbl="5분";else if(m===60)lbl="1시간";else if(m%15===0)lbl=`${m}분`;
     el.innerHTML=`<span class="line"></span>${lbl?`<span class="num">${lbl}</span>`:""}`;
     strip.appendChild(el);ticks.set(m,el);
   }
@@ -22065,10 +22065,10 @@ function showPlayTimer(){const o=$("overlay");
   snapVisual();
   let dragging=false,startX=0,startOff=0;
   vp.onpointerdown=e=>{dragging=true;startX=e.clientX;startOff=((playTimerMins-MIN_M)/STEP_M)*PX_STEP;vp.classList.add("dragging");bigEl.classList.add("dragging");try{vp.setPointerCapture(e.pointerId)}catch(_){}};
-  vp.onpointermove=e=>{if(!dragging)return;const maxPx=((MAX_M-MIN_M)/STEP_M)*PX_STEP,nextPx=clamp(startOff-(e.clientX-startX),0,maxPx);strip.style.transform=`translate3d(${-nextPx}px,0,0)`;const nextM=MIN_M+Math.round(nextPx/PX_STEP)*STEP_M;if(nextM!==playTimerMins){playTimerMins=nextM;playTimerLastMins=nextM;playTick(nextM%30===0);syncText()}};
+  vp.onpointermove=e=>{if(!dragging)return;const maxPx=((MAX_M-MIN_M)/STEP_M)*PX_STEP,nextPx=clamp(startOff-(e.clientX-startX),0,maxPx);strip.style.transform=`translate3d(${-nextPx}px,0,0)`;const nextM=MIN_M+Math.round(nextPx/PX_STEP)*STEP_M;if(nextM!==playTimerMins){playTimerMins=nextM;playTimerLastMins=nextM;playTick(nextM%15===0);syncText()}};
   const endDrag=()=>{if(!dragging)return;dragging=false;vp.classList.remove("dragging");bigEl.classList.remove("dragging");snapVisual()};
   vp.onpointerup=endDrag;vp.onpointercancel=endDrag;
-  vp.onkeydown=e=>{if(e.key==="ArrowRight"||e.key==="ArrowUp"){e.preventDefault();const nextM=clamp(playTimerMins+STEP_M,MIN_M,MAX_M);if(nextM!==playTimerMins){playTimerMins=nextM;playTimerLastMins=nextM;playTick(nextM%30===0);snapVisual()}}else if(e.key==="ArrowLeft"||e.key==="ArrowDown"){e.preventDefault();const nextM=clamp(playTimerMins-STEP_M,MIN_M,MAX_M);if(nextM!==playTimerMins){playTimerMins=nextM;playTimerLastMins=nextM;playTick(nextM%30===0);snapVisual()}}};
+  vp.onkeydown=e=>{if(e.key==="ArrowRight"||e.key==="ArrowUp"){e.preventDefault();const nextM=clamp(playTimerMins+STEP_M,MIN_M,MAX_M);if(nextM!==playTimerMins){playTimerMins=nextM;playTimerLastMins=nextM;playTick(nextM%15===0);snapVisual()}}else if(e.key==="ArrowLeft"||e.key==="ArrowDown"){e.preventDefault();const nextM=clamp(playTimerMins-STEP_M,MIN_M,MAX_M);if(nextM!==playTimerMins){playTimerMins=nextM;playTimerLastMins=nextM;playTick(nextM%15===0);snapVisual()}}};
   const clk=setInterval(()=>{if(!vp.isConnected){clearInterval(clk);return}endEl.textContent=fmtEnd(playTimerMins)},15000);
   ctaBtn.onclick=()=>{clearInterval(clk);sfx.tap();playTimerLastMins=playTimerMins;showSlots()};
   $("backT").onclick=()=>{clearInterval(clk);showTitle()}}
