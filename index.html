@@ -10999,7 +10999,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       '.hak-key{width:80px;height:80px;border-radius:22px;border:3px solid rgba(61,47,102,.8);background:rgba(255,255,255,.55);color:#3d2f66;font-size:28px;font-weight:900;touch-action:none;display:flex;align-items:center;justify-content:center;padding:0}',
       '.hak-key.big{width:100px;height:100px;font-size:24px}',
       '.hak-key.on{background:rgba(255,212,71,.85)}',
-      '.hak-toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:5;font-size:30px;font-weight:900;color:#fff;text-shadow:0 3px 0 var(--ink),3px 0 0 var(--ink),-3px 0 0 var(--ink),0 -3px 0 var(--ink);pointer-events:none;white-space:nowrap;transition:opacity .3s}',
+      '.hak-toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:5;font-size:30px;font-weight:900;color:#fff;text-shadow:0 3px 0 var(--ink),3px 0 0 var(--ink),-3px 0 0 var(--ink),0 -3px 0 var(--ink);pointer-events:none;white-space:nowrap;transition:opacity .3s;background:rgba(30,24,60,.72);padding:4px 18px 6px;border-radius:16px}',
       '@media (max-width:700px){.hak-grid{grid-template-columns:repeat(5,1fr);gap:6px}.hak-st{min-height:52px;font-size:20px}.hak-key{width:68px;height:68px}.hak-key.big{width:84px;height:84px}}'
     ].join('\n');
     document.head.appendChild(s);
@@ -11557,7 +11557,9 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
   var K = global.HaruArcadeKit, A = K.ART, disc = K.disc, txt = K.text;
   var W = 160, H = 240, GUN_DX = 4;
 
-  var NAMES = ['아침 하늘', '구름 언덕', '무지개 길', '먹구름 바다', '노을 하늘', '별사탕 밤', '번개 구름', '오로라 하늘', '달빛 길', '깨비 성 하늘'];
+  var NAMES = ['아침 하늘', '구름 언덕', '무지개 길', '먹구름 바다', '노을 하늘', '별사탕 밤', '번개 구름', '오로라 하늘', '달빛 길', '깨비 성 하늘',
+    // 11~20판(2026-12-20): 1~10판 하늘·대장을 한 바퀴 더, 밤하늘에 더 빠르고 단단한 깨비
+    '해 뜨는 하늘', '솜사탕 구름', '쌍무지개', '비바람 바다', '저녁노을', '은하수 밤', '천둥 구름', '빛 커튼 하늘', '별똥별 길', '깨비 왕의 탑'];
   // 하늘 색(위→아래), 구름 색
   var THEME = [
     ['#8fc4ff', '#d6ecff', '#ffffff'], ['#7fb6f5', '#c9f0e0', '#ffffff'], ['#9fb8ff', '#ffe2f0', '#fff6fb'],
@@ -11627,7 +11629,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
     var P, shots, foes, eshots, items, parts, clouds, bg, boss, gate;
     var idc = 0, wipe = false, t, nextWave, waveEnd, hurtCount, phase, endT, power, powT, shieldOn, fireT, waveN, itemT, hinted, god = false;
 
-    function makeBg(n) {
+    function makeBg(n, lap) {
       var c = document.createElement('canvas'); c.width = W; c.height = H;
       var x = c.getContext('2d'), th = THEME[n - 1];
       var gr = x.createLinearGradient(0, 0, 0, H);
@@ -11641,16 +11643,23 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         x.globalAlpha = 1;
       }
       if (n === 8) { x.fillStyle = '#7fe0b0'; x.globalAlpha = 0.25; for (var j = 0; j < W; j += 2) x.fillRect(j, 30 + Math.round(Math.sin(j / 14) * 8), 2, 30); x.globalAlpha = 1; }
+      if (lap) { // 두 번째 바퀴: 하늘을 한 톤 어둡게, 별과 달을 띄운다
+        x.fillStyle = '#1b1640'; x.globalAlpha = 0.35; x.fillRect(0, 0, W, H); x.globalAlpha = 1;
+        for (var k = 0; k < 30; k++) { x.fillStyle = k % 4 ? '#ffffff' : '#ffe08a'; x.fillRect((k * 71 + 13) % W, (k * 43 + 7) % (H - 60), 1, 1); }
+        disc(x, W - 30, 34, 10, '#fff4c2'); disc(x, W - 26, 31, 8, th[0]);
+      }
       return c;
     }
 
     function start(n) {
+      // 11~20판: 1~10판 짜임(g0.stage)을 그대로 쓰고, g0.lap=1이면 깨비가 15% 빠르고 대장이 35% 단단하다.
+      g0.lap = n > 10 ? 1 : 0; n = (n - 1) % 10 + 1;
       g0.stage = n;
       P = { x: W / 2, y: H - 40, inv: 1.5, frame: 0 };
       shots = []; foes = []; eshots = []; items = []; parts = []; boss = null; gate = null;
       clouds = [];
       for (var i = 0; i < 9; i++) clouds.push({ x: api.rand() * W, y: api.rand() * H, r: 6 + (api.rand() * 10 | 0), v: 12 + api.rand() * 22 });
-      bg = makeBg(n);
+      bg = makeBg(n, g0.lap);
       // 홀수 스테이지는 끝에 꼬마 대장이 붙으므로 물결을 8초 줄인다.
       t = 0; nextWave = 0.4; waveEnd = 36 + n * 4 - (MINI[n] ? 8 : 0); hurtCount = 0; combo = 0; hinted = {}; phase = 'waves'; endT = 0;
       power = null; powT = 0; shieldOn = false; fireT = 0; waveN = 0; itemT = 14;
@@ -11666,6 +11675,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       if (type === 'dive') { f.hp = 1; f.vy = 36; f.stopY = 30 + api.rand() * 40; }
       if (type === 'swoop') { f.hp = 1; f.vy = 62; }
       for (var k in o) f[k] = o[k];
+      if (g0.lap) { f.vy *= 1.15; f.vx *= 1.15; if (f.hp >= 2) f.hp++; }
       foes.push(f);
       return f;
     }
@@ -11759,7 +11769,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
     // ── 대장 ──
     function startBoss() {
       var b = bossDef(g0.stage);
-      boss = { def: b, x: W / 2, y: -30, entered: false, hp: b.hp, max: b.hp, t: 0, mi: 0, moveT: 2, flash: 0, dash: 0, vx: b.mini ? 24 : 30,
+      boss = { def: b, x: W / 2, y: -30, entered: false, hp: Math.round(b.hp * (g0.lap ? 1.35 : 1)), max: Math.round(b.hp * (g0.lap ? 1.35 : 1)), t: 0, mi: 0, moveT: 2, flash: 0, dash: 0, vx: b.mini ? 24 : 30,
         sc: b.mini ? 2 : 3, hw: b.mini ? 14 : 20, hh: b.mini ? 12 : 18 };
       // 서 있는 높이(by): 대장 그림 윗끝이 이름·체력 막대(y 22~36) 밑, y 40부터 오게. 전엔 48 고정이라 막대가 대장 얼굴을 지나갔다.
       var bimg = build().boss[g0.stage].a;
@@ -11854,7 +11864,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
           }
           waveN++;
           // 물결 사이 쉬는 시간: 1단계 2.1~2.4초에서 10단계 0.9~1.2초로 점점 짧게(화면 최소 마릿수는 위에서 따로 챙김).
-          nextWave = Math.max(0.9, 2.2 - g0.stage * 0.13) + api.rand() * 0.3;
+          nextWave = (Math.max(0.9, 2.2 - g0.stage * 0.13) + api.rand() * 0.3) * (g0.lap ? 0.85 : 1);
         }
         itemT -= dt;
         if (itemT <= 0) { itemT = 16 + api.rand() * 6; items.push({ kind: POWS[(api.rand() * POWS.length) | 0], x: 24 + api.rand() * (W - 48), y: -10, vy: 24 }); }
@@ -11863,7 +11873,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
           else { phase = 'gate'; gate = { y: -20 }; api.toast('별 문이 보여요!', 1.4); }
         }
       }
-      if (phase === 'boss') bossStep(dt);
+      if (phase === 'boss' && boss) bossStep(dt);
       if (phase === 'gate') {
         gate.y += 40 * dt;
         if (gate.y >= P.y - 6) { phase = 'end'; endT = 0.9; api.sfx('star'); puff(P.x, P.y, ['#ffd447', '#ffffff', '#ff9cbc'], 16); api.fx('confetti', W / 2, P.y - 30, { size: 0.8 }); }
@@ -12088,7 +12098,9 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
   var K = global.HaruArcadeKit, A = K.ART, disc = K.disc, txt = K.text;
   var W = 320, H = 200, T = 16, COLS = 20, ROWS = 10, TOP = 16, BAR = 176;
 
-  var NAMES = ['첫 꽃밭', '굽은 길', '언덕 꽃밭', '긴 울타리', '대장 깨비 1', '시냇가', '꼬불꼬불', '빙 돌아가는 길', '지그재그', '대장 깨비 2'];
+  var NAMES = ['첫 꽃밭', '굽은 길', '언덕 꽃밭', '긴 울타리', '대장 깨비 1', '시냇가', '꼬불꼬불', '빙 돌아가는 길', '지그재그', '대장 깨비 2',
+    // 11~20판(2026-12-20): 1~10판 길을 한 바퀴 더, 깨비가 더 많고 단단하다
+    '두 번째 꽃밭', '휘는 길', '높은 언덕', '긴긴 울타리', '대장 깨비 3', '큰 시냇가', '꼬불꼬불 숲', '빙글 도는 길', '번개 지그재그', '대장 깨비 4'];
   var PATHS = [
     [[-1, 4], [20, 4]],
     [[-1, 2], [8, 2], [8, 7], [20, 7]],
@@ -12157,16 +12169,17 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
   }
 
   // 물결 설계: 스테이지 n의 물결 목록 [[종류, 수, 간격], ...]
-  function waves(n) {
-    var list = [], nW = 3 + Math.ceil(n / 2);
+  function waves(n, lap) {
+    var list = [], nW = 3 + Math.ceil(n / 2) + (lap ? 1 : 0);
     for (var w = 0; w < nW; w++) {
-      var g = [], c = 5 + w * 2 + Math.floor(n / 2);
+      var g = [], c = 5 + w * 2 + Math.floor(n / 2) + (lap ? 3 : 0);
       if (w === 0) g.push(['walk', c, 1.1]);
       else {
         g.push(['walk', Math.ceil(c * 0.6), 0.9]);
         if (n >= 2 && w % 2 === 1) g.push(['fast', Math.ceil(c * 0.5), 0.6]);
         if (n >= 3 && w >= 2) g.push(['tank', Math.max(1, Math.floor(c * 0.25)), 1.6]);
         if (n >= 6 && w >= 3) g.push(['fast', Math.ceil(c * 0.4), 0.5]);
+        if (lap && w >= 1) g.push(['tank', Math.max(1, Math.floor(c * 0.2)), 1.4]);
       }
       if ((n === 5 || n === 10) && w === nW - 1) g.push(['boss', 1, 1]);
       list.push(g);
@@ -12218,10 +12231,10 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
     }
 
     function start(n) {
-      st = n; path = makePath(PATHS[n - 1]);
+      st = n; var b = (n - 1) % 10 + 1, lap = n > 10 ? 1 : 0; path = makePath(PATHS[b - 1]);
       grid = {}; foes = []; shots = []; parts = []; floaters = [];
-      wl = waves(n); wi = 0; queue = []; qT = 0; phase = 'build'; waveGap = 0;
-      seeds = 34 + n * 6; leaks = 0; fast = false; sel = 'sun'; look = null; t = 0; idc = 0; sunT = 0;
+      wl = waves(b, lap); wi = 0; queue = []; qT = 0; phase = 'build'; waveGap = 0;
+      seeds = 34 + b * 6 + lap * 14; leaks = 0; fast = false; sel = 'sun'; look = null; t = 0; idc = 0; sunT = 0;
       bg = makeBg(); hello = null;
       carry = null;
       api.toast('꽃을 심고 「시작 ▶」을 눌러요', 2.2);
@@ -12248,9 +12261,10 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
     }
 
     function spawn(type) {
-      var d = FOE[type], m = 1 + 0.2 * (st - 1) + 0.07 * (wi - 1);
-      var hp = Math.round(d.hp * m * (type === 'boss' ? (st === 10 ? 1.6 : 1) : 1));
-      foes.push({ id: ++idc, type: type, d: 0, hp: hp, max: hp, sp: d.sp * (1 + st * 0.012), slow: 0, flash: 0, t: 0, x: -8, y: 0 });
+      var sb = (st - 1) % 10 + 1, lap = st > 10 ? 1 : 0;
+      var d = FOE[type], m = 1 + 0.2 * (sb - 1) + 0.07 * (wi - 1) + 0.5 * lap;
+      var hp = Math.round(d.hp * m * (type === 'boss' ? (sb === 10 ? 1.6 : 1) : 1));
+      foes.push({ id: ++idc, type: type, d: 0, hp: hp, max: hp, sp: d.sp * (1 + sb * 0.012 + lap * 0.1), slow: 0, flash: 0, t: 0, x: -8, y: 0 });
     }
 
     function tapAt(p) {
@@ -12501,7 +12515,9 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
   var K = global.HaruArcadeKit, A = K.ART, disc = K.disc, txt = K.text;
   var W = 240, H = 180, BW = 20, BH = 8, GX = 10, GY = 22, PY = 164, R = 3;
 
-  var NAMES = ['첫 블록', '무지개 줄', '하트 블록', '돌담', '대장 깨비 1', '바둑판', '별 모양', '성벽', '미로 블록', '깨비 왕'];
+  var NAMES = ['첫 블록', '무지개 줄', '하트 블록', '돌담', '대장 깨비 1', '바둑판', '별 모양', '성벽', '미로 블록', '깨비 왕',
+    // 11~20판(2026-12-20): 새 블록 모양 10개
+    '사탕 줄', '물결 블록', '꽃 블록', '큰 돌담', '대장 깨비 3', '구름 블록', '나비 모양', '높은 성벽', '꼬불 미로', '깨비 왕의 성'];
   // 1·2·3 = 깨는 데 필요한 횟수, # = 돌(불공만 깸), * = 선물, $ = 별, . = 빈칸
   var MAPS = [
     ['...........', '.$1111111$.', '.111111111.', '.11*111*11.', '.111111111.'],
@@ -12513,7 +12529,17 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
     ['.....3.....', '....222....', '11112$21111', '.111*1*111.', '..1111111..', '.1112.2111.', '.11.....11.', '22.......22'],
     ['3#3#3#3#3#3', '22222222222', '1*11$1$11*1', '11111111111', '#.........#', '#..22222..#', '#..1*1*1..#'],
     ['33333333333', '1.........1', '1.#3#$#3#.1', '..2*2.2*2..', '.111111111.', '....$......', '.#..###..#.', '22222222222'],
-    ['...........', '...........', '...........', '3#3#3$3#3#3', '2*2222222*2', '11111111111', '.1$1*1*1$1.']
+    ['...........', '...........', '...........', '3#3#3$3#3#3', '2*2222222*2', '11111111111', '.1$1*1*1$1.'],
+    ['2.2.2.2.2.2', '.1*1.1.1*1.', '2.2.2$2.2.2', '.1.1.1.1.1.', '22222222222', '1$1111111$1'],
+    ['1.......1..', '.1.....1.1.', '..1.$.1...1', '...1.1..*..', '22222222222', '11*111111*1'],
+    ['....222....', '..2.111.2..', '.2211$1122.', '..2.111.2..', '....1*1....', '.....1.....', '..11.1.11..', '...111*1...'],
+    ['#2#2#2#2#2#', '22222222222', '1*1#1$1#1*1', '11111111111', '#.#.#2#.#.#', '3333*333333'],
+    ['...........', '...........', '...........', '#3#11$11#3#', '.2*22222*2.', '..1111111..', '...1$1$1...'],
+    ['..111..111.', '.1111111111', '11*11$11*11', '.111111111.', '...........', '.22.222.22.', '2$22222222$'],
+    ['.3.......3.', '333.....333', '3*32...23*3', '.332.$.233.', '..3322233..', '..2.2.2.2..', '.2*.....*2.'],
+    ['3#3#3#3#3#3', '33333333333', '2*22$2$22*2', '22222222222', '#1#.....#1#', '#11.222.11#', '#1*1*1*1*1#', '11111111111'],
+    ['33333333333', '2...#$#...2', '2.#2*2*2#.2', '2.#.....#.2', '2.#33333#.2', '2...1$1...2', '.#1111111#.', '22222222222'],
+    ['...........', '...........', '...........', '3#3#3$3#3#3', '3*3333333*3', '2#2222222#2', '22222222222', '.1$1*1*1$1.']
   ];
   var COLS = ['#ff9cbc', '#ffd447', '#8fe0a8', '#9fd8ff', '#c9b0ff', '#ffb27a'];
   var ITEMS = [
@@ -12526,7 +12552,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
     { k: 'zap', t: '번개', c: '#66e6ff' },
     { k: 'rainbow', t: '별공', c: '#ff9ce6' }
   ];
-  var BOSS_HP = { 5: 24, 10: 40 };
+  var BOSS_HP = { 5: 24, 10: 40, 15: 32, 20: 52 };
 
   var spr = null;
   function build() {
@@ -12566,14 +12592,14 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
           bricks.push(b);
         }
       }
-      boss = BOSS_HP[n] ? { x: W / 2, y: GY - 4, w: 30, h: 26, hp: BOSS_HP[n], max: BOSS_HP[n], t: 0, flash: 0, drop: 2.5, king: n === 10 } : null;
-      if (boss) { api.sfx('boss'); api.toast(n === 10 ? '깨비 왕이 나타났다!' : '대장 깨비가 나타났다!', 1.6); }
+      boss = BOSS_HP[n] ? { x: W / 2, y: GY - 4, w: 30, h: 26, hp: BOSS_HP[n], max: BOSS_HP[n], t: 0, flash: 0, drop: 2.5, king: n === 10 || n === 20 } : null;
+      if (boss) { api.sfx('boss'); api.toast(n === 10 || n === 20 ? '깨비 왕이 나타났다!' : '대장 깨비가 나타났다!', 1.6); }
       newBall();
       var g0 = ['#ffe9f0', '#e8f4ff', '#fff4d6', '#e9ffe8', '#f1e8ff'][n % 5], g1 = ['#ffd0dc', '#c9e4ff', '#ffe0a3', '#c4f0c8', '#d9c8ff'][n % 5];
       sky = [g0, g1];
     }
 
-    function speed() { return Math.min(175, 105 + st * 5); }
+    function speed() { return Math.min(165, 105 + Math.min(st, 10) * 5 + Math.max(0, st - 10) * 1.5); } // 11~20판은 조금씩만 빨라진다
     function newBall() { balls = [{ x: pad.x, y: PY - R - 1, vx: 0, vy: 0, stuck: true, off: 0, life: 0 }]; }
     function launch(b) {
       var sp = speed(), ang = (b.off || (api.rand() - 0.5) * 0.4) * 1.0;
@@ -13239,7 +13265,9 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
   var W = 320, H = 180, GROUND = 148, HX = 112;
   var G = 640, J1 = -222, J2 = -200;
 
-  var NAMES = ['첫 눈길', '솔숲 길', '눈덩이 언덕', '구덩이 조심', '눈깨비가 온다', '깨비 마을', '긴 내리막', '별빛 눈길', '얼음 골짜기', '눈깨비 대장'];
+  var NAMES = ['첫 눈길', '솔숲 길', '눈덩이 언덕', '구덩이 조심', '눈깨비가 온다', '깨비 마을', '긴 내리막', '별빛 눈길', '얼음 골짜기', '눈깨비 대장',
+    // 11~20판(2026-12-20): 장애물은 모두 나오고, 길이·빠르기는 1~10판을 한 바퀴 더(조금 더 길고 빠르게)
+    '새하얀 눈길', '큰 솔숲', '눈덩이 산', '큰 구덩이', '눈깨비가 또 온다', '깨비 큰 마을', '아주 긴 내리막', '별똥별 눈길', '얼음 동굴', '눈깨비 왕'];
 
   var spr = null;
   function build() {
@@ -13267,8 +13295,9 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 
     function makeCourse(n) {
       objs = []; pits = []; forks = [];
-      len = 2600 + n * 450;
-      speed = 94 + n * 4;
+      var nb = (n - 1) % 10 + 1, lap = n > 10 ? 1 : 0;
+      len = 2600 + nb * 450 + lap * 600;
+      speed = 94 + nb * 4 + lap * 14;
       var x = 360, pool = ['ball', 'tree', 'stars'];
       if (n >= 2) pool.push('pit', 'ice');
       if (n >= 3) pool.push('roll');
@@ -13351,7 +13380,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
     function start(n) {
       st = n; makeCourse(n);
       dist = 0; y = GROUND; vy = 0; onGround = true; jumps = 0; inv = 0; slowT = 0; boostT = 0; starStreak = 0; hits = 0; t = 0; toWin = 0; done = false; fell = false;
-      chase = n === 5 || n === 10; gap = 66;
+      chase = n % 5 === 0; gap = 66;
       puffs = []; buf = 0; landT = 0; combo = 0; comboT = 0; popT = 0; popTxt = ''; duck = false; hinted = {}; curPlat = null;
       flakes = []; for (var i = 0; i < 36; i++) flakes.push({ x: api.rand() * W, y: api.rand() * H, s: rnd(10, 26), d: api.rand() < 0.4 ? 2 : 1 });
     }
@@ -13608,7 +13637,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       });
       // 눈깨비
       if (chase) {
-        var big = st === 10, im2 = big ? S.king : S.ghost, cw = big ? 36 : 24, ch = big ? 33 : 22;
+        var big = st === 10 || st === 20, im2 = big ? S.king : S.ghost, cw = big ? 36 : 24, ch = big ? 33 : 22;
         var cx = HX - gap - cw / 2, cy = GROUND - ch - 6 + Math.round(Math.sin(t * 5) * 3);
         g.drawImage(im2, Math.round(cx), Math.round(cy), cw, ch);
         if (big) g.drawImage(S.crown, Math.round(cx + cw / 2 - 9), Math.round(cy - 9), 18, 10);
@@ -21314,7 +21343,7 @@ function closeBubbleArena(){if(!bubble)return;const b=bubble;bubble=null;b.destr
 /* 새 오락기 5대(2026-12-19): 별빛 비행·꽃밭 지키기·블록 깨기·상자 밀기·눈썰매. 원본은 팀작업/새오락기/<id>/<id>.js(<script id="<id>-src">),
    함께 쓰는 틀은 팀작업/새오락기/kit/arcade-kit.js(<script id="arcade-kit-src">, window.HaruArcadeKit). 바람별처럼 300원에 생명 5개, 스테이지 10개.
    저장: s.miniBest.<id>Stage(깬 스테이지 0~10)·<id>Stars(모은 별 누적)·<id>Rank(스테이지별 1~3별). 예전 저장에는 없으니 0부터 시작한다. */
-const KIT_MAX={boxpush:50};
+const KIT_MAX={boxpush:50,starflight:20,flowerguard:20,bouncebrick:20,snowsled:20}; // 2026-12-20: 상자 밀기 50판, 나머지 4대 20판
 function kitCleared(id){const mx=KIT_MAX[id]||10,v=(s.miniBest||{})[id+"Stage"];return Number.isFinite(v)?Math.max(0,Math.min(mx,v|0)):0}
 function kitStars(id){const v=(s.miniBest||{})[id+"Stars"];return Number.isFinite(v)?Math.max(0,v|0):0}
 function kitBest(id){const mx=KIT_MAX[id]||10,n=kitCleared(id),st=kitStars(id),t=n>=mx?`${mx}스테이지 모두 깼어요`:n>0?`${n}스테이지까지 깼어요`:"아직 기록이 없어요";return st?`${t} · 별 ${st}개`:t}
