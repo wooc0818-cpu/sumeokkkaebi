@@ -658,7 +658,8 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 .qboard.erasing .qboard-cv{cursor:cell}
 .qboard-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:rgba(102,81,109,.48);pointer-events:none;transition:opacity .18s}
 .qboard.has-ink .qboard-hint{opacity:0}
-@media (max-height:680px),(max-width:600px){.qboard-pad{height:136px}.qboard-title{font-size:12px}.qboard-btn{font-size:12px;padding:2px 7px;min-height:28px}}
+.qboard.compact .qboard-pad{height:132px}
+@media (max-height:680px),(max-width:600px){.qboard-pad,.qboard.compact .qboard-pad{height:126px}.qboard-title{font-size:12px}.qboard-btn{font-size:12px;padding:2px 7px;min-height:28px}}
 /* 두 자리 덧셈의 연습 칠판과 전투 계산장 */
 #panel:has(>.addition-pane) { max-height: 82%; }
 @media (min-width: 760px) and (orientation: landscape) {
@@ -16211,21 +16212,25 @@ function questRepeatChoices(prob){
 }
 function openQuestRepeat(q,back){
   const sheet=questPanel(),prob=courseQuestion(q.reg,q.star>=2),options=questRepeatChoices(prob);
-  let hintOpen=false,msg="";
+  let hintOpen=false,msg="",qrepBoard=null;
   function draw(){
+    qrepBoard?.destroy();
     sheet.innerHTML=`<div class="quest-wrap quest-detail"><div class="bagtop">${backBtn("questClose")}<h2>${q.who} · 새 문제</h2></div>
       <p class="quest-kicker">${REGNAME[q.reg]} · ${prob.name||lessonName(q.reg)}</p>
       <div class="quest-card"><div class="quest-gugu-q">${prob.html}</div>
+      ${quizWhiteboardHtml(false,"qrepBoard")}
       ${msg?`<p class="quest-hint">${msg}</p>`:""}
       <div class="quest-pieces">${options.map((v,i)=>`<button data-qrep="${i}">${esc(String(v))}</button>`).join("")}</div>
       <div class="quest-actions"><button class="big dim" id="qrepHint">힌트 보기</button><button class="big dim" id="qrepRead">읽어 주기</button></div>
       ${hintOpen&&prob.hint?`<p class="quest-hint">${prob.hint}</p>`:""}</div></div>`;
-    $("questClose").onclick=back;
+    qrepBoard=attachQuizWhiteboard($("qrepBoard"));
+    $("questClose").onclick=()=>{qrepBoard?.destroy();back()};
     $("qrepHint").onclick=()=>{hintOpen=true;draw()};
     $("qrepRead").onclick=()=>speak(prob.say||sheet.querySelector(".quest-gugu-q")?.textContent||"");
     sheet.querySelectorAll("[data-qrep]").forEach(b=>b.onclick=()=>{
       const chosen=options[+b.dataset.qrep],ok=String(chosen)===String(prob.answer);
       if(!ok){sfx.no();noteWrong(prob);msg="아쉬워요! 한 번 더 생각해 볼까요?";draw();return}
+      qrepBoard?.destroy();
       const qw=questWrite(q);qw.doneAt=Date.now();qw.repeats=(qw.repeats||0)+1;
       if(s.questRoute===q.id)delete s.questRoute;
       const paid=payQuest();save();sfx.lvl();
@@ -18012,6 +18017,9 @@ function connectAdditionBook(panel, addends, quizInput, trigger, currentAnswer) 
   return {close, refreshAnswer};
 }
 
+function quizWhiteboardHtml(compact=false,id="qboard"){
+  return `<div class="qboard${compact?" compact":""}" id="${id}"><div class="qboard-bar"><span class="qboard-title">✏️ 계산 화이트보드</span><button type="button" class="qboard-dot on" data-qbc="#1f2c4d" style="background:#1f2c4d" aria-label="남색 펜"></button><button type="button" class="qboard-dot" data-qbc="#c8402f" style="background:#c8402f" aria-label="빨간 펜"></button><button type="button" class="qboard-btn on" data-qb="pen">펜</button><button type="button" class="qboard-btn" data-qb="eraser">지우개</button><button type="button" class="qboard-btn" data-qb="undo" aria-label="되돌리기" disabled>↶</button><button type="button" class="qboard-btn" data-qb="clear" disabled>모두 지우기</button></div><div class="qboard-pad"><canvas class="qboard-cv"></canvas><span class="qboard-hint">여기에 손이나 펜으로 계산해 보세요</span></div></div>`;
+}
 function attachQuizWhiteboard(root){
   if(!root)return null;
   const cv=root.querySelector(".qboard-cv"),pad=root.querySelector(".qboard-pad");
@@ -18098,9 +18106,9 @@ function attachQuizWhiteboard(root){
 function ask(q,opt={}){const gen=quitGen;return new Promise(res0=>{const res=v=>{if(gen===quitGen)res0(v)};
   const p=$("panel");p.hidden=false;
   const addends=opt.attack&&q.course==="preview"&&!q.choices?q.twoAddends:null;
-  const useBoard=!opt.defense&&q.course!=="vocab";
+  const useBoard=q.course!=="vocab";
   let book,qboard;
-  const boardHtml=useBoard?`<div class="qboard" id="qboard"><div class="qboard-bar"><span class="qboard-title">✏️ 계산 화이트보드</span><button type="button" class="qboard-dot on" data-qbc="#1f2c4d" style="background:#1f2c4d" aria-label="남색 펜"></button><button type="button" class="qboard-dot" data-qbc="#c8402f" style="background:#c8402f" aria-label="빨간 펜"></button><button type="button" class="qboard-btn on" data-qb="pen">펜</button><button type="button" class="qboard-btn" data-qb="eraser">지우개</button><button type="button" class="qboard-btn" data-qb="undo" aria-label="되돌리기" disabled>↶</button><button type="button" class="qboard-btn" data-qb="clear" disabled>모두 지우기</button></div><div class="qboard-pad"><canvas class="qboard-cv"></canvas><span class="qboard-hint">여기에 손이나 펜으로 계산해 보세요</span></div></div>`:"";
+  const boardHtml=useBoard?quizWhiteboardHtml(!!opt.defense):"";
   p.innerHTML=`${opt.defense?'<div class="guard-banner"><b>깨비의 숫자 공격!</b><span>정답 방패를 골라 막아요 · 두 번 연속 막으면 반사!</span><div class="guard-timer"><i></i><b></b></div></div>':''}<div class="qhead"><span class="stars">${"★".repeat(q.tier||q.level)}</span><span>${q.name}</span><span class="sp"></span>${opt.close?'<button class="tool" id="askClose">노트로</button>':""}${addends?'<button class="tool" id="writeAddition">써서 풀기</button>':""}<button class="tool" id="readBtn">읽어 줘</button><button class="tool" id="hintBtn" ${s.charm||opt.test?'':'disabled'}>${opt.test?"힌트 보기":`부적 쓰기 ${s.charm}`}</button></div><div class="qbody" id="qbody">${q.html}<div id="hintWrap" style="width:100%"></div></div>${boardHtml}<div id="qinput"></div>`;
   const body=$("qbody"),inp=$("qinput"),qboardEl=$("qboard");
   if(qboardEl)qboard=attachQuizWhiteboard(qboardEl);
