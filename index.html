@@ -733,6 +733,19 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 .garden-row-strip{display:grid;grid-template-columns:84px repeat(4,minmax(0,1fr));gap:7px;align-items:stretch}
 .garden-row-pet.hungry{border-color:#e07a32;background:#fff1de;animation:bob 1.4s infinite}
 .garden-row-pet.hungry small{color:#b94a14;font-weight:700}
+.garden-pet-bar{width:84%;height:6px;border-radius:999px;background:#e3d6df;overflow:hidden;border:1px solid rgba(58,40,73,.22)}
+.garden-pet-bar i{display:block;height:100%;background:#4fb85e;border-radius:999px;transition:width .25s ease}
+.garden-pet-bar.warn i{background:#f09428}
+.garden-pet-bar.low i{background:#dc443d}
+.garden-hunger-card{display:flex;flex-direction:column;gap:7px;padding:10px 12px;margin:0 0 10px;border-radius:12px;background:#faf4ea;border:2px solid #d7c0cc}
+.garden-hunger-card.hungry{background:#fff3e0;border-color:#e07a32}
+.garden-hunger-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:#4a2d44}
+.garden-hunger-top b{font-weight:400;color:#2e1629}
+.garden-hunger-meter{width:100%;height:10px;border-radius:999px;background:#e3d6df;overflow:hidden;border:1.5px solid rgba(58,40,73,.22)}
+.garden-hunger-meter i{display:block;height:100%;background:linear-gradient(90deg,#59c468,#3ea34d);border-radius:999px;transition:width .25s ease}
+.garden-hunger-meter.warn i{background:linear-gradient(90deg,#ffb142,#e8831c)}
+.garden-hunger-meter.low i{background:linear-gradient(90deg,#ff6b5e,#d4372c)}
+.garden-hunger-sub{font-size:13px;color:#66516d;line-height:1.35}
 .garden-sell-toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:22;min-width:260px;max-width:min(440px,calc(100vw - 32px));padding:14px 44px 14px 18px;border-radius:18px;border:3px solid #f2b632;background:linear-gradient(180deg,#fff9eb,#f7e8c6);color:#3a2338;box-shadow:0 10px 28px rgba(14,10,32,.55),0 0 0 3px rgba(58,35,56,.45);display:flex;align-items:center;gap:14px;animation:gstPop .24s cubic-bezier(.2,1.35,.4,1)}
 .garden-sell-toast .gst-close{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:999px;border:2px solid #b58d6c;background:#fff;color:#4a2d44;font-size:15px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
 .garden-sell-toast .gst-close:active{transform:scale(.92)}
@@ -16607,6 +16620,7 @@ function renderMap(now){
   list.sort((a,b)=>a.foot-b.foot);
   questHits=list.filter(e=>e.questHit).map(e=>({x:e.x-6,y:e.y-(e.story||e.bubble?36:0),r:e.x+(e.w??e.c.w)+6,b:e.foot,tile:e.questHit}));
   for(const e of list){const ew=e.w??e.c.w,eh=e.h??e.c.h;if(e.friend)friendGlow(e.cxp,e.foot-3,now);if(!e.noshadow)shadow(e.cxp,e.foot-3,Math.min(ew*.7,56));if(e.alpha)ctx.globalAlpha=e.alpha;if(e.customDraw)ctx.drawImage(e.c.raw,Math.round(e.x*RES)/RES,Math.round((e.y+(e.bob||0))*RES)/RES,ew,eh);else drawSpr(e.c,e.x,e.y+(e.bob||0),e.flip,ew,eh);ctx.globalAlpha=1;if(e.isHero)drawHeroAura(ctx,e.cxp,e.foot,0.52*ACTOR_SCALE,now,s.equip,"world");
+    if(e.hungerPct!=null){const bw=26,bh=4,bx=Math.round(e.cxp-bw/2),by=Math.round(e.foot+1);ctx.fillStyle="rgba(26,18,40,.88)";ctx.fillRect(bx-1,by-1,bw+2,bh+2);ctx.fillStyle="rgba(255,255,255,.18)";ctx.fillRect(bx,by,bw,bh);ctx.fillStyle=e.hungerPct<=20?"#ff4d4f":(e.hungry?"#ff9f2e":"#58d66c");ctx.fillRect(bx,by,Math.max(1,Math.round(bw*clamp(e.hungerPct,0,100)/100)),bh)}
     if(e.story)nameTag(e.story,Math.round(e.cxp),Math.round(e.y+(e.bob||0)-(e.fresh?26:e.label?18:7)),"story");
     if(e.fresh){const X=Math.round(e.x+ew/2),Y=Math.round(e.y+(e.bob||0)-(e.label?16:5));ctx.fillStyle=K;ctx.fillRect(X-3,Y-1,6,3);ctx.fillRect(X-2,Y-2,4,5);ctx.fillRect(X-1,Y-3,2,7);ctx.fillStyle="#ffe45a";ctx.fillRect(X-2,Y,4,1);ctx.fillRect(X-1,Y-1,2,3);ctx.fillRect(X-1,Y-2,2,1);ctx.fillRect(X-1,Y+2,2,1)}
 
@@ -20809,7 +20823,7 @@ const ARCADE_GAMES=[
   {id:"snowsled",n:"눈썰매 달리기",fee:KIT_FEE,color:"#3c8fb8",trim:"#ffffff",desc:"300원에 생명 5개! 톡 눌러 점프, 한 번 더 누르면 2단 점프. 눈깨비를 따돌려요!",screen:()=>kitThumb("snowsled"),open:()=>openKitGame("snowsled","snowSled"),best:()=>kitBest("snowsled")},
 ];
 function openArcade(){if(awardArcade().length)save();closeMiniGames();const m=arcPanel();arcFrom="arcade";
-  m.innerHTML=`<div class="arc-menu"><header class="arc-top">${backBtn("arcExit")}<div class="arc-title"><p class="mini-kicker">달빛 마을 오락실 · v24</p><h2>어떤 놀이를 할까요?</h2></div><p class="moneyline"><span class="coin"></span> <b>${won(s.coins)}</b></p></header><div class="arc-hall arc-grid">${ARCADE_GAMES.map(g=>{const poor=s.coins<g.fee;return`<div class="cab-wrap"><button class="cab" data-cab="${g.id}" style="--cab:${g.color};--trim:${g.trim}" aria-label="${g.n}${g.sub?" · "+g.sub:""}, 한 판 ${won(g.fee)}${poor?", 구경·차고 가능":""}"><span class="cab-marquee"><span>${g.n}${g.sub?`<small class="cab-sub">${g.sub}</small>`:""}</span></span><span class="cab-bezel"><span class="cab-screen"><img src="${g.screen()}" alt=""><em>${poor?"구경 · 기록 보기":"누르면 시작!"}</em></span></span><span class="cab-panel" aria-hidden="true"><i class="cab-stick"></i><i class="cab-b"></i><i class="cab-b b2"></i></span><span class="cab-door"><span class="cab-slot" aria-hidden="true"></span><b>한 판 ${won(g.fee)}</b></span></button><p class="cab-desc">${g.desc}<br><small>${g.best()}</small></p></div>`}).join("")}</div></div>`;
+  m.innerHTML=`<div class="arc-menu"><header class="arc-top">${backBtn("arcExit")}<div class="arc-title"><p class="mini-kicker">달빛 마을 오락실 · v25</p><h2>어떤 놀이를 할까요?</h2></div><p class="moneyline"><span class="coin"></span> <b>${won(s.coins)}</b></p></header><div class="arc-hall arc-grid">${ARCADE_GAMES.map(g=>{const poor=s.coins<g.fee;return`<div class="cab-wrap"><button class="cab" data-cab="${g.id}" style="--cab:${g.color};--trim:${g.trim}" aria-label="${g.n}${g.sub?" · "+g.sub:""}, 한 판 ${won(g.fee)}${poor?", 구경·차고 가능":""}"><span class="cab-marquee"><span>${g.n}${g.sub?`<small class="cab-sub">${g.sub}</small>`:""}</span></span><span class="cab-bezel"><span class="cab-screen"><img src="${g.screen()}" alt=""><em>${poor?"구경 · 기록 보기":"누르면 시작!"}</em></span></span><span class="cab-panel" aria-hidden="true"><i class="cab-stick"></i><i class="cab-b"></i><i class="cab-b b2"></i></span><span class="cab-door"><span class="cab-slot" aria-hidden="true"></span><b>한 판 ${won(g.fee)}</b></span></button><p class="cab-desc">${g.desc}<br><small>${g.best()}</small></p></div>`}).join("")}</div></div>`;
   m.querySelectorAll("[data-cab]").forEach(b=>b.onclick=()=>ARCADE_GAMES.find(g=>g.id===b.dataset.cab)?.open());$("arcExit").onclick=exitArcade}
 function windThumb(){const c=document.createElement("canvas");c.width=96;c.height=72;const g=c.getContext("2d");g.imageSmoothingEnabled=false;
   [["#9cc3ff",0],["#b9d3ff",18],["#dbe3ff",36],["#fbe5ea",54]].forEach(([f,y])=>{g.fillStyle=f;g.fillRect(0,y,96,18)});
@@ -23422,14 +23436,17 @@ function gardenHelperMate(g=s&&s.garden){
 }
 
 function gardenPetHunger(key,g=s&&s.garden,now=Date.now()){
-  if(!key||!g)return{hungry:false,leave:false,hungryMs:0,remLeaveMs:GARDEN_HUNGER_MS+GARDEN_LEAVE_MS};
+  const totalMs=GARDEN_HUNGER_MS+GARDEN_LEAVE_MS;
+  if(!key||!g)return{hungry:false,leave:false,hungryMs:0,remHungryMs:GARDEN_HUNGER_MS,remLeaveMs:totalMs,fullPct:100};
   const fedAt=g.helperFed&&Number.isFinite(Number(g.helperFed[key]))&&Number(g.helperFed[key])>0?Number(g.helperFed[key]):now;
   const elapsed=Math.max(0,now-fedAt);
   const hungry=elapsed>=GARDEN_HUNGER_MS;
   const hungryMs=Math.max(0,elapsed-GARDEN_HUNGER_MS);
   const leave=hungryMs>=GARDEN_LEAVE_MS;
-  const remLeaveMs=Math.max(0,GARDEN_HUNGER_MS+GARDEN_LEAVE_MS-elapsed);
-  return{hungry,leave,hungryMs,remLeaveMs};
+  const remHungryMs=Math.max(0,GARDEN_HUNGER_MS-elapsed);
+  const remLeaveMs=Math.max(0,totalMs-elapsed);
+  const fullPct=Math.round(clamp(remLeaveMs/totalMs,0,1)*100);
+  return{hungry,leave,hungryMs,remHungryMs,remLeaveMs,fullPct};
 }
 
 function gardenFeedHelper(key){
@@ -24172,7 +24189,7 @@ function gardenDrawActors(add,cx,cy,now){
       const dt=st.lastNow?clamp((now-st.lastNow)/1000,0,0.1):0;
       st.lastNow=now;
       const py=rowY(r);
-      const isHungry=gardenPetHunger(helper.key,g,nowReal).hungry;
+      const hgInfo=gardenPetHunger(helper.key,g,nowReal),isHungry=hgInfo.hungry;
       let pFlip=st.dir<0,pMove=false,pBob=0,pBubble="",pStory="";
       const ev=rowEvents[r];
       if(!RM){
@@ -24216,7 +24233,7 @@ function gardenDrawActors(add,cx,cy,now){
         }
       }
       if(!pStory&&isHungry)pStory="🍽 배고파요!";
-      add(petPose(helper.kind,helper.st,pMove,now),st.x,st.y,{sc:ACTOR_SCALE*0.84,flip:pFlip,tag:"pet",bob:pBob,bubble:pBubble,story:pStory});
+      add(petPose(helper.kind,helper.st,pMove,now),st.x,st.y,{sc:ACTOR_SCALE*0.84,flip:pFlip,tag:"pet",bob:pBob,bubble:pBubble,story:pStory,hungerPct:hgInfo.fullPct,hungry:isHungry});
     }
   }
 }
@@ -24298,8 +24315,8 @@ function renderGarden(){
     if(!rowOpen){
       petCell=`<button class="garden-row-pet dim" type="button" disabled><b>${r+1}줄</b><small>잠김</small></button>`;
     }else if(rh){
-      const hg=gardenPetHunger(rh.key,g);
-      petCell=`<button class="garden-row-pet on${petSel?" sel":""}${hg.hungry?" hungry":""}" type="button" data-gpickrow="${r}" aria-pressed="${petSel}"><img src="${petSprite(rh.kind,rh.st).toDataURL()}" alt=""><b>${esc(rh.ref.name)}</b><small>${hg.hungry?"🍽 배고파요!":`${r+1}줄 지킴`}</small></button>`;
+      const hg=gardenPetHunger(rh.key,g),hgCls=hg.fullPct<=20?" low":(hg.hungry?" warn":"");
+      petCell=`<button class="garden-row-pet on${petSel?" sel":""}${hg.hungry?" hungry":""}" type="button" data-gpickrow="${r}" aria-pressed="${petSel}"><img src="${petSprite(rh.kind,rh.st).toDataURL()}" alt=""><b>${esc(rh.ref.name)}</b><span class="garden-pet-bar${hgCls}" aria-label="포만감 ${hg.fullPct}%"><i style="width:${hg.fullPct}%"></i></span><small>${hg.hungry?`🍽 배고픔 ${hg.fullPct}%`:`포만감 ${hg.fullPct}%`}</small></button>`;
     }else{
       petCell=`<button class="garden-row-pet${petSel?" sel":""}" type="button" data-gpickrow="${r}" aria-pressed="${petSel}"><b>🐾 ${r+1}줄</b><small>+ 펫 배치</small></button>`;
     }
@@ -24334,7 +24351,13 @@ function renderGarden(){
         return`<button type="button" class="garden-pet-btn" data-grow="${r}" data-ghelper="${esc(m.key)}" aria-pressed="${!!(cur&&cur.key===m.key)}"><img src="${petSprite(m.kind,m.st).toDataURL()}" alt=""><span>${esc(m.ref.name)}</span><small>${tag}</small></button>`;
       }).join("");
     const curHg=cur?gardenPetHunger(cur.key,g):null;
-    const feedRowBtn=cur&&curHg&&curHg.hungry?`<button type="button" class="set-btn primary" style="margin:0 0 8px" data-gfeed="${esc(cur.key)}">🍽 ${esc(cur.ref.name)} 밥 주기 (배고픔 해소)</button>`:"";
+    let feedRowBtn="";
+    if(cur&&curHg){
+      const mCls=curHg.fullPct<=20?" low":(curHg.hungry?" warn":"");
+      const remM=Math.max(1,Math.ceil((curHg.hungry?curHg.remLeaveMs:curHg.remHungryMs)/60000));
+      const statusTxt=curHg.hungry?`🍽 배고파요! 약 ${remM}분 안에 밥을 주지 않으면 집으로 들어가요`:`배불러요 · 약 ${remM}분 뒤 배고파져요`;
+      feedRowBtn=`<div class="garden-hunger-card${curHg.hungry?" hungry":""}"><div class="garden-hunger-top"><b>${esc(cur.ref.name)} 포만감</b><span>${curHg.fullPct}%</span></div><div class="garden-hunger-meter${mCls}"><i style="width:${curHg.fullPct}%"></i></div><div class="garden-hunger-sub">${statusTxt}</div><button type="button" class="set-btn${curHg.hungry?" primary":""}" data-gfeed="${esc(cur.key)}">🍽 ${esc(cur.ref.name)} 밥 주기${curHg.hungry?" (배고픔 해소)":" (100% 채우기)"}</button></div>`;
+    }
     contextHtml=`<div class="garden-picker-head"><h3>🐾 ${r+1}번 줄 (${startPlot}~${endPlot}칸) 도우미 펫</h3><button type="button" class="garden-picker-close" id="gardenPickerClose">밭 보기</button></div>`+feedRowBtn
       +(cands.length
         ?`<p class="garden-note" style="margin:0 0 8px">이 줄에 배치된 펫이 참새를 쫓아내고 다 자란 작물을 자동으로 거둬요.</p><div class="garden-helper-pets">${petBtns}</div>`
