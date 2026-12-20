@@ -811,16 +811,39 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 .garden-report{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 12px;border-radius:10px;background:#fff6dc;border:1.5px solid #e5b756;color:#4d3110;font-size:15px;line-height:1.4}
 .garden-report b{font-weight:400;color:#8a3f12}
 .garden-report button{min-height:36px;padding:4px 12px;border-radius:8px;border:1.5px solid #c99636;background:#fff;color:#6e4308;font:inherit;font-size:14px;cursor:pointer}
-.play-timer-box{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;background:rgba(36,27,62,.84);border:2px solid #b58ba4;max-width:460px;width:min(92vw,460px);margin:4px 0 6px}
-.play-timer-title{font-size:16px;color:#ffe7a5;margin:0}
-.play-timer-row{display:flex;align-items:center;justify-content:center;gap:10px}
-.play-timer-step{width:44px;height:44px;border-radius:12px;border:2px solid #9e7ea8;background:#352a54;color:#fff1df;font:inherit;font-size:24px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-.play-timer-step:active:not(:disabled){transform:translateY(1px)}
-.play-timer-step:disabled{opacity:.42;cursor:not-allowed}
-.play-timer-val{min-width:112px;padding:6px 14px;border-radius:12px;background:#ffd789;border:2px solid #fff1c5;color:#4d2f48;font-size:20px;text-align:center;font-variant-numeric:tabular-nums}
-.play-timer-val.off{background:#352a54;border-color:#9e7ea8;color:#d6c8e0;font-size:16px}
-.play-timer-none{min-height:34px;padding:4px 14px;border-radius:999px;border:2px solid #9e7ea8;background:#352a54;color:#e8d8f0;font:inherit;font-size:14px;cursor:pointer}
-.play-timer-none[aria-pressed="true"]{background:#ffd789;border-color:#fff1c5;color:#4d2f48}
+#overlay:has(.pt-apple-card){background:rgba(14,16,38,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);justify-content:center;align-items:center;text-align:center}
+.pt-apple-card{width:min(92vw,468px);border-radius:30px;background:rgba(24,27,56,.88);border:1px solid rgba(255,255,255,.16);box-shadow:0 28px 64px rgba(4,6,20,.62),inset 0 1px 0 rgba(255,255,255,.22);backdrop-filter:blur(30px) saturate(160%);-webkit-backdrop-filter:blur(30px) saturate(160%);padding:24px 24px 22px;color:#fff;text-align:left;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Apple SD Gothic Neo","Pretendard",sans-serif}
+.pt-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.pt-title-wrap{display:flex;flex-direction:column;gap:3px}
+.pt-eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.04em;color:#ffb340;text-transform:uppercase}
+.pt-title{margin:0;font-size:22px;font-weight:700;letter-spacing:-.025em;color:#fff;line-height:1.2}
+.pt-hud-badge{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:rgba(18,20,40,.84);border:1px solid rgba(255,255,255,.18);font-family:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.18);flex:none}
+.pt-hud-ring{width:14px;height:14px;border-radius:50%;border:2.5px solid #34c759;box-shadow:0 0 8px rgba(52,199,89,.45);flex:none}
+.pt-readout{text-align:center;padding:6px 0 18px}
+.pt-big-time{font-family:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;font-size:52px;font-weight:700;letter-spacing:-.035em;line-height:1.06;font-variant-numeric:tabular-nums;color:#fff;transition:transform .14s cubic-bezier(.2,.8,.2,1);user-select:none}
+.pt-big-time.dragging{transform:scale(1.05)}
+.pt-big-time .unit{font-size:24px;font-weight:600;color:rgba(235,235,245,.66);margin-left:2px;margin-right:8px}
+.pt-big-time .unit:last-child{margin-right:0}
+.pt-end-pill{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 13px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font-size:13px;font-weight:500;color:rgba(235,235,245,.68);font-variant-numeric:tabular-nums}
+.pt-end-pill strong{color:#fff;font-weight:600}
+.pt-ruler-stage{position:relative;padding:14px 12px 12px;border-radius:22px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.11);margin-bottom:18px}
+.pt-ruler-viewport{position:relative;width:100%;height:82px;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 14%,#000 86%,transparent 100%)}
+.pt-ruler-viewport.dragging{cursor:grabbing}
+.pt-ruler-needle{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:3px;height:44px;border-radius:99px;background:#ff9f0a;box-shadow:0 0 12px rgba(255,159,10,.45);z-index:3;pointer-events:none}
+.pt-ruler-needle::before{content:"";position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:9px;height:9px;border-radius:50%;background:#ff9f0a}
+.pt-ruler-strip{position:absolute;top:0;left:50%;height:100%;will-change:transform}
+.pt-ruler-tick{position:absolute;top:18px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.pt-ruler-tick .line{width:2px;height:14px;border-radius:2px;background:rgba(255,255,255,.24);transition:background .12s ease,height .12s ease}
+.pt-ruler-tick.major .line{height:26px;width:2.5px;background:rgba(255,255,255,.58)}
+.pt-ruler-tick.selected .line{background:#ff9f0a}
+.pt-ruler-tick .num{margin-top:8px;font-size:11.5px;font-weight:600;color:rgba(235,235,245,.46);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pt-ruler-tick.selected .num{color:#ffb340;font-weight:700}
+.pt-ruler-hint{text-align:center;font-size:12px;font-weight:500;color:rgba(235,235,245,.46);margin-top:4px}
+.pt-cta{width:100%;border:0;border-radius:18px;padding:15px 20px;background:linear-gradient(180deg,#ffab24 0%,#ff9500 100%);color:#1c1406;font-family:inherit;font-size:17px;font-weight:700;letter-spacing:-.01em;cursor:pointer;box-shadow:0 10px 26px rgba(255,149,0,.34),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .14s ease,filter .14s ease}
+.pt-cta:hover{filter:brightness(1.04)}
+.pt-cta:active{transform:scale(.985)}
+@media(max-width:460px){.pt-apple-card{padding:20px 18px 18px;border-radius:26px}.pt-big-time{font-size:44px}}
+@media(max-height:540px) and (orientation:landscape){.pt-apple-card{padding:14px 20px 14px;border-radius:24px}.pt-top{margin-bottom:6px}.pt-readout{padding:2px 0 10px}.pt-big-time{font-size:38px}.pt-end-pill{margin-top:6px}.pt-ruler-stage{padding:10px 10px 8px;margin-bottom:12px}.pt-ruler-viewport{height:68px}.pt-cta{padding:12px 16px;font-size:16px}}
 .hud-timer{display:inline-flex;align-items:center;gap:6px;padding:4px 11px 4px 8px;border-radius:999px;background:#fff7ea;border:2px solid #7d5b86;color:#3b2238;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .hud-timer-ring{width:20px;height:20px;flex:0 0 auto;display:block}
 .hud-timer-ring .trk{fill:none;stroke:rgba(125,91,134,.22);stroke-width:4.5}
@@ -20786,7 +20809,7 @@ const ARCADE_GAMES=[
   {id:"snowsled",n:"눈썰매 달리기",fee:KIT_FEE,color:"#3c8fb8",trim:"#ffffff",desc:"300원에 생명 5개! 톡 눌러 점프, 한 번 더 누르면 2단 점프. 눈깨비를 따돌려요!",screen:()=>kitThumb("snowsled"),open:()=>openKitGame("snowsled","snowSled"),best:()=>kitBest("snowsled")},
 ];
 function openArcade(){if(awardArcade().length)save();closeMiniGames();const m=arcPanel();arcFrom="arcade";
-  m.innerHTML=`<div class="arc-menu"><header class="arc-top">${backBtn("arcExit")}<div class="arc-title"><p class="mini-kicker">달빛 마을 오락실 · v22</p><h2>어떤 놀이를 할까요?</h2></div><p class="moneyline"><span class="coin"></span> <b>${won(s.coins)}</b></p></header><div class="arc-hall arc-grid">${ARCADE_GAMES.map(g=>{const poor=s.coins<g.fee;return`<div class="cab-wrap"><button class="cab" data-cab="${g.id}" style="--cab:${g.color};--trim:${g.trim}" aria-label="${g.n}${g.sub?" · "+g.sub:""}, 한 판 ${won(g.fee)}${poor?", 구경·차고 가능":""}"><span class="cab-marquee"><span>${g.n}${g.sub?`<small class="cab-sub">${g.sub}</small>`:""}</span></span><span class="cab-bezel"><span class="cab-screen"><img src="${g.screen()}" alt=""><em>${poor?"구경 · 기록 보기":"누르면 시작!"}</em></span></span><span class="cab-panel" aria-hidden="true"><i class="cab-stick"></i><i class="cab-b"></i><i class="cab-b b2"></i></span><span class="cab-door"><span class="cab-slot" aria-hidden="true"></span><b>한 판 ${won(g.fee)}</b></span></button><p class="cab-desc">${g.desc}<br><small>${g.best()}</small></p></div>`}).join("")}</div></div>`;
+  m.innerHTML=`<div class="arc-menu"><header class="arc-top">${backBtn("arcExit")}<div class="arc-title"><p class="mini-kicker">달빛 마을 오락실 · v23</p><h2>어떤 놀이를 할까요?</h2></div><p class="moneyline"><span class="coin"></span> <b>${won(s.coins)}</b></p></header><div class="arc-hall arc-grid">${ARCADE_GAMES.map(g=>{const poor=s.coins<g.fee;return`<div class="cab-wrap"><button class="cab" data-cab="${g.id}" style="--cab:${g.color};--trim:${g.trim}" aria-label="${g.n}${g.sub?" · "+g.sub:""}, 한 판 ${won(g.fee)}${poor?", 구경·차고 가능":""}"><span class="cab-marquee"><span>${g.n}${g.sub?`<small class="cab-sub">${g.sub}</small>`:""}</span></span><span class="cab-bezel"><span class="cab-screen"><img src="${g.screen()}" alt=""><em>${poor?"구경 · 기록 보기":"누르면 시작!"}</em></span></span><span class="cab-panel" aria-hidden="true"><i class="cab-stick"></i><i class="cab-b"></i><i class="cab-b b2"></i></span><span class="cab-door"><span class="cab-slot" aria-hidden="true"></span><b>한 판 ${won(g.fee)}</b></span></button><p class="cab-desc">${g.desc}<br><small>${g.best()}</small></p></div>`}).join("")}</div></div>`;
   m.querySelectorAll("[data-cab]").forEach(b=>b.onclick=()=>ARCADE_GAMES.find(g=>g.id===b.dataset.cab)?.open());$("arcExit").onclick=exitArcade}
 function windThumb(){const c=document.createElement("canvas");c.width=96;c.height=72;const g=c.getContext("2d");g.imageSmoothingEnabled=false;
   [["#9cc3ff",0],["#b9d3ff",18],["#dbe3ff",36],["#fbe5ea",54]].forEach(([f,y])=>{g.fillStyle=f;g.fillRect(0,y,96,18)});
@@ -22017,14 +22040,38 @@ function showTitle(){clearPlayTimer();closeMiniGames();arc=null;cook=null;$("min
   o.innerHTML=`<h1>수먹깨비</h1><p>도깨비가 먹어 버린 숫자를 되찾으러 가요</p><div class="menu"><button class="big" id="startBtn">게임 시작</button><button class="big dim" id="settingsBtn">설정</button></div>`;
   $("startBtn").onclick=()=>{sfx.tap();showPlayTimer()};$("settingsBtn").onclick=()=>{sfx.tap();openSettings()}}
 function showPlayTimer(){const o=$("overlay");
-  o.innerHTML=`<p>오늘 몇 분 동안 모험할까요?</p><div class="play-timer-box"><p class="play-timer-title">⏱ 플레이 시간</p><div class="play-timer-row"><button type="button" class="play-timer-step" id="playTimerMinus" aria-label="5분 줄이기">−</button><span class="play-timer-val${playTimerMins===0?" off":""}" id="playTimerVal">${playTimerMins>0?playTimerMins+"분":"제한 없음"}</span><button type="button" class="play-timer-step" id="playTimerPlus" aria-label="5분 늘리기">+</button></div><button type="button" class="play-timer-none" id="playTimerNone" aria-pressed="${playTimerMins===0}">제한 없음</button></div><div class="menu"><button class="big" id="timerNextBtn">다음</button></div>${backBtn("backT","corner")}`;
-  const syncTimerUi=()=>{const v=$("playTimerVal"),mBtn=$("playTimerMinus"),pBtn=$("playTimerPlus"),nBtn=$("playTimerNone");if(v){v.textContent=playTimerMins>0?playTimerMins+"분":"제한 없음";v.classList.toggle("off",playTimerMins===0)}if(mBtn)mBtn.disabled=playTimerMins>0&&playTimerMins<=5;if(pBtn)pBtn.disabled=playTimerMins>=180;if(nBtn)nBtn.setAttribute("aria-pressed",playTimerMins===0)};
-  syncTimerUi();
-  $("playTimerMinus").onclick=()=>{sfx.tap();const base=playTimerMins>0?playTimerMins:playTimerLastMins;playTimerMins=clamp(base-5,5,180);playTimerLastMins=playTimerMins;syncTimerUi()};
-  $("playTimerPlus").onclick=()=>{sfx.tap();const base=playTimerMins>0?playTimerMins:playTimerLastMins;playTimerMins=clamp(base+5,5,180);playTimerLastMins=playTimerMins;syncTimerUi()};
-  $("playTimerNone").onclick=()=>{sfx.tap();if(playTimerMins===0){playTimerMins=clamp(playTimerLastMins||30,5,180)}else{playTimerLastMins=playTimerMins;playTimerMins=0}syncTimerUi()};
-  $("timerNextBtn").onclick=()=>{sfx.tap();showSlots()};
-  $("backT").onclick=showTitle}
+  const MIN_M=5,MAX_M=180,STEP_M=5,PX_STEP=24;
+  playTimerMins=clamp(Math.round((playTimerMins>0?playTimerMins:(playTimerLastMins||30))/STEP_M)*STEP_M,MIN_M,MAX_M);
+  playTimerLastMins=playTimerMins;
+  const fmtLabel=m=>{const h=Math.floor(m/60),r=m%60;return h===0?`${r}분`:(r===0?`${h}시간`:`${h}시간 ${r}분`)};
+  const fmtBig=m=>{const h=Math.floor(m/60),r=m%60;return h===0?`${r}<span class="unit">분</span>`:(r===0?`${h}<span class="unit">시간</span>`:`${h}<span class="unit">시간</span>${r}<span class="unit">분</span>`)};
+  const fmtHud=m=>{const h=Math.floor(m/60),r=m%60;return h>0?`${h}:${String(r).padStart(2,"0")}:00`:`${String(r).padStart(2,"0")}:00`};
+  const fmtEnd=m=>{const d=new Date(Date.now()+m*60000);let h=d.getHours();const mm=String(d.getMinutes()).padStart(2,"0"),ap=h>=12?"오후":"오전";h=h%12||12;return`${ap} ${h}:${mm}`};
+  o.innerHTML=`<div class="pt-apple-card"><div class="pt-top"><div class="pt-title-wrap"><span class="pt-eyebrow">수먹깨비 · PLAY TIMER</span><h2 class="pt-title">오늘 놀이 시간</h2></div><div class="pt-hud-badge" aria-label="상단 타이머 미리보기"><span class="pt-hud-ring"></span><span id="ptHudText">${fmtHud(playTimerMins)}</span></div></div><div class="pt-readout"><div class="pt-big-time" id="ptBigTime">${fmtBig(playTimerMins)}</div><div class="pt-end-pill"><span>종료 예정</span><strong id="ptEndTime">${fmtEnd(playTimerMins)}</strong></div></div><div class="pt-ruler-stage"><div class="pt-ruler-viewport" id="ptRulerViewport" role="slider" tabindex="0" aria-label="놀이 시간 눈금 룰러" aria-valuemin="${MIN_M}" aria-valuemax="${MAX_M}" aria-valuenow="${playTimerMins}"><div class="pt-ruler-needle" aria-hidden="true"></div><div class="pt-ruler-strip" id="ptRulerStrip"></div></div><div class="pt-ruler-hint">눈금 바를 좌우로 밀어 5분 단위로 정밀하게 맞추세요</div></div><button type="button" class="pt-cta" id="timerNextBtn">${fmtLabel(playTimerMins)} 모험 시작</button></div>${backBtn("backT","corner")}`;
+  const vp=$("ptRulerViewport"),strip=$("ptRulerStrip"),bigEl=$("ptBigTime"),endEl=$("ptEndTime"),hudEl=$("ptHudText"),ctaBtn=$("timerNextBtn");
+  const ticks=new Map();
+  for(let m=MIN_M;m<=MAX_M;m+=STEP_M){
+    const idx=(m-MIN_M)/STEP_M,el=document.createElement("div"),isMaj=m===MIN_M||m%30===0;
+    el.className="pt-ruler-tick"+(isMaj?" major":"");
+    el.style.left=(idx*PX_STEP)+"px";
+    let lbl="";if(m===5)lbl="5분";else if(m%60===0)lbl=`${m/60}시간`;else if(m%30===0)lbl=`${m}분`;
+    el.innerHTML=`<span class="line"></span>${lbl?`<span class="num">${lbl}</span>`:""}`;
+    strip.appendChild(el);ticks.set(m,el);
+  }
+  let tickCtx=null;
+  const playTick=maj=>{if(s&&s.muted)return;try{if(!tickCtx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;tickCtx=new AC()}if(tickCtx.state==="suspended")tickCtx.resume();const now=tickCtx.currentTime,osc=tickCtx.createOscillator(),g=tickCtx.createGain();osc.type="sine";osc.frequency.setValueAtTime(maj?1260:920,now);osc.frequency.exponentialRampToValueAtTime(maj?420:320,now+0.022);g.gain.setValueAtTime(maj?0.06:0.035,now);g.gain.exponentialRampToValueAtTime(0.0001,now+0.025);osc.connect(g);g.connect(tickCtx.destination);osc.start(now);osc.stop(now+0.026)}catch(e){}};
+  const syncText=()=>{bigEl.innerHTML=fmtBig(playTimerMins);endEl.textContent=fmtEnd(playTimerMins);hudEl.textContent=fmtHud(playTimerMins);ctaBtn.textContent=`${fmtLabel(playTimerMins)} 모험 시작`;vp.setAttribute("aria-valuenow",String(playTimerMins));ticks.forEach((el,m)=>el.classList.toggle("selected",m===playTimerMins))};
+  const snapVisual=()=>{const idx=(playTimerMins-MIN_M)/STEP_M;strip.style.transform=`translate3d(${-idx*PX_STEP}px,0,0)`;syncText()};
+  snapVisual();
+  let dragging=false,startX=0,startOff=0;
+  vp.onpointerdown=e=>{dragging=true;startX=e.clientX;startOff=((playTimerMins-MIN_M)/STEP_M)*PX_STEP;vp.classList.add("dragging");bigEl.classList.add("dragging");try{vp.setPointerCapture(e.pointerId)}catch(_){}};
+  vp.onpointermove=e=>{if(!dragging)return;const maxPx=((MAX_M-MIN_M)/STEP_M)*PX_STEP,nextPx=clamp(startOff-(e.clientX-startX),0,maxPx);strip.style.transform=`translate3d(${-nextPx}px,0,0)`;const nextM=MIN_M+Math.round(nextPx/PX_STEP)*STEP_M;if(nextM!==playTimerMins){playTimerMins=nextM;playTimerLastMins=nextM;playTick(nextM%30===0);syncText()}};
+  const endDrag=()=>{if(!dragging)return;dragging=false;vp.classList.remove("dragging");bigEl.classList.remove("dragging");snapVisual()};
+  vp.onpointerup=endDrag;vp.onpointercancel=endDrag;
+  vp.onkeydown=e=>{if(e.key==="ArrowRight"||e.key==="ArrowUp"){e.preventDefault();const nextM=clamp(playTimerMins+STEP_M,MIN_M,MAX_M);if(nextM!==playTimerMins){playTimerMins=nextM;playTimerLastMins=nextM;playTick(nextM%30===0);snapVisual()}}else if(e.key==="ArrowLeft"||e.key==="ArrowDown"){e.preventDefault();const nextM=clamp(playTimerMins-STEP_M,MIN_M,MAX_M);if(nextM!==playTimerMins){playTimerMins=nextM;playTimerLastMins=nextM;playTick(nextM%30===0);snapVisual()}}};
+  const clk=setInterval(()=>{if(!vp.isConnected){clearInterval(clk);return}endEl.textContent=fmtEnd(playTimerMins)},15000);
+  ctaBtn.onclick=()=>{clearInterval(clk);sfx.tap();playTimerLastMins=playTimerMins;showSlots()};
+  $("backT").onclick=()=>{clearInterval(clk);showTitle()}}
 function slotInfo(n){const d=store.peek(n);if(!d)return null;const h=normalize(d);return{lvl:h.lvl,place:REGNAME[regionOf(h.x)],when:d.savedAt?new Date(d.savedAt).toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"}):"",eq:h.equip,look:h.look,char:h.char,name:h.name||"하루"}}
 function drawChar(cv,eq,look,wide=100,charId=s.char,dir="down",flip=false){const base=heroHD(eq,look,dir==="side"?"side":dir==="up",charId),H=heldWeapon(base,base,eq,dir);cv.width=wide;cv.height=H.height;const g=cv.getContext("2d");g.imageSmoothingEnabled=false;if(flip){g.translate(wide,0);g.scale(-1,1)}g.drawImage(H,H.ax-wide/2,0,wide,H.height,0,0,wide,H.height)}
 /* 저장 칸은 3개. */
