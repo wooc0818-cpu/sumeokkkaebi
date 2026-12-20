@@ -617,6 +617,26 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 .shop-tabs{margin:6px 0 10px}.shop-tabs button{min-height:48px;min-width:110px;font-size:20px}
 .sell-price{white-space:nowrap}
 .shopitem button.sell-ask{background:#b5473a}
+.sell-bulk-bar{position:sticky;top:44px;z-index:3;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin:8px 0 10px;border-radius:14px;background:#fff7e8;border:2px solid #c99a5b;box-shadow:0 4px 12px rgba(45,26,48,.12);max-width:1040px}
+.sell-bulk-left,.sell-bulk-right{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.sell-bulk-btn{min-height:40px;padding:6px 13px;border-radius:10px;border:2px solid #8c6a84;background:#fff;color:#3b2238;font:inherit;font-size:15px;cursor:pointer;white-space:nowrap}
+.sell-bulk-btn.on{background:#6e3b64;border-color:#4a2d44;color:#fffdf7}
+.sell-bulk-btn.go{background:#c86428;border-color:#8a3d10;color:#fff;font-size:16px}
+.sell-bulk-btn.go.confirm{background:#b5473a;border-color:#7d2130;animation:bob 1s infinite}
+.sell-bulk-btn:disabled{opacity:.45;cursor:not-allowed;animation:none}
+.sell-bulk-sum{font-size:15px;color:#5a2e4c;font-variant-numeric:tabular-nums;margin-right:2px}
+.sell-bulk-sum b{font-weight:400;color:#b6640a}
+.shop-sub-row{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:1040px;margin:14px 0 6px}
+.shop-sub-row .shop-sub{margin:0}
+.sell-cat-btn{min-height:34px;padding:4px 11px;border-radius:999px;border:1.5px solid #b58ba4;background:#fffdf7;color:#5a2e4c;font:inherit;font-size:13.5px;cursor:pointer}
+.shopitem.bulk-mode{cursor:pointer;user-select:none}
+.shopitem.bulk-mode.bulk-sel{border-color:#b0447d;background:#fff2f7;box-shadow:0 0 0 2px rgba(176,68,125,.22)}
+.shopitem.bulk-mode.bulk-dis{opacity:.58;cursor:default}
+.sell-chk{width:26px;height:26px;flex:none;border-radius:8px;border:2.5px solid #9e7ea8;background:#fff;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:16px;line-height:1}
+.shopitem.bulk-sel .sell-chk{background:#b0447d;border-color:#792250}
+.sell-qty-wrap{display:inline-flex;align-items:center;gap:4px;flex:none}
+.sell-qty-wrap button{min-width:34px;min-height:34px;padding:2px 8px;border-radius:8px;border:1.5px solid #9e7ea8;background:#fff;color:#3b2238;font:inherit;font-size:15px}
+.sell-qty-wrap b{min-width:38px;text-align:center;font-weight:400;font-size:15px;color:#5a2e4c;font-variant-numeric:tabular-nums}
 @media(max-width:670px){.quest-wrap .bagtop h2{font-size:22px!important}.quest-activity h3{font-size:20px}.quest-pieces,.quest-bins{grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr))}}
 
 /* 두 자리 덧셈의 연습 칠판과 전투 계산장 */
@@ -20198,32 +20218,89 @@ function sellRaw(kind,id){
   if(kind==="use")return SELL_USE[id]||0;
   if(kind==="ing"){const x=ING[id];return !x?0:x.sell?x.sell:id==="meat"?300:x.shop?100:Math.max(100,Math.round((80+(x.reg||1)*15)/10)*10)}
   const reg=sellReg(id);return reg?Math.max(100,Math.round(regCoin(reg)*ITEMS[id].r*2/10)*10):0}
-const sellBlock=id=>s.equip[ITEMS[id].slot]===id?"입고 있어요":(s.home||[]).some(x=>x.id===id)?"방에 있어요":"";
+const sellBlock=id=>s.equip[ITEMS[id].slot]===id?"입고 있어요":"";
 /* 옷·장신구는 입지 않아도 힘이 쌓인다. 방망이는 들었을 때만이라 팔아도 지금 힘은 그대로다 */
-const sellLoss=id=>{const it=ITEMS[id];return it.fx&&it.slot!=="weapon"?"팔면 "+Object.entries(it.fx).map(([k,v])=>`${FXLABEL[k]} -${v}${k==="luck"?"%":""}`).join(" · "):it.slot==="home"?(it.plush?"인형":"집 꾸미기"):"팔아도 지금 힘은 그대로예요"};
-let sellAsk=null;
+const sellLoss=id=>{const it=ITEMS[id],inRoom=(s.home||[]).some(x=>x.id===id);return it.fx&&it.slot!=="weapon"?"팔면 "+Object.entries(it.fx).map(([k,v])=>`${FXLABEL[k]} -${v}${k==="luck"?"%":""}`).join(" · "):it.slot==="home"?(inRoom?"방에 놓여 있어요 · 팔면 방에서 치워져요":(it.plush?"인형":"집 꾸미기")):"팔아도 지금 힘은 그대로예요"};
+let sellAsk=null,sellBulkMode=false,sellBulkSel={},sellBulkConfirm=false;
+function sellMaxQty(kind,id){
+  if(kind==="ing")return Math.max(0,ingHave(id));
+  if(kind==="use")return Math.max(0,Number(s[id])||0);
+  return owned(id)&&!sellBlock(id)?1:0;
+}
 function openSell(){
   shopReopen=openSell;mode="shop";$("dpad").classList.remove("on");const sh=$("sheet");sh.hidden=false;renderHud();
-  const row=(kind,id,img,name,note,block)=>{const key=kind+":"+id,ask=sellAsk===key;return`<div class="shopitem"><img src="${img}" alt=""><span class="shopname">${name} <span class="sell-price"><span class="coin"></span> ${won(sellPrice(kind,id))}</span><small>${note}</small></span><button data-sell="${key}" class="${ask?"sell-ask":""}" ${block?"disabled":""}>${block||(ask?"정말 팔기":kind==="gear"?"팔기":"1개 팔기")}</button></div>`};
-  const gear=s.bag.filter(id=>ITEMS[id]&&sellReg(id)),part=f=>gear.filter(f).map(id=>row("gear",id,iconUrl(id),ITEMS[id].n,sellLoss(id),sellBlock(id)));
-  const groups=[["요리 재료",Object.keys(ING).filter(id=>ingHave(id)>0).map(id=>row("ing",id,ingIcon(id),ING[id].n,`${ingHave(id)}개 있어요`))],
-    ["물건",Object.keys(SELL_USE).filter(id=>s[id]>0).map(id=>row("use",id,iconUrl(id),ITEMS[id].n,`${s[id]}개 있어요`))],
-    ["옷·장신구·방망이",part(id=>ITEMS[id].slot!=="home")],["집 꾸미기·인형",part(id=>ITEMS[id].slot==="home")]].filter(g=>g[1].length);
+  const buildEntry=(kind,id,img,name,note,block)=>({kind,id,key:kind+":"+id,img,name,note,block:block||"",price:sellPrice(kind,id),max:block?0:sellMaxQty(kind,id)});
+  const gear=s.bag.filter(id=>ITEMS[id]&&sellReg(id));
+  const groups=[
+    ["요리 재료",Object.keys(ING).filter(id=>ingHave(id)>0).map(id=>buildEntry("ing",id,ingIcon(id),ING[id].n,`${ingHave(id)}개 있어요`,""))],
+    ["물건",Object.keys(SELL_USE).filter(id=>s[id]>0).map(id=>buildEntry("use",id,iconUrl(id),ITEMS[id].n,`${s[id]}개 있어요`,""))],
+    ["옷·장신구·방망이",gear.filter(id=>ITEMS[id].slot!=="home").map(id=>buildEntry("gear",id,iconUrl(id),ITEMS[id].n,sellLoss(id),sellBlock(id)))],
+    ["집 꾸미기·인형",gear.filter(id=>ITEMS[id].slot==="home").map(id=>buildEntry("gear",id,iconUrl(id),ITEMS[id].n,sellLoss(id),sellBlock(id)))]
+  ].filter(g=>g[1].length);
+  const allSellable=[];
+  groups.forEach(([,items])=>items.forEach(it=>{if(it.max>0)allSellable.push(it)}));
+  const validMap=new Map(allSellable.map(it=>[it.key,it]));
+  for(const k of Object.keys(sellBulkSel)){
+    const it=validMap.get(k);
+    if(!it||it.max<=0)delete sellBulkSel[k];
+    else sellBulkSel[k]=clamp(Number(sellBulkSel[k])||it.max,1,it.max);
+  }
+  let selKinds=0,selQty=0,selTotal=0;
+  for(const [k,q] of Object.entries(sellBulkSel)){
+    const it=validMap.get(k);if(!it)continue;
+    selKinds++;selQty+=q;selTotal+=it.price*q;
+  }
+  if(!selKinds)sellBulkConfirm=false;
+  const row=it=>{
+    if(!sellBulkMode){
+      const ask=sellAsk===it.key;
+      return`<div class="shopitem"><img src="${it.img}" alt=""><span class="shopname">${it.name} <span class="sell-price"><span class="coin"></span> ${won(it.price)}</span><small>${it.note}</small></span><button data-sell="${it.key}" class="${ask?"sell-ask":""}" ${it.block?"disabled":""}>${it.block||(ask?"정말 팔기":it.kind==="gear"?"팔기":"1개 팔기")}</button></div>`;
+    }
+    const q=sellBulkSel[it.key]||0,sel=q>0,dis=it.max<=0;
+    const ctrl=dis?`<button type="button" disabled>${it.block||"불가"}</button>`:(sel&&it.max>1?`<div class="sell-qty-wrap"><button type="button" data-sqd="${it.key}" aria-label="수량 줄이기">−</button><b>${q}개</b><button type="button" data-squ="${it.key}" aria-label="수량 늘리기">+</button></div>`:`<span class="sell-price" style="font-size:14px;color:${sel?"#a83967":"#6a5473"}">${sel?`${won(it.price*q)}`:"선택"}</span>`);
+    return`<div class="shopitem bulk-mode${sel?" bulk-sel":""}${dis?" bulk-dis":""}" data-bcard="${it.key}"><span class="sell-chk" aria-hidden="true">${sel?"✓":""}</span><img src="${it.img}" alt=""><span class="shopname">${it.name} <span class="sell-price"><span class="coin"></span> ${won(it.price)}</span><small>${it.note}</small></span>${ctrl}</div>`;
+  };
+  const bulkBar=allSellable.length?`<div class="sell-bulk-bar"><div class="sell-bulk-left"><button type="button" class="sell-bulk-btn${sellBulkMode?" on":""}" id="sellBulkToggle">${sellBulkMode?"✓ 선택 판매 중":"☑ 선택 판매"}</button>${sellBulkMode?`<button type="button" class="sell-bulk-btn" id="sellBulkAll">전체 선택</button><button type="button" class="sell-bulk-btn" id="sellBulkClear" ${selKinds?"":"disabled"}>선택 해제</button>`:""}</div>${sellBulkMode?`<div class="sell-bulk-right"><span class="sell-bulk-sum">${selKinds?`${selKinds}종(${selQty}개) · <b>+${won(selTotal)}</b>`:"팔 물건을 눌러 선택하세요"}</span><button type="button" class="sell-bulk-btn go${sellBulkConfirm?" confirm":""}" id="sellBulkGo" ${selKinds?"":"disabled"}>${sellBulkConfirm?`정말 팔기 (+${won(selTotal)})`:"일괄 판매"}</button></div>`:""}</div>`:"";
   const top=sh.scrollTop;
-  sh.innerHTML=`<div class="shophead">${backBtn("shopClose")}<h2>갓 쓴 장사꾼의 장터</h2></div>${shopTabs(true)}<p>깨비에게서 얻은 것을 팔아요. 판 옷과 인형은 그 깨비에게서 다시 얻을 수 있어요.</p><p class="moneyline">내 돈 <span class="coin"></span> <b>${won(s.coins)}</b></p>${groups.map(([n,rows])=>`<h3 class="shop-sub">${n}</h3><div class="shopgrid">${rows.join("")}</div>`).join("")||"<p>아직 팔 것이 없어요. 깨비를 물리치면 생겨요!</p>"}`;
+  sh.innerHTML=`<div class="shophead">${backBtn("shopClose")}<h2>갓 쓴 장사꾼의 장터</h2></div>${shopTabs(true)}<p>깨비에게서 얻은 것을 팔아요. 방에 놓인 가구·인형도 팔 수 있고, 판 옷과 인형은 그 깨비에게서 다시 얻을 수 있어요.</p><p class="moneyline">내 돈 <span class="coin"></span> <b>${won(s.coins)}</b></p>${bulkBar}${groups.map(([n,items],gi)=>{const catSellable=items.filter(x=>x.max>0),catAllSel=catSellable.length>0&&catSellable.every(x=>sellBulkSel[x.key]>0);return`<div class="shop-sub-row"><h3 class="shop-sub">${n}</h3>${sellBulkMode&&catSellable.length?`<button type="button" class="sell-cat-btn" data-bcat="${gi}">${catAllSel?"이 분류 해제":"이 분류 전체 선택"}</button>`:""}</div><div class="shopgrid">${items.map(row).join("")}</div>`}).join("")||"<p>아직 팔 것이 없어요. 깨비를 물리치면 생겨요!</p>"}`;
   sh.scrollTop=top;bindShopTop();
+  if($("sellBulkToggle"))$("sellBulkToggle").onclick=()=>{sfx.tap();sellBulkMode=!sellBulkMode;sellBulkConfirm=false;sellAsk=null;if(!sellBulkMode)sellBulkSel={};openSell()};
+  if($("sellBulkAll"))$("sellBulkAll").onclick=()=>{sfx.tap();sellBulkConfirm=false;allSellable.forEach(it=>{sellBulkSel[it.key]=it.max});openSell()};
+  if($("sellBulkClear"))$("sellBulkClear").onclick=()=>{sfx.tap();sellBulkSel={};sellBulkConfirm=false;openSell()};
+  if($("sellBulkGo"))$("sellBulkGo").onclick=()=>{if(!selKinds)return;if(!sellBulkConfirm){sellBulkConfirm=true;sfx.tap();openSell();return}sellBulk(validMap)};
+  sh.querySelectorAll("[data-bcat]").forEach(b=>b.onclick=()=>{const gi=Number(b.dataset.bcat),items=(groups[gi]&&groups[gi][1]||[]).filter(x=>x.max>0);if(!items.length)return;sfx.tap();sellBulkConfirm=false;const allOn=items.every(x=>sellBulkSel[x.key]>0);items.forEach(x=>{if(allOn)delete sellBulkSel[x.key];else sellBulkSel[x.key]=x.max});openSell()});
+  sh.querySelectorAll("[data-bcard]").forEach(el=>el.onclick=e=>{if(e.target.closest("[data-sqd],[data-squ]"))return;const k=el.dataset.bcard,it=validMap.get(k);if(!it||it.max<=0)return;sfx.tap();sellBulkConfirm=false;if(sellBulkSel[k])delete sellBulkSel[k];else sellBulkSel[k]=it.max;openSell()});
+  sh.querySelectorAll("[data-sqd]").forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.sqd,cur=sellBulkSel[k]||0;sfx.tap();sellBulkConfirm=false;if(cur<=1)delete sellBulkSel[k];else sellBulkSel[k]=cur-1;openSell()});
+  sh.querySelectorAll("[data-squ]").forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.squ,it=validMap.get(k);if(!it)return;sfx.tap();sellBulkConfirm=false;sellBulkSel[k]=Math.min(it.max,(sellBulkSel[k]||0)+1);openSell()});
   sh.querySelectorAll("[data-sell]").forEach(b=>b.onclick=()=>{const [kind,id]=b.dataset.sell.split(":");if(kind==="gear"&&sellAsk!==b.dataset.sell){sellAsk=b.dataset.sell;sfx.tap();openSell();return}sell(kind,id)})}
 function sell(kind,id){
   const p=sellPrice(kind,id);if(mode!=="shop"||!p)return false;let name;
   if(kind==="ing"){if(ingHave(id)<1)return false;useIng(id,1);name=ING[id].n}
   else if(kind==="use"){if(!(s[id]>0))return false;s[id]--;name=ITEMS[id].n}
-  else{if(!owned(id)||sellBlock(id))return false;s.bag=s.bag.filter(x=>x!==id);name=ITEMS[id].n}
+  else{if(!owned(id)||sellBlock(id))return false;s.bag=s.bag.filter(x=>x!==id);if(Array.isArray(s.home))s.home=s.home.filter(x=>x.id!==id);name=ITEMS[id].n}
   sellAsk=null;s.coins+=p;afterEquip();sfx.ok();toast(`${name} 팔았어요! +${won(p)}`);openSell();return true}
+function sellBulk(validMap){
+  if(mode!=="shop")return false;
+  let totalCoins=0,totalCount=0,soldKinds=0;
+  for(const [k,rawQ] of Object.entries(sellBulkSel)){
+    const it=validMap.get(k);if(!it)continue;
+    const q=clamp(Number(rawQ)||0,0,sellMaxQty(it.kind,it.id));
+    if(q<=0)continue;
+    if(it.kind==="ing")useIng(it.id,q);
+    else if(it.kind==="use")s[it.id]=Math.max(0,(s[it.id]||0)-q);
+    else{s.bag=s.bag.filter(x=>x!==it.id);if(Array.isArray(s.home))s.home=s.home.filter(x=>x.id!==it.id)}
+    totalCoins+=it.price*q;totalCount+=q;soldKinds++;
+  }
+  sellBulkSel={};sellBulkConfirm=false;sellAsk=null;
+  if(!totalCount)return false;
+  s.coins+=totalCoins;afterEquip();sfx.ok();
+  toast(`${soldKinds}종(${totalCount}개) 일괄 판매 완료! +${won(totalCoins)}`);
+  openSell();return true}
 const shopTabs=tab=>{const cur=tab===true?"sell":tab===false?"buy":tab;return`<div class="seg shop-tabs"><button id="shopBuy" aria-pressed="${cur==="buy"}">사기</button><button id="shopSell" aria-pressed="${cur==="sell"}">팔기</button><button id="shopWardrobe" aria-pressed="${cur==="wardrobe"}">비단 옷가게</button></div>`};
 function bindShopTop(){
-  $("shopClose").onclick=()=>{stopWardrobeMirror();$("sheet").hidden=true;mode="map";$("dpad").classList.add("on");renderHud();fit();save()};
-  $("shopBuy").onclick=()=>{stopWardrobeMirror();sfx.tap();$("sheet").scrollTop=0;openShop()};
-  $("shopSell").onclick=()=>{stopWardrobeMirror();sfx.tap();sellAsk=null;$("sheet").scrollTop=0;openSell()};
+  $("shopClose").onclick=()=>{stopWardrobeMirror();sellBulkMode=false;sellBulkSel={};sellBulkConfirm=false;$("sheet").hidden=true;mode="map";$("dpad").classList.add("on");renderHud();fit();save()};
+  $("shopBuy").onclick=()=>{stopWardrobeMirror();sellBulkMode=false;sellBulkSel={};sellBulkConfirm=false;sfx.tap();$("sheet").scrollTop=0;openShop()};
+  $("shopSell").onclick=()=>{stopWardrobeMirror();sfx.tap();sellAsk=null;sellBulkConfirm=false;$("sheet").scrollTop=0;openSell()};
   if($("shopWardrobe"))$("shopWardrobe").onclick=()=>{sfx.tap();$("sheet").scrollTop=0;openWardrobe()}}
 let shopMoreOpen=false;
 function openShop(){shopReopen=openShop;mode="shop";$("dpad").classList.remove("on");const sh=$("sheet");sh.hidden=false;renderHud();
@@ -20823,7 +20900,7 @@ const ARCADE_GAMES=[
   {id:"snowsled",n:"눈썰매 달리기",fee:KIT_FEE,color:"#3c8fb8",trim:"#ffffff",desc:"300원에 생명 5개! 톡 눌러 점프, 한 번 더 누르면 2단 점프. 눈깨비를 따돌려요!",screen:()=>kitThumb("snowsled"),open:()=>openKitGame("snowsled","snowSled"),best:()=>kitBest("snowsled")},
 ];
 function openArcade(){if(awardArcade().length)save();closeMiniGames();const m=arcPanel();arcFrom="arcade";
-  m.innerHTML=`<div class="arc-menu"><header class="arc-top">${backBtn("arcExit")}<div class="arc-title"><p class="mini-kicker">달빛 마을 오락실 · v25</p><h2>어떤 놀이를 할까요?</h2></div><p class="moneyline"><span class="coin"></span> <b>${won(s.coins)}</b></p></header><div class="arc-hall arc-grid">${ARCADE_GAMES.map(g=>{const poor=s.coins<g.fee;return`<div class="cab-wrap"><button class="cab" data-cab="${g.id}" style="--cab:${g.color};--trim:${g.trim}" aria-label="${g.n}${g.sub?" · "+g.sub:""}, 한 판 ${won(g.fee)}${poor?", 구경·차고 가능":""}"><span class="cab-marquee"><span>${g.n}${g.sub?`<small class="cab-sub">${g.sub}</small>`:""}</span></span><span class="cab-bezel"><span class="cab-screen"><img src="${g.screen()}" alt=""><em>${poor?"구경 · 기록 보기":"누르면 시작!"}</em></span></span><span class="cab-panel" aria-hidden="true"><i class="cab-stick"></i><i class="cab-b"></i><i class="cab-b b2"></i></span><span class="cab-door"><span class="cab-slot" aria-hidden="true"></span><b>한 판 ${won(g.fee)}</b></span></button><p class="cab-desc">${g.desc}<br><small>${g.best()}</small></p></div>`}).join("")}</div></div>`;
+  m.innerHTML=`<div class="arc-menu"><header class="arc-top">${backBtn("arcExit")}<div class="arc-title"><p class="mini-kicker">달빛 마을 오락실 · v26</p><h2>어떤 놀이를 할까요?</h2></div><p class="moneyline"><span class="coin"></span> <b>${won(s.coins)}</b></p></header><div class="arc-hall arc-grid">${ARCADE_GAMES.map(g=>{const poor=s.coins<g.fee;return`<div class="cab-wrap"><button class="cab" data-cab="${g.id}" style="--cab:${g.color};--trim:${g.trim}" aria-label="${g.n}${g.sub?" · "+g.sub:""}, 한 판 ${won(g.fee)}${poor?", 구경·차고 가능":""}"><span class="cab-marquee"><span>${g.n}${g.sub?`<small class="cab-sub">${g.sub}</small>`:""}</span></span><span class="cab-bezel"><span class="cab-screen"><img src="${g.screen()}" alt=""><em>${poor?"구경 · 기록 보기":"누르면 시작!"}</em></span></span><span class="cab-panel" aria-hidden="true"><i class="cab-stick"></i><i class="cab-b"></i><i class="cab-b b2"></i></span><span class="cab-door"><span class="cab-slot" aria-hidden="true"></span><b>한 판 ${won(g.fee)}</b></span></button><p class="cab-desc">${g.desc}<br><small>${g.best()}</small></p></div>`}).join("")}</div></div>`;
   m.querySelectorAll("[data-cab]").forEach(b=>b.onclick=()=>ARCADE_GAMES.find(g=>g.id===b.dataset.cab)?.open());$("arcExit").onclick=exitArcade}
 function windThumb(){const c=document.createElement("canvas");c.width=96;c.height=72;const g=c.getContext("2d");g.imageSmoothingEnabled=false;
   [["#9cc3ff",0],["#b9d3ff",18],["#dbe3ff",36],["#fbe5ea",54]].forEach(([f,y])=>{g.fillStyle=f;g.fillRect(0,y,96,18)});

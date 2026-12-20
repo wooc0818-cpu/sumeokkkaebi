@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sumeokkkaebi-pwa-v25';
+const CACHE_NAME = 'sumeokkkaebi-pwa-v26';
 const CORE_ASSETS = [
   './',
   './index.html',
