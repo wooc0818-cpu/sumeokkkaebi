@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#191b41">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="수먹깨비">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -270,7 +270,8 @@ img{image-rendering:pixelated;object-fit:contain}
 @media (prefers-reduced-motion:reduce){.float,#dialog .next{animation:none}}
 /* 아이콘의 남색 밤하늘·분홍 한복·금빛 숫자를 잇는 도트 모험 UI */
 :root{--night:#191b41;--night2:#343359;--ink:#3a2849;--paper:#fff2df;--paper2:#ebd8d8;--red:#a83967;--jade:#356e74;--gold:#ffdb83;--blue:#555397;--mute:#736183;--good:#35725a;--rose:#f4a1c7;--line:#a881a4;--shadow:#100f2b;--dancheong:repeating-linear-gradient(90deg,#c66b96 0 18px,#ffdb83 18px 22px,#769aaf 22px 40px,#ffdb83 40px 44px)}
-body{background:radial-gradient(ellipse at 50% 0,#37315c,var(--night) 72%);padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+body{background:radial-gradient(ellipse at 50% 0,#37315c,var(--night) 72%);padding-top:max(12px,calc(env(safe-area-inset-top,0px) + 12px));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+@media (display-mode:standalone){body{padding-top:max(44px,calc(env(safe-area-inset-top,0px) + 20px))}}
 #game{gap:10px}#main{gap:12px}
 #sceneView{position:absolute;inset:0;pointer-events:none}
 @media (min-width:760px) and (min-height:600px){
@@ -812,6 +813,9 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 .hud-timer.warn .hud-timer-ring .arc{stroke:#e08a1e}
 .hud-timer.urgent{background:#fde2e4;border-color:#c8402f;color:#9c2218;animation:bob 1s infinite}
 .hud-timer.urgent .hud-timer-ring .arc{stroke:#d63d2d}
+.mini-play-timer{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:20;pointer-events:none}
+.mini-play-timer .hud-timer{padding:3px 10px 3px 7px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.38);opacity:.94}
+.mini-play-timer .hud-timer-ring{width:17px;height:17px}
 .timer-end-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .timer-end-actions .big{flex:1 1 180px;margin-top:0}
 .smallbtn.garden-hud{border-color:#8ad67a;color:#c9f7b5;white-space:nowrap}
@@ -1104,6 +1108,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       <div id="overlay" hidden></div>
       <div id="sheet" hidden></div>
       <section id="mini" hidden aria-label="미니게임"></section>
+      <div id="miniPlayTimer" class="mini-play-timer" hidden aria-live="off"></div>
     </div></div>
     <div id="panel" hidden></div>
   </div>
@@ -20741,7 +20746,7 @@ async function testNext(){quitGen++;askKey=null;const ok=await ask(makeTestQ(),{
 const ARCADE={
   fishing:{n:"달빛 호수 낚시",fee:0,desc:"그림자에 미끼를 던지고, 찌가 잠기면 낚아채요. 당겼다 쉬며 잡아 어항에 모아요.",init:initFishing,step:stepFishing,draw:drawFishing,key:fishingKey,info:a=>`${a.score}점 · 미끼 ${a.baits}개`}};
 let arc=null,arcFrom="arcade";
-function arcPanel(){if(mode==="map")save();arc=null;mode="mini";path=[];keys=[];hero.moving=false;for(const id of["overlay","hud","panel","sheet","dialog","moninfo"])$(id).hidden=true;$("dpad").classList.remove("on");const m=$("mini");m.hidden=false;fit();return m}
+function arcPanel(){if(mode==="map")save();arc=null;mode="mini";path=[];keys=[];hero.moving=false;for(const id of["overlay","hud","panel","sheet","dialog","moninfo"])$(id).hidden=true;$("dpad").classList.remove("on");const m=$("mini");m.hidden=false;syncMiniPlayTimer();fit();return m}
 /* 오락실: 바람별 모험·바닷길 카트·방울 팡팡 3종. 한 판 300원은 게임 안에서 시작하기를 누를 때 낸다.
    바람별 모험은 2026-11-22부터 300원에 생명 5개(생명을 다 쓰면 300원 넣고 이어 하기). */
 const WIND_FEE=300,KART_FEE=300,BUBBLE_FEE=300,KIT_FEE=300;
@@ -20763,7 +20768,7 @@ const ARCADE_GAMES=[
   {id:"snowsled",n:"눈썰매 달리기",fee:KIT_FEE,color:"#3c8fb8",trim:"#ffffff",desc:"300원에 생명 5개! 톡 눌러 점프, 한 번 더 누르면 2단 점프. 눈깨비를 따돌려요!",screen:()=>kitThumb("snowsled"),open:()=>openKitGame("snowsled","snowSled"),best:()=>kitBest("snowsled")},
 ];
 function openArcade(){if(awardArcade().length)save();closeMiniGames();const m=arcPanel();arcFrom="arcade";
-  m.innerHTML=`<div class="arc-menu"><header class="arc-top">${backBtn("arcExit")}<div class="arc-title"><p class="mini-kicker">달빛 마을 오락실 · v17</p><h2>어떤 놀이를 할까요?</h2></div><p class="moneyline"><span class="coin"></span> <b>${won(s.coins)}</b></p></header><div class="arc-hall arc-grid">${ARCADE_GAMES.map(g=>{const poor=s.coins<g.fee;return`<div class="cab-wrap"><button class="cab" data-cab="${g.id}" style="--cab:${g.color};--trim:${g.trim}" aria-label="${g.n}${g.sub?" · "+g.sub:""}, 한 판 ${won(g.fee)}${poor?", 구경·차고 가능":""}"><span class="cab-marquee"><span>${g.n}${g.sub?`<small class="cab-sub">${g.sub}</small>`:""}</span></span><span class="cab-bezel"><span class="cab-screen"><img src="${g.screen()}" alt=""><em>${poor?"구경 · 기록 보기":"누르면 시작!"}</em></span></span><span class="cab-panel" aria-hidden="true"><i class="cab-stick"></i><i class="cab-b"></i><i class="cab-b b2"></i></span><span class="cab-door"><span class="cab-slot" aria-hidden="true"></span><b>한 판 ${won(g.fee)}</b></span></button><p class="cab-desc">${g.desc}<br><small>${g.best()}</small></p></div>`}).join("")}</div></div>`;
+  m.innerHTML=`<div class="arc-menu"><header class="arc-top">${backBtn("arcExit")}<div class="arc-title"><p class="mini-kicker">달빛 마을 오락실 · v18</p><h2>어떤 놀이를 할까요?</h2></div><p class="moneyline"><span class="coin"></span> <b>${won(s.coins)}</b></p></header><div class="arc-hall arc-grid">${ARCADE_GAMES.map(g=>{const poor=s.coins<g.fee;return`<div class="cab-wrap"><button class="cab" data-cab="${g.id}" style="--cab:${g.color};--trim:${g.trim}" aria-label="${g.n}${g.sub?" · "+g.sub:""}, 한 판 ${won(g.fee)}${poor?", 구경·차고 가능":""}"><span class="cab-marquee"><span>${g.n}${g.sub?`<small class="cab-sub">${g.sub}</small>`:""}</span></span><span class="cab-bezel"><span class="cab-screen"><img src="${g.screen()}" alt=""><em>${poor?"구경 · 기록 보기":"누르면 시작!"}</em></span></span><span class="cab-panel" aria-hidden="true"><i class="cab-stick"></i><i class="cab-b"></i><i class="cab-b b2"></i></span><span class="cab-door"><span class="cab-slot" aria-hidden="true"></span><b>한 판 ${won(g.fee)}</b></span></button><p class="cab-desc">${g.desc}<br><small>${g.best()}</small></p></div>`}).join("")}</div></div>`;
   m.querySelectorAll("[data-cab]").forEach(b=>b.onclick=()=>ARCADE_GAMES.find(g=>g.id===b.dataset.cab)?.open());$("arcExit").onclick=exitArcade}
 function windThumb(){const c=document.createElement("canvas");c.width=96;c.height=72;const g=c.getContext("2d");g.imageSmoothingEnabled=false;
   [["#9cc3ff",0],["#b9d3ff",18],["#dbe3ff",36],["#fbe5ea",54]].forEach(([f,y])=>{g.fillStyle=f;g.fillRect(0,y,96,18)});
@@ -21753,7 +21758,7 @@ function openDuckPond(returnTo="map"){
 function openLakeBook(){closeMiniGames();arcPanel();arcFrom="lakebook";drawFishBook("lake")}
 function arcMenu(){if(arcFrom==="lake"||arcFrom==="lakebook")exitArcade();else openArcade()}
 function lakeApproach(){let best=null;for(let y=0;y<H;y++)for(let x=20;x<VILLAGE_CORE_W;x++){if(map[y][x]!==G.WATER)continue;for(const[dx,dy]of[[0,-1],[0,1],[-1,0],[1,0]]){const ax=x+dx,ay=y+dy;if(ax<0||ay<0||ax>=W||ay>=H||!passable(ax,ay)||entityAt(ax,ay))continue;if(hero.x===ax&&hero.y===ay)return{p:[],stand:[ax,ay],water:[x,y]};const p=findPath(ax,ay);if(p.length&&(!best||p.length<best.p.length))best={p,stand:[ax,ay],water:[x,y]}}}return best}
-function exitArcade(){closeMiniGames();arc=null;$("mini").hidden=true;$("mini").innerHTML="";mode="map";safeUntil=performance.now()+800;$("dpad").classList.add("on");renderHud();fit();save()}
+function exitArcade(){closeMiniGames();arc=null;$("mini").hidden=true;$("mini").innerHTML="";syncMiniPlayTimer();mode="map";safeUntil=performance.now()+800;$("dpad").classList.add("on");renderHud();fit();save()}
 function startArcade(kind){const g=ARCADE[kind];if(!g||!g.init||s.coins<g.fee)return;s.coins-=g.fee;save();sfx.ok();
   arc={kind,score:0,paused:false,over:false,last:performance.now(),t:0};
   $("mini").innerHTML=`<header class="mini-head">${backBtn("arcBack")}<b>${g.n}</b><span id="arcInfo"></span>${kind==="fishing"?'<button class="smallbtn" id="arcBook">물고기 도감</button>':""}<button class="smallbtn" id="arcPause">잠깐 쉬기</button></header><div class="mini-layout"><div class="mini-arena"><canvas class="arc-cv" id="arcCv" aria-label="${g.n} 놀이 화면"></canvas></div><aside class="mini-controls" id="arcSide"></aside></div><div class="mini-curtain" id="arcCurtain" hidden><div><h2>잠깐 쉬는 중이에요</h2><button class="big" id="arcResume">이어서 놀기</button></div></div>`;
@@ -21916,7 +21921,7 @@ function awardArcade(){const got=[];for(const p of ARCADE_PRIZES){if(!arcadePriz
 function draftMusicTrack(){try{return localStorage.getItem(MUSIC_DRAFT_KEY)||undefined}catch{return undefined}}
 let playTimerMins=30,playTimerLastMins=30,playTimer=null,playTimerLastTxt="";
 function formatPlayTimer(ms){const sec=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(sec/60),r=sec%60;return`${m}:${String(r).padStart(2,"0")}`}
-function clearPlayTimer(){playTimer=null;playTimerLastTxt="";const pop=$("timerEndPop");if(pop){pop.hidden=true;pop.innerHTML=""}}
+function clearPlayTimer(){playTimer=null;playTimerLastTxt="";const pop=$("timerEndPop");if(pop){pop.hidden=true;pop.innerHTML=""}syncMiniPlayTimer()}
 const PLAY_TIMER_CIRC=53.4071;
 function playTimerRingOffset(rem){
   const tot=(playTimer&&playTimer.totalMs)||1;
@@ -21937,12 +21942,31 @@ function playTimerHudBadge(){
   const off=playTimerRingOffset(rem);
   return`<span class="hud-timer${cls}" id="hudTimerBadge" aria-label="남은 플레이 시간"><svg class="hud-timer-ring" viewBox="0 0 24 24" aria-hidden="true"><circle class="trk" cx="12" cy="12" r="8.5"/><circle class="arc" id="hudTimerArc" cx="12" cy="12" r="8.5" transform="rotate(-90 12 12)" stroke-dasharray="53.41" stroke-dashoffset="${off}"/></svg><span id="hudTimerTxt">${formatPlayTimer(rem)}</span></span>`;
 }
+function syncMiniPlayTimer(){
+  const wrap=$("miniPlayTimer");if(!wrap)return;
+  const miniEl=$("mini");
+  const show=!!(playTimer&&mode!=="title"&&miniEl&&!miniEl.hidden);
+  wrap.hidden=!show;
+  if(!show)return;
+  const rem=Math.max(0,playTimer.endAt-Date.now());
+  const cls="hud-timer"+(rem<=60000?" urgent":rem<=300000?" warn":"");
+  const txt=formatPlayTimer(rem),off=playTimerRingOffset(rem);
+  const el=$("miniTimerBadge");
+  if(!el){
+    wrap.innerHTML=`<span class="${cls}" id="miniTimerBadge" aria-label="남은 플레이 시간"><svg class="hud-timer-ring" viewBox="0 0 24 24" aria-hidden="true"><circle class="trk" cx="12" cy="12" r="8.5"/><circle class="arc" id="miniTimerArc" cx="12" cy="12" r="8.5" transform="rotate(-90 12 12)" stroke-dasharray="53.41" stroke-dashoffset="${off}"/></svg><span id="miniTimerTxt">${txt}</span></span>`;
+    return;
+  }
+  el.className=cls;
+  const tx=$("miniTimerTxt"),arc=$("miniTimerArc");
+  if(tx)tx.textContent=txt;
+  if(arc)arc.setAttribute("stroke-dashoffset",off);
+}
 function showPlayTimerEnd(){
   const pop=$("timerEndPop");if(!pop)return;
   pop.hidden=false;
   pop.innerHTML=`<div class="gpop-card"><div class="gpop-head"><h3>🌙 약속한 시간이 끝났어요!</h3></div><p class="gpop-note">지금까지의 모험을 안전하게 저장했어요. 오늘도 정말 잘했어요!</p><div class="timer-end-actions"><button type="button" class="big" id="timerEndQuit">저장하고 끝내기</button><button type="button" class="big dim" id="timerEndMore">5분 더 하기</button></div></div>`;
   $("timerEndQuit").onclick=()=>{sfx.tap();quitGame()};
-  $("timerEndMore").onclick=()=>{sfx.ok();const totalMs=5*60000;playTimer={endAt:Date.now()+totalMs,totalMs,warned5:true,warned3:false,warned1:false,ended:false};playTimerLastTxt="";pop.hidden=true;pop.innerHTML="";renderHud();toast("⏱ 5분 더 놀 수 있어요!")};
+  $("timerEndMore").onclick=()=>{sfx.ok();const totalMs=5*60000;playTimer={endAt:Date.now()+totalMs,totalMs,warned5:true,warned3:false,warned1:false,ended:false};playTimerLastTxt="";pop.hidden=true;pop.innerHTML="";renderHud();syncMiniPlayTimer();toast("⏱ 5분 더 놀 수 있어요!")};
 }
 function tickPlayTimer(){
   if(!playTimer||mode==="title"||playTimer.ended)return;
@@ -21954,6 +21978,7 @@ function tickPlayTimer(){
     if(el)el.className="hud-timer urgent";
     if(tx)tx.textContent="0:00";
     if(arc)arc.setAttribute("stroke-dashoffset",String(PLAY_TIMER_CIRC));
+    syncMiniPlayTimer();
     showPlayTimerEnd();
     return;
   }
@@ -21967,6 +21992,7 @@ function tickPlayTimer(){
     if(el)el.className="hud-timer"+(rem<=60000?" urgent":rem<=300000?" warn":"");
     if(tx)tx.textContent=txt;
     if(arc)arc.setAttribute("stroke-dashoffset",playTimerRingOffset(rem));
+    syncMiniPlayTimer();
   }
 }
 function showTitle(){clearPlayTimer();closeMiniGames();arc=null;cook=null;$("mini").hidden=true;$("mini").innerHTML="";if(testMode){testMode=false;document.body.classList.remove("test-mode");s=freshSave()}mode="title";$("hud").hidden=true;$("panel").hidden=true;$("dpad").classList.remove("on");const has=store.get();if(has){s=normalize(has);buildHero()}else s.musicTrack=draftMusicTrack();const o=$("overlay");o.hidden=false;fit();
