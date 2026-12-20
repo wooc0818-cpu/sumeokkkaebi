@@ -16212,7 +16212,7 @@ function questRepeatChoices(prob){
 }
 function openQuestRepeat(q,back){
   const sheet=questPanel(),prob=courseQuestion(q.reg,q.star>=2),options=questRepeatChoices(prob);
-  let hintOpen=false,msg="",qrepBoard=null;
+  let hintOpen=false,msg="",qrepBoard=null,qrepStrokes=[];
   function draw(){
     qrepBoard?.destroy();
     sheet.innerHTML=`<div class="quest-wrap quest-detail"><div class="bagtop">${backBtn("questClose")}<h2>${q.who} · 새 문제</h2></div>
@@ -16223,7 +16223,7 @@ function openQuestRepeat(q,back){
       <div class="quest-pieces">${options.map((v,i)=>`<button data-qrep="${i}">${esc(String(v))}</button>`).join("")}</div>
       <div class="quest-actions"><button class="big dim" id="qrepHint">힌트 보기</button><button class="big dim" id="qrepRead">읽어 주기</button></div>
       ${hintOpen&&prob.hint?`<p class="quest-hint">${prob.hint}</p>`:""}</div></div>`;
-    qrepBoard=attachQuizWhiteboard($("qrepBoard"));
+    qrepBoard=attachQuizWhiteboard($("qrepBoard"),qrepStrokes);
     $("questClose").onclick=()=>{qrepBoard?.destroy();back()};
     $("qrepHint").onclick=()=>{hintOpen=true;draw()};
     $("qrepRead").onclick=()=>speak(prob.say||sheet.querySelector(".quest-gugu-q")?.textContent||"");
@@ -16339,18 +16339,22 @@ function questScaleHtml(step,draft){
 function openQuestActivity(q,back,onComplete){
   const sheet=questPanel(),course=courseId(),lesson=questLesson(q,true);
   let steps=questSteps(q);
-  let selected=null,message="",hintOpen=false;
+  let selected=null,message="",hintOpen=false,qaBoard=null,qaBoardStep=-1,qaStrokes=[];
   function render(focus){
-    const step=steps[lesson.index||0];
+    qaBoard?.destroy();
+    const stepIdx=lesson.index||0,step=steps[stepIdx];
     if(!step){finish();return}
+    if(qaBoardStep!==stepIdx){qaBoardStep=stepIdx;qaStrokes=[]}
     const draft=lesson.draft??=questInitial(step);
     const top=sheet.scrollTop;
     sheet.innerHTML=`<div class="quest-wrap quest-activity"><div class="bagtop">${backBtn("questClose")}<h2>${q.title}</h2></div>
-      <div class="quest-card-top">${questStars(q)} <span class="quest-state">문제 ${(lesson.index||0)+1}/${questTotal(steps)}</span></div>
+      <div class="quest-card-top">${questStars(q)} <span class="quest-state">문제 ${stepIdx+1}/${questTotal(steps)}</span></div>
       <h3>${step.text}</h3>${questStepHtml(step,draft,selected)}
+      ${quizWhiteboardHtml(true,"qaBoard")}
       <p class="quest-feedback" role="status">${message}</p>
       ${hintOpen||course==="review"||(s.adaptive&&(lesson.wrong||0)>=2)?`<p class="quest-hint"><b>도움말</b> ${step.hint}</p>`:""}
       <div class="quest-actions"><button class="big" id="questSubmit">다 했어요</button><button class="big dim" id="questHint">도움말</button><button class="big dim" id="questRead">읽어 줘</button><button class="big dim" id="questClear">다시 놓기</button></div></div>`;
+    qaBoard=attachQuizWhiteboard($("qaBoard"),qaStrokes);
     sheet.scrollTop=top;
     const update=(target)=>{message="";save();render(target)};
     const place=(bin,piece)=>{
@@ -18020,7 +18024,7 @@ function connectAdditionBook(panel, addends, quizInput, trigger, currentAnswer) 
 function quizWhiteboardHtml(compact=false,id="qboard"){
   return `<div class="qboard${compact?" compact":""}" id="${id}"><div class="qboard-bar"><span class="qboard-title">✏️ 계산 화이트보드</span><button type="button" class="qboard-dot on" data-qbc="#1f2c4d" style="background:#1f2c4d" aria-label="남색 펜"></button><button type="button" class="qboard-dot" data-qbc="#c8402f" style="background:#c8402f" aria-label="빨간 펜"></button><button type="button" class="qboard-btn on" data-qb="pen">펜</button><button type="button" class="qboard-btn" data-qb="eraser">지우개</button><button type="button" class="qboard-btn" data-qb="undo" aria-label="되돌리기" disabled>↶</button><button type="button" class="qboard-btn" data-qb="clear" disabled>모두 지우기</button></div><div class="qboard-pad"><canvas class="qboard-cv"></canvas><span class="qboard-hint">여기에 손이나 펜으로 계산해 보세요</span></div></div>`;
 }
-function attachQuizWhiteboard(root){
+function attachQuizWhiteboard(root,sharedStrokes){
   if(!root)return null;
   const cv=root.querySelector(".qboard-cv"),pad=root.querySelector(".qboard-pad");
   const penBtn=root.querySelector('[data-qb="pen"]'),eraBtn=root.querySelector('[data-qb="eraser"]');
@@ -18028,7 +18032,7 @@ function attachQuizWhiteboard(root){
   const dots=[...root.querySelectorAll("[data-qbc]")];
   if(!cv||!pad)return null;
   const g=cv.getContext("2d");
-  let tool="pen",color="#1f2c4d",strokes=[],cur=null,activeId=null,dpr=1;
+  let tool="pen",color="#1f2c4d",strokes=Array.isArray(sharedStrokes)?sharedStrokes:[],cur=null,activeId=null,dpr=1;
   const syncBtns=()=>{
     if(penBtn)penBtn.classList.toggle("on",tool==="pen");
     if(eraBtn)eraBtn.classList.toggle("on",tool==="eraser");
@@ -18097,7 +18101,7 @@ function attachQuizWhiteboard(root){
   if(eraBtn)eraBtn.onclick=()=>{tool="eraser";syncBtns()};
   dots.forEach(d=>{d.onclick=()=>{tool="pen";color=d.dataset.qbc;syncBtns()}});
   if(undoBtn)undoBtn.onclick=()=>{if(!strokes.length)return;strokes.pop();syncBtns();redraw()};
-  if(clrBtn)clrBtn.onclick=()=>{if(!strokes.length)return;strokes=[];syncBtns();redraw()};
+  if(clrBtn)clrBtn.onclick=()=>{if(!strokes.length)return;strokes.length=0;syncBtns();redraw()};
   const ro=typeof ResizeObserver!=="undefined"?new ResizeObserver(resize):null;
   if(ro)ro.observe(pad);
   resize();syncBtns();
