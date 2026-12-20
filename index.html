@@ -209,6 +209,12 @@ th{color:#4a4f6d;font-size:15px}
 /* 설정 > 플레이 시간 캘린더 보드 */
 .ptb-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .ptb-nav{display:inline-flex;align-items:center;gap:6px}
+.ptb-whos{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 2px}
+.ptb-whos-lbl{font-size:13px;font-weight:700;color:#7c4a73;margin-right:2px}
+.ptb-who{min-height:36px;padding:5px 12px;border-radius:999px;border:1.5px solid #cbb3c2;background:#fff;color:#4a2d44;font:inherit;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.ptb-who small{font-size:11.5px;color:#8a7394}
+.ptb-who.on{background:#6e3b64;border-color:#6e3b64;color:#fff}
+.ptb-who.on small{color:#f3dcef}
 .ptb-nav button{min-height:36px;min-width:36px;padding:4px 10px;border-radius:10px;border:1.5px solid #cbb3c2;background:#fff;color:#4a2d44;font:inherit;font-size:14px;cursor:pointer}
 .ptb-nav button:hover{background:#faf2e6;border-color:#7c4a73}
 .ptb-month{font-size:18px;color:#3b2238;min-width:112px;text-align:center}
@@ -21037,8 +21043,33 @@ function fmtPlayDur(sec,short=false){
   if(short)return rm?`${h}시간${rm}분`:`${h}시간`;
   return rm?`${h}시간 ${rm}분`:`${h}시간`;
 }
-function renderPlayTimeBoard(calY,calM,selKey){
-  const log=ensurePlayLog()||{};
+/* 캐릭터(저장 칸)별 플레이 기록. who: 1~3 = 그 칸, "all" = 모든 칸 합계(2026-12-20). */
+function playLogOfSlot(n){
+  if(n===slot&&!(typeof testMode!=="undefined"&&testMode)&&s&&store.get())return ensurePlayLog()||{};
+  const d=store.peek(n);
+  return d&&d.playLog&&typeof d.playLog==="object"&&!Array.isArray(d.playLog)?d.playLog:{};
+}
+function playLogFor(who){
+  if(who!=="all")return playLogOfSlot(Number(who));
+  const out={};
+  for(const n of visibleSlots()){
+    if(!store.peek(n))continue;
+    const log=playLogOfSlot(n);
+    for(const k in log){
+      const r=log[k];if(!r||typeof r!=="object")continue;
+      const o=out[k]||(out[k]={t:0,c:{}});
+      o.t+=Number(r.t)||0;
+      for(const c in (r.c||{}))o.c[c]=(o.c[c]||0)+(Number(r.c[c])||0);
+    }
+  }
+  return out;
+}
+function playWhoChips(who){
+  const chips=visibleSlots().map(n=>{const i=slotInfo(n);if(!i)return"";return`<button type="button" class="ptb-who${String(who)===String(n)?" on":""}" data-ptwho="${n}" aria-pressed="${String(who)===String(n)}">${n}번 칸 · ${esc(i.name)}<small>Lv.${i.lvl}</small></button>`}).join("");
+  return`<div class="ptb-whos" role="group" aria-label="캐릭터 고르기"><span class="ptb-whos-lbl">누구 기록?</span><button type="button" class="ptb-who${who==="all"?" on":""}" data-ptwho="all" aria-pressed="${who==="all"}">모두 합쳐서</button>${chips}</div>`;
+}
+function renderPlayTimeBoard(calY,calM,selKey,who="all"){
+  const log=playLogFor(who);
   const todayK=playDateKey();
   const firstDay=new Date(calY,calM,1).getDay();
   const daysInMonth=new Date(calY,calM+1,0).getDate();
@@ -21082,6 +21113,7 @@ function renderPlayTimeBoard(calY,calM,selKey){
           <button type="button" id="ptToday">오늘</button>
         </div>
       </div>
+      ${playWhoChips(who)}
       <div class="ptb-kpis">
         <div class="ptb-kpi"><small>이번 달 총 시간</small><b>${fmtPlayDur(monthSec)}</b></div>
         <div class="ptb-kpi"><small>플레이한 날</small><b>${activeDays}일</b></div>
@@ -21101,7 +21133,7 @@ function renderPlayTimeBoard(calY,calM,selKey){
     </section>`;
 }
 
-function openSettings(initTab="basic"){const prev=mode,sh=$("sheet");sh.hidden=false;if(playLogUnsaved>0&&s&&prev!=="title"){playLogUnsaved=0;save()}const _now=new Date();let setTab=initTab,stageOpen=false,resetOpen=false,confirmReset=false,ptCalY=_now.getFullYear(),ptCalM=_now.getMonth(),ptSelKey=playDateKey(_now);
+function openSettings(initTab="basic"){const prev=mode,sh=$("sheet");sh.hidden=false;if(playLogUnsaved>0&&s&&prev!=="title"){playLogUnsaved=0;save()}const _now=new Date();let setTab=initTab,stageOpen=false,resetOpen=false,confirmReset=false,ptCalY=_now.getFullYear(),ptCalM=_now.getMonth(),ptSelKey=playDateKey(_now),ptWho=store.peek(slot)?slot:"all";
   const keep=()=>{if(store.get()||prev!=="title")store.set(s)};
   const draw=()=>{const course=courseId(),stats=courseStats(course);
     const statList=Object.entries(stats);
@@ -21171,7 +21203,7 @@ function openSettings(initTab="basic"){const prev=mode,sh=$("sheet");sh.hidden=f
         <button type="button" class="set-acc-head" id="stageAccBtn" aria-expanded="${stageOpen}"><span>스테이지 보상</span><span>${stageOpen?"▾":"▸"}</span></button>
         ${stageOpen?`<div class="set-acc-body"><div class="tablewrap"><table><tr><th>지역</th><th>물리친 깨비</th><th>보상</th></tr>${stageIds().map(r=>{const p=stageProgress(r);return`<tr><td>${REGNAME[r]}</td><td>${p.n}/${p.total}</td><td>${s.stageDone.includes(r)?"받음":"아직"}</td></tr>`}).join("")}</table></div></div>`:""}
       </section>
-    `:setTab==="time"?renderPlayTimeBoard(ptCalY,ptCalM,ptSelKey):`
+    `:setTab==="time"?renderPlayTimeBoard(ptCalY,ptCalM,ptSelKey,ptWho):`
       ${inGame?`<section class="set-card">
         <div class="set-row">
           <div class="set-row-info"><b>캐릭터 이름</b><small>모험에서 부르는 이름을 바꿔요</small></div>
@@ -21214,6 +21246,7 @@ function openSettings(initTab="basic"){const prev=mode,sh=$("sheet");sh.hidden=f
     if($("ptNextM"))$("ptNextM").onclick=()=>{ptCalM++;if(ptCalM>11){ptCalM=0;ptCalY++}ptSelKey=ptCalY+"-"+String(ptCalM+1).padStart(2,"0")+"-01";sfx.tap();draw()};
     if($("ptToday"))$("ptToday").onclick=()=>{const t=new Date();ptCalY=t.getFullYear();ptCalM=t.getMonth();ptSelKey=playDateKey(t);sfx.tap();draw()};
     sh.querySelectorAll("[data-ptday]").forEach(b=>b.onclick=()=>{ptSelKey=b.dataset.ptday;sfx.tap();draw()});
+    sh.querySelectorAll("[data-ptwho]").forEach(b=>b.onclick=()=>{const v=b.dataset.ptwho;ptWho=v==="all"?"all":Number(v);sfx.tap();draw()});
     if($("sndToggle"))$("sndToggle").onclick=()=>{s.muted=!s.muted;if(!s.muted)musicWake();musicApplyVol();keep();if(!s.muted)sfx.tap();draw()};
     if($("bgmToggle"))$("bgmToggle").onclick=()=>{s.music=s.music===false;if(s.music!==false)musicWake();musicApplyVol();keep();sfx.tap();draw()};
     if($("bgmVol")){$("bgmVol").oninput=e=>{s.musicVol=Number(e.target.value);$("bgmVolTxt").textContent=s.musicVol+"%";musicApplyVol()};$("bgmVol").onchange=()=>keep()}
