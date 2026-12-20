@@ -22158,9 +22158,40 @@ function arcadePrizeReady(p){if(p.game==='fishing')return FISH.every(f=>fishReco
 function awardArcade(){const got=[];for(const p of ARCADE_PRIZES){if(!arcadePrizeReady(p)||(s.arcadeAwards||[]).includes(p.id))continue;grant(p.id);s.arcadeAwards=[...(s.arcadeAwards||[]),p.id];got.push(p.id)}return got}
 
 function draftMusicTrack(){try{return localStorage.getItem(MUSIC_DRAFT_KEY)||undefined}catch{return undefined}}
+const PLAY_TIMER_KEY="haru_play_timer_v1";
 let playTimerMins=30,playTimerLastMins=30,playTimer=null,playTimerLastTxt="";
 function formatPlayTimer(ms){const sec=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(sec/60),r=sec%60;return`${m}:${String(r).padStart(2,"0")}`}
-function clearPlayTimer(){playTimer=null;playTimerLastTxt="";const pop=$("timerEndPop");if(pop){pop.hidden=true;pop.innerHTML=""}syncMiniPlayTimer()}
+function savePlayTimer(){
+  try{
+    if(playTimer&&!playTimer.ended&&playTimer.endAt>Date.now()){
+      localStorage.setItem(PLAY_TIMER_KEY,JSON.stringify({endAt:playTimer.endAt,totalMs:playTimer.totalMs,warned5:!!playTimer.warned5,warned3:!!playTimer.warned3,warned1:!!playTimer.warned1}));
+    }else{
+      localStorage.removeItem(PLAY_TIMER_KEY);
+    }
+  }catch(_){}
+}
+function restorePlayTimer(){
+  if(playTimer&&!playTimer.ended&&playTimer.endAt>Date.now())return playTimer;
+  try{
+    const raw=localStorage.getItem(PLAY_TIMER_KEY);
+    if(raw){
+      const d=JSON.parse(raw);
+      if(d&&Number(d.endAt)>Date.now()&&Number(d.totalMs)>0){
+        playTimer={endAt:Number(d.endAt),totalMs:Number(d.totalMs),warned5:!!d.warned5,warned3:!!d.warned3,warned1:!!d.warned1,ended:false};
+        return playTimer;
+      }
+      localStorage.removeItem(PLAY_TIMER_KEY);
+    }
+  }catch(_){}
+  playTimer=null;
+  return null;
+}
+function clearPlayTimer(resetStorage=false){
+  if(resetStorage){playTimer=null;try{localStorage.removeItem(PLAY_TIMER_KEY)}catch(_){}}
+  playTimerLastTxt="";
+  const pop=$("timerEndPop");if(pop){pop.hidden=true;pop.innerHTML=""}
+  syncMiniPlayTimer();
+}
 const PLAY_TIMER_CIRC=53.4071;
 function playTimerRingOffset(rem){
   const tot=(playTimer&&playTimer.totalMs)||1;
@@ -22168,11 +22199,12 @@ function playTimerRingOffset(rem){
   return (PLAY_TIMER_CIRC*(1-frac)).toFixed(2);
 }
 function startPlayTimer(mins){
-  clearPlayTimer();
+  clearPlayTimer(true);
   const m=Math.floor(Number(mins)||0);
   if(m<=0)return;
   const totalMs=m*60000;
   playTimer={endAt:Date.now()+totalMs,totalMs,warned5:m<=5,warned3:m<=3,warned1:m<=1,ended:false};
+  savePlayTimer();
 }
 function playTimerHudBadge(){
   if(!playTimer||mode==="title")return"";
@@ -22204,15 +22236,15 @@ function showPlayTimerEnd(){
   const pop=$("timerEndPop");if(!pop)return;
   pop.hidden=false;
   pop.innerHTML=`<div class="gpop-card"><div class="gpop-head"><h3>🌙 약속한 시간이 끝났어요!</h3></div><p class="gpop-note">지금까지의 모험을 안전하게 저장했어요. 오늘도 정말 잘했어요!</p><div class="timer-end-actions"><button type="button" class="big" id="timerEndQuit">저장하고 끝내기</button><button type="button" class="big dim" id="timerEndMore">5분 더 하기</button></div></div>`;
-  $("timerEndQuit").onclick=()=>{sfx.tap();quitGame()};
-  $("timerEndMore").onclick=()=>{sfx.ok();const totalMs=5*60000;playTimer={endAt:Date.now()+totalMs,totalMs,warned5:true,warned3:false,warned1:false,ended:false};playTimerLastTxt="";pop.hidden=true;pop.innerHTML="";renderHud();syncMiniPlayTimer();toast("⏱ 5분 더 놀 수 있어요!")};
+  $("timerEndQuit").onclick=()=>{sfx.tap();clearPlayTimer(true);quitGame()};
+  $("timerEndMore").onclick=()=>{sfx.ok();const totalMs=5*60000;playTimer={endAt:Date.now()+totalMs,totalMs,warned5:true,warned3:false,warned1:false,ended:false};savePlayTimer();playTimerLastTxt="";pop.hidden=true;pop.innerHTML="";renderHud();syncMiniPlayTimer();toast("⏱ 5분 더 놀 수 있어요!")};
 }
 function tickPlayTimer(){
   if(!playTimer||mode==="title"||playTimer.ended)return;
   const rem=playTimer.endAt-Date.now();
   if(rem<=0){
     playTimer.ended=true;
-    save();sfx.lvl();
+    savePlayTimer();save();sfx.lvl();
     const el=$("hudTimerBadge"),tx=$("hudTimerTxt"),arc=$("hudTimerArc");
     if(el)el.className="hud-timer urgent";
     if(tx)tx.textContent="0:00";
@@ -22221,9 +22253,9 @@ function tickPlayTimer(){
     showPlayTimerEnd();
     return;
   }
-  if(!playTimer.warned5&&rem<=5*60000){playTimer.warned5=true;sfx.tap();toast("⏱ 마칠 시간까지 5분 남았어요!")}
-  if(!playTimer.warned3&&rem<=3*60000){playTimer.warned3=true;sfx.tap();toast("⏱ 마칠 시간까지 3분 남았어요! 슬슬 정리해 봐요")}
-  if(!playTimer.warned1&&rem<=60000){playTimer.warned1=true;sfx.ok();toast("⏱ 마칠 시간까지 1분 남았어요! 곧 저장하고 마쳐요")}
+  if(!playTimer.warned5&&rem<=5*60000){playTimer.warned5=true;savePlayTimer();sfx.tap();toast("⏱ 마칠 시간까지 5분 남았어요!")}
+  if(!playTimer.warned3&&rem<=3*60000){playTimer.warned3=true;savePlayTimer();sfx.tap();toast("⏱ 마칠 시간까지 3분 남았어요! 슬슬 정리해 봐요")}
+  if(!playTimer.warned1&&rem<=60000){playTimer.warned1=true;savePlayTimer();sfx.ok();toast("⏱ 마칠 시간까지 1분 남았어요! 곧 저장하고 마쳐요")}
   const txt=formatPlayTimer(rem);
   if(txt!==playTimerLastTxt){
     playTimerLastTxt=txt;
@@ -22235,8 +22267,9 @@ function tickPlayTimer(){
   }
 }
 function showTitle(){clearPlayTimer();closeMiniGames();arc=null;cook=null;$("mini").hidden=true;$("mini").innerHTML="";if(testMode){testMode=false;document.body.classList.remove("test-mode");s=freshSave()}mode="title";$("hud").hidden=true;$("panel").hidden=true;$("dpad").classList.remove("on");if($("mapQuestFloat")){$("mapQuestFloat").hidden=true;$("mapQuestFloat").innerHTML=""}const has=store.get();if(has){s=normalize(has);buildHero()}else s.musicTrack=draftMusicTrack();const o=$("overlay");o.hidden=false;fit();
-  o.innerHTML=`<h1>수먹깨비</h1><p>도깨비가 먹어 버린 숫자를 되찾으러 가요</p><div class="menu"><button class="big" id="startBtn">게임 시작</button><button class="big dim" id="settingsBtn">설정</button></div>`;
-  $("startBtn").onclick=()=>{sfx.tap();showPlayTimer()};$("settingsBtn").onclick=()=>{sfx.tap();openSettings()}}
+  const activeT=restorePlayTimer(),remTxt=activeT?formatPlayTimer(activeT.endAt-Date.now()):"";
+  o.innerHTML=`<h1>수먹깨비</h1><p>도깨비가 먹어 버린 숫자를 되찾으러 가요</p><div class="menu"><button class="big" id="startBtn">${remTxt?`이어서 시작 · ⏱ ${remTxt}`:"게임 시작"}</button><button class="big dim" id="settingsBtn">설정</button></div>`;
+  $("startBtn").onclick=()=>{sfx.tap();if(restorePlayTimer())showSlots();else showPlayTimer()};$("settingsBtn").onclick=()=>{sfx.tap();openSettings()}}
 function showPlayTimer(){const o=$("overlay");
   const MIN_M=5,MAX_M=60,STEP_M=5,PX_STEP=28;
   playTimerMins=clamp(Math.round((playTimerMins>0?playTimerMins:(playTimerLastMins||30))/STEP_M)*STEP_M,MIN_M,MAX_M);
@@ -22277,7 +22310,7 @@ function visibleSlots(){return[1,2,3]}
 function showSlots(){const o=$("overlay");
   o.innerHTML=`<p>어느 칸에서 모험할까요?</p><div class="outfits slots">${visibleSlots().map(n=>{const i=slotInfo(n);return`<button class="outfit slotcard" data-n="${n}"><b>${n}번 칸</b>${i?`<canvas></canvas>${esc(i.name)} Lv.${i.lvl}<small>${i.place}</small><small>${i.when}</small>`:'<span class="slotempty">비어 있어요</span><small>새 모험 시작</small>'}</button>`}).join("")}</div>${backBtn("backT","corner")}`;
   o.querySelectorAll(".slotcard").forEach(b=>{const n=Number(b.dataset.n),i=slotInfo(n),c=b.querySelector("canvas");if(c&&i)drawChar(c,i.eq,i.look,100,i.char);b.onclick=()=>{sfx.tap();store.use(n);const d=store.get();if(d){s=normalize(d);beginWorld()}else{const old={start:s.start,adaptive:s.adaptive,muted:s.muted,course:s.course};s=freshSave(old.start||1,0);if(old.course)s.course=old.course;s.adaptive=old.adaptive;s.muted=old.muted;s.musicTrack=draftMusicTrack();chooseChar()}}});
-  $("backT").onclick=showPlayTimer}
+  $("backT").onclick=()=>{if(restorePlayTimer())showTitle();else showPlayTimer()}}
 function chooseChar(afterChoose){if(typeof afterChoose!=="function")afterChoose=null;const o=$("overlay");let sel=0;const had=!!store.get();
   o.innerHTML=`<p>누구와 함께 모험할까요?</p><div class="outfits">${CHARS.map((f,i)=>`<button class="outfit" data-i="${i}" aria-pressed="${i===0}"><canvas width="64" height="64"></canvas>${f.n}</button>`).join("")}</div><p id="charSay" class="charsay">${CHARS[0].say}</p><label class="charname">이름 <input id="charName" maxlength="6" value="하루" autocomplete="off"></label>${had?`<p class="charsay warn">출발하면 ${slot}번 칸의 모험은 지워져요.</p>`:""}<div class="menu"><button class="big" id="go">출발!</button></div>${backBtn("backT","corner")}`;
   o.querySelectorAll(".outfit").forEach((b,i)=>{const ch=CHARS[i];drawChar(b.querySelector("canvas"),{body:ch.body,hat:ch.hat},ch.look,100,ch.id);
@@ -23288,7 +23321,7 @@ const RESUME_KEY="haru-sumeok-resume";
 addEventListener("pagehide",()=>{if(mode!=="title"){refundCook();save();if(!testMode)try{sessionStorage.setItem(RESUME_KEY,String(slot))}catch(e){}}store.push()});
 function resumeAfterReload(){let n=0;try{n=Number(sessionStorage.getItem(RESUME_KEY))||0;sessionStorage.removeItem(RESUME_KEY)}catch(e){return false}if(!n||!store.peek(n))return false;store.use(n);s=normalize(store.get());$("overlay").hidden=true;beginWorld();return true}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){if(mode!=="title"&&!(cook&&!cook.done))save();store.push()}});
-function beginWorld(){if(playTimerMins>0&&!playTimer)startPlayTimer(playTimerMins);gardenNote=null;questRouteCache={at:0};lastLesson=null;homeNews.clear();syncFreed();syncDuckUnlocks(true);refreshHomeSign();buildHero();paintMap();$("overlay").hidden=true;$("overlay").innerHTML="";{const ok=(x,y)=>passable(x,y)&&!blocksWalk(entityAt(x,y));/* 마을에서 막힌 자리면 예전처럼 광장으로, 넓힌 지역은 아주 가까운 빈자리나 그 지역 입구로, 나머지는 가장 가까운 빈자리로 */const R0=regionOf(s.x),[x,y]=ok(s.x,s.y)?[s.x,s.y]:gardenAt(s.x,s.y)>=0&&ok(GARDEN_POS.x-1,GARDEN_POS.y)?[GARDEN_POS.x-1,GARDEN_POS.y]:(R0>0&&(WG[R0]?nearestSpot(s.x,s.y,ok,1)||regEntry(R0):nearestSpot(s.x,s.y,ok)))||[5,10];hero.x=hero.tx=hero.px=x;hero.y=hero.ty=hero.py=y;path=[];goal=null}resetPetPos();lastReg=regionOf(hero.x);spawnMonsters();mode="map";$("dpad").classList.add("on");renderHud();fit();
+function beginWorld(){if(!restorePlayTimer()&&playTimerMins>0)startPlayTimer(playTimerMins);gardenNote=null;questRouteCache={at:0};lastLesson=null;homeNews.clear();syncFreed();syncDuckUnlocks(true);refreshHomeSign();buildHero();paintMap();$("overlay").hidden=true;$("overlay").innerHTML="";{const ok=(x,y)=>passable(x,y)&&!blocksWalk(entityAt(x,y));/* 마을에서 막힌 자리면 예전처럼 광장으로, 넓힌 지역은 아주 가까운 빈자리나 그 지역 입구로, 나머지는 가장 가까운 빈자리로 */const R0=regionOf(s.x),[x,y]=ok(s.x,s.y)?[s.x,s.y]:gardenAt(s.x,s.y)>=0&&ok(GARDEN_POS.x-1,GARDEN_POS.y)?[GARDEN_POS.x-1,GARDEN_POS.y]:(R0>0&&(WG[R0]?nearestSpot(s.x,s.y,ok,1)||regEntry(R0):nearestSpot(s.x,s.y,ok)))||[5,10];hero.x=hero.tx=hero.px=x;hero.y=hero.ty=hero.py=y;path=[];goal=null}resetPetPos();lastReg=regionOf(hero.x);spawnMonsters();mode="map";$("dpad").classList.add("on");renderHud();fit();
   if(!s.introDone){s.introDone=true;save();dialog([
     ["달토끼","하루야, 큰일 났어! 수먹깨비가 마을의 숫자를 몽땅 먹어 버렸어."],
     ["달토끼","시계에도, 장터 가격표에도 숫자가 하나도 없어. 숫자를 되찾을 수 있는 건 계산 잘하는 너뿐이야!"],
