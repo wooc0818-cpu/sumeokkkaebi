@@ -13834,8 +13834,8 @@ const courseYear=(course=courseId())=>course==="preview"?1:course==="grade3"?2:0
 /* 지역별 교과 단원(2026-11-11, 보호자가 준 초등 수학 단원요약 기준). 모양·비교하기·길이처럼 숫자 입력이 아닌 단원은 아직 없다 */
 const COURSE_UNITS=[
   ["1-1 ①③ 9까지의 수·덧셈과 뺄셈","1-1 ⑤ 50까지의 수","1-2 ① 100까지의 수","1-2 ② 두 자리 수의 덧셈과 뺄셈","1-2 ④ 세 수·10 만들기","1-2 ⑤ 시계와 규칙","1-2 ⑥ 10을 넘는 덧셈과 뺄셈","1학년 모아 풀기","1학년 모아 풀기","1학년 모아 풀기"],
-  /* 2학년 예습(2026-12-14 보호자 결정): 1학년 2학기를 다지고 2학년 1학기로 넘어간다. 2-2 단원과 3학년 내용은 넣지 않는다(docs/intent/2학년-예습-범위와-빠른문제.md) */
-  ["1-2 ①② 100까지의 수·덧셈과 뺄셈","1-2 ④⑤ 세 수·10 만들기·시계와 규칙","1-2 ⑥ 10을 넘는 덧셈과 뺄셈","1학년 2학기 모아 풀기","2-1 ① 세 자리 수","2-1 ③ 덧셈과 뺄셈","2-1 ③ 덧셈과 뺄셈","2-1 ④ 길이 재기","2-1 ⑥ 곱셈","2학년 1학기 모아 풀기"],
+  /* 2학년 예습(2026-12-20 보호자 요청): 첫 던전(단풍 숲)부터 바로 2학년 문제가 나오도록 2-1→2-2 단원으로 구성 */
+  ["2-1 ① 세 자리 수","2-1 ③ 덧셈과 뺄셈","2-1 ④ 길이 재기","2-1 ⑥ 곱셈","2학년 1학기 모아 풀기","2-2 ① 네 자리 수","2-2 ② 곱셈구구","2-2 ③ 길이 재기","2-2 ④ 시각과 시간","2학년 모아 풀기"],
   /* 3학년: 1학기 다섯 단원(지역 0~5), 2학기 네 단원(지역 6~9). 문제 생성기의 2학기 갈림(sem2)은 지역 6부터다 */
   ["3-1 ① 덧셈과 뺄셈","3-1 ③ 나눗셈","3-1 ④ 곱셈","3-1 ⑤ 길이와 시간","3-1 ⑥ 분수와 소수","3-1 모아 풀기","3-2 ① 곱셈","3-2 ② 나눗셈","3-2 ④ 분수","3-2 ⑤ 들이와 무게"]];
 const unitName=(region,course=courseId())=>COURSE_UNITS[courseYear(course)][region]||"";
@@ -13861,23 +13861,23 @@ function recordCourse(q,ok,ms){
 }
 const COURSE_REGIONS=[
   ["small makeeq three","place order","order odd place","two place","three make10 tensub","clock pattern","carry borrow","carry borrow word three","two clock word pattern","two order word odd"],
-  ["order odd place two","three make10 tensub clock pattern","carry borrow word","two clock carry borrow three word order","place order","two carry borrow","two word three","cm two","groups two","place order two groups cm carry"],
+  ["place order","two carry borrow","cm length two","groups two carry","place order two cm groups carry borrow","place order two","gugu groups two","length gugu two","clock pattern gugu","place order two gugu length clock pattern"],
   ["add3","div add3","mul div","lentime mul","frac lentime","add3 div mul lentime frac","mul add3","div mul","frac div","measure frac mul"]
 ].map(rows=>rows.map(row=>row.split(" ")));
 const COURSE_CHESTS=[
   ["small","order","odd","two","tensub","clock","carry","word","clock","order word"],
-  ["order odd","three tensub","carry borrow","two clock","place","two","carry two","cm","groups","place cm groups"],
+  ["place order","two carry","cm length","groups two","place cm groups","place order","gugu groups","length gugu","clock pattern","place gugu clock"],
   ["add3","div","mul","lentime","frac","div mul","mul","div","frac","measure"]
 ].map(rows=>rows.map(row=>row.split(" ")));
 /* 2026-11-09 골고루 출제: 지역 과정 주제에 생각하는 문제(10 만들기·등호 양쪽 네모·저울·기호·시간 뒤와 전)를 섞는다.
    하루가 어려워하는 시계 뒤/전·저울·등호 양쪽 네모는 조금 더 자주 나온다. */
 const COURSE_MIX=[["make10","blank"],["make10","blank","balance"],["blank","balance","clockmove"],["make10","balance","clockmove","blank"],["blank","balance","symbol","clockmove"],
   ["blank","balance","symbol","clockmove"],["balance","symbol","clockmove","blank"],["blank","symbol","clockmove","balance"],["balance","blank","clockmove","symbol"],["symbol","balance","blank","clockmove"]];
-/* 2학년 예습(2026-12-14): 시간 뒤와 전(clockmove, 2-2 ④)은 빼고, 10 만들기는 1-2 ④ 지역부터 */
-const COURSE_MIX_PREVIEW=[["blank"],["make10","blank","balance"],["make10","blank","balance"],["blank","balance","symbol"],["blank","balance"],
-  ["blank","balance","symbol"],["blank","balance","symbol"],["blank","balance"],["balance","symbol"],["blank","balance","symbol"]];
-/* 2학년 예습 지역마다 문제를 만들 범위 [학년 줄, 지역]. 1-2 지역은 1학년 줄(두 자리 수·정시와 30분), 2-1 지역은 2학년 줄의 지역 0~4(세 자리 수) */
-const PREVIEW_SRC=[[0,2],[0,5],[0,6],[0,8],[1,0],[1,2],[1,3],[1,3],[1,4],[1,4]];
+/* 2학년 예습(2026-12-20): 첫 던전부터 2학년 수준 유지(쉬운 1학년 10 만들기·10에서 빼기 제외) */
+const COURSE_MIX_PREVIEW=[["blank","balance"],["blank","balance"],["blank","balance"],["blank","balance","symbol"],["blank","balance","symbol"],
+  ["blank","balance","symbol"],["blank","balance","symbol"],["blank","balance","symbol"],["balance","symbol"],["blank","balance","symbol"]];
+/* 2학년 예습 지역마다 문제를 만들 범위 [학년 줄, 지역]: 전 지역 2학년 줄(2-1: 0~4, 2-2: 5~9) */
+const PREVIEW_SRC=[[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[1,7],[1,8],[1,9]];
 /* 1학년 복습은 교과 범위만: 네모 채우기는 덧셈·뺄셈 단원 뒤부터, 10 만들기는 2학기 ④ 뒤부터 */
 const COURSE_MIX_REVIEW=[[],[],[],["blank"],["blank"],["blank"],["blank","make10"],["blank","make10"],["blank","make10"],["blank","make10"]];
 const PRACTICE_TOPICS={clockmove:1.6,balance:1.6,blank:1.6,symbol:1.2};
@@ -15698,28 +15698,31 @@ const hero={x:16,y:11,px:16,py:11,dir:"down",t:0,moving:false,tx:16,ty:11,flip:f
 let monsters=[],path=[],keys=[],safeUntil=0,camX=0,camY=0,lastReg=-1,tapMark=null;
 const cv=$("cv"),ctx=cv.getContext("2d");let vw=200,vh=120,vs=3;
 const stage=$("stage"),sceneView=$("sceneView");
-const isVillageView=()=>mode==="map"&&hero.x<VILLAGE_CORE_W;
+const isMapMode=()=>mode==="map"||mode==="dialog"||mode==="ask"||mode==="shop"||mode==="bag"||mode==="reward"||mode==="pets"||mode==="quest";
+const isVillageView=()=>isMapMode()&&hero.x<VILLAGE_CORE_W;
 const isVocabMapView=()=>mode==="vocab"&&!vocabQuiz;
-let lastVillageZoom=null,lastVocabZoom=null;
+const getFitKey=()=>isMapMode()?"map":mode==="home"?"home":isVocabMapView()?("vocab:"+(vocabField?"field":"lobby")):(mode==="battle"||(mode==="vocab"&&!!vocabQuiz))?"battle":mode;
+let lastVillageZoom=null,lastVocabZoom=null,lastFitKey="";
 function fit(){
   const vqActive=mode==="vocab"&&!!vocabQuiz;
   $("main").classList.toggle("scene-panel",mode==="home"||mode==="battle"||vqActive);
   const full=stage.getBoundingClientRect(),view=sceneView.getBoundingClientRect();
-  if(view.width<2||view.height<2)return;
+  if(full.width<2||full.height<2||view.width<2||view.height<2)return;
   fitW=stage.clientWidth;fitH=stage.clientHeight;
   const dpr=Math.max(1,window.devicePixelRatio||1);
-  const vZoom=isVillageView(),vocMode=isVocabMapView()?(vocabField?"field":"lobby"):null;
-  lastVillageZoom=vZoom;lastVocabZoom=vocMode;
+  const mapView=isMapMode(),vZoom=isVillageView(),vocMode=isVocabMapView()?(vocabField?"field":"lobby"):null;
+  lastVillageZoom=vZoom;lastVocabZoom=vocMode;lastFitKey=getFitKey();
+  const ref=mapView||vocMode?full:view;
   let pixels=RES;
   if(mode==="home"){
     vs=clamp(Math.min(view.width/RW,view.height/RH),.45,2.2);
     pixels=Math.max(RES,Math.ceil(dpr*Math.max(1,vs)*1.5));
-  }else if(mode==="map"){
-    vs=clamp(Math.min(view.width/(VILLAGE_CORE_W*TS),view.height/(H*TS))*1.5,.68,3.0);
+  }else if(mapView){
+    vs=clamp(Math.min(full.width/(VILLAGE_CORE_W*TS),full.height/(H*TS))*1.5,.68,3.0);
     pixels=Math.max(RES,Math.ceil(dpr*Math.max(1,vs)*1.3));
   }else if(vocMode){
     const mw=vocMode==="field"?VF_W:VOC_W,mh=vocMode==="field"?VF_H:VOC_H;
-    vs=clamp(Math.min(view.width/mw,view.height/mh)*1.5,.82,3.0);
+    vs=clamp(Math.min(full.width/mw,full.height/mh)*1.5,.82,3.0);
     pixels=Math.max(RES,Math.ceil(dpr*Math.max(1,vs)*1.3));
   }else{
     const want=(mode==="battle"||vqActive)?Math.min(4,view.width/160,view.height/128)
@@ -15728,11 +15731,11 @@ function fit(){
     vs=Math.max(1,Math.round(Math.max(1,want)*dpr/RES))*RES/dpr;
   }
   // 카메라와 숫자 효과는 카드 밖 시야를 공유하고, 비트맵은 전체 그림 영역을 덮는다.
-  vw=Math.ceil(view.width/vs);vh=Math.ceil(view.height/vs);
-  const width=Math.round(vw*pixels*full.width/view.width);
-  const height=Math.round(vh*pixels*full.height/view.height);
+  vw=Math.ceil(ref.width/vs);vh=Math.ceil(ref.height/vs);
+  const width=Math.round(vw*pixels*full.width/ref.width);
+  const height=Math.round(vh*pixels*full.height/ref.height);
   if(cv.width!==width||cv.height!==height){cv.width=width;cv.height=height}
-  ctx.setTransform(width*view.width/(full.width*vw),0,0,height*view.height/(full.height*vh),0,0);
+  ctx.setTransform(width*ref.width/(full.width*vw),0,0,height*ref.height/(full.height*vh),0,0);
   ctx.imageSmoothingEnabled=false;
 }
 const viewResize=new ResizeObserver(fit);
@@ -16583,7 +16586,7 @@ function shadow(cx,y,w){ctx.fillStyle="rgba(10,10,30,.28)";const r=Math.round(w/
 function heroFrame(now){if(s.char==="princess"&&!RM){const wi=hero.moving?(Math.floor((hero.px+hero.py)*4)&3):-1;return princessFrame("map",{dir:hero.dir,moving:hero.moving,walkIdx:wi},now??performance.now()).canvas}return mapHero(hero.dir,hero.moving?[0,1,0,-1][Math.floor((hero.px+hero.py)*4)&3]:0)}
 /* 지도 위 이름과 퀘스트 표시: 같은 크기의 테두리 글자만 그린다. */
 const TAGC={mon:"#fff3d6",boss:"#ffd27a",pet:"#ffd6e6",story:"#ffe6a8"};
-function nameTag(t,x,y,kind){if(!t)return;const mapZoom=mode==="map",vocZoom=isVocabMapView();ctx.save();ctx.font=(mapZoom?'11px':vocZoom?'9.5px':'8px')+' "Jua",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+function nameTag(t,x,y,kind){if(!t)return;const mapZoom=isMapMode(),vocZoom=isVocabMapView();ctx.save();ctx.font=(mapZoom?'11px':vocZoom?'9.5px':'8px')+' "Jua",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
   /* 화면 안에 있는 이름만 끝에서 잘리지 않게 안쪽으로 민다. 화면 밖 친구의 이름은 끌어오지 않는다 */
   const half=ctx.measureText(t).width/2+2;if(x>=4&&x<=vw-4&&y>=0&&y<=vh&&half*2<vw)x=clamp(x,half,vw-half);
   ctx.lineJoin="round";ctx.lineWidth=mapZoom?2.8:vocZoom?2.5:2.5;ctx.strokeStyle=kind==="boss"?"#5a1018":"#2b1c34";ctx.strokeText(t,x,y+.5);
@@ -17408,7 +17411,7 @@ function renderBattle(now){
 let lastT=performance.now();
 let fitW=0,fitH=0;
 function loop(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
-  if(stage.clientWidth!==fitW||stage.clientHeight!==fitH){fitW=stage.clientWidth;fitH=stage.clientHeight;fit()}
+  if(stage.clientWidth!==fitW||stage.clientHeight!==fitH||getFitKey()!==lastFitKey){fitW=stage.clientWidth;fitH=stage.clientHeight;fit()}
   if(mode==="map"||mode==="dialog"||mode==="ask"||mode==="shop"||mode==="bag"||mode==="reward"||mode==="pets"||mode==="quest"){if(mode==="map"){updateMap(dt,now);updatePet(dt)}else hideTalk();if(mapCv||!legacyLeft())renderMap(now)}
   if(mode==="battle")renderBattle(now);
   if(mode==="mini"){renderTitle(now);tickArcade()}
@@ -20725,7 +20728,7 @@ function openSettings(initTab="basic"){const prev=mode,sh=$("sheet");sh.hidden=f
     const pickedUnit=unitPickDef();
     const activeModeText=pickedUnit?`<b>단원 골라 풀기</b> · ${pickedUnit.n} (${DEPTHS[depthId()]})`:`<b>학습 과정</b> · ${COURSES[course]} (지역 따라 출제)`;
     const courseMsg=inCombat?"지도에서 학습 설정을 바꿀 수 있어요."
-      :course==="preview"?"달빛 마을~도깨비 궁궐은 1학년 2학기, 반딧불 정원부터 2학년 1학기 문제예요. 5초 안에 맞히는 종류는 점점 덜 나와요."
+      :course==="preview"?"첫 던전(단풍 숲)부터 2학년 1학기, 구름다리 고개부터 2학년 2학기 문제예요. 5초 안에 맞히는 종류는 점점 덜 나와요."
       :course==="grade3"?"전투와 상자는 3학년 문제가 나와요. 퀘스트는 아직 2학년 예습 문제예요."
       :"공격의 별은 같은 지역에서 문제의 수준을 바꿔요.";
     const tabBody=setTab==="basic"?`
