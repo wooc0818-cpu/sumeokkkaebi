@@ -11071,9 +11071,37 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 
       function toast(t, sec) { toastEl.textContent = t; toastEl.style.opacity = '1'; toastT = sec || 1.4; }
 
+      /* ── 픽셀 효과(pixelfx, 2026-12-20): 부모가 opts.pixfx로 효과 묶음(수학게임의 PIXFX)을 줄 때만 그린다.
+         따로 연 판에는 없고 예전 그대로다. 바람별처럼 효과 한 점 = 게임 한 점의 1/3(FXR).
+         fx(이름, x, y, {size, delay, vx, vy, max}) — x, y는 게임 화면 좌표(W×H), 효과의 발밑(origin)이 거기 온다. */
+      var PF = opts.pixfx && opts.pixfx.FX && opts.pixfx.createFx ? opts.pixfx : null, FXR = 3, fxList = [];
+      function fx(name, x, y, o) {
+        if (!PF || !PF.FX[name] || fxList.length >= 14 || !(isFinite(x) && isFinite(y))) return;
+        o = o || {};
+        var mod = PF.FX[name], m = mod.meta, w = m.size[0], h = m.size[1], c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        var cg = c.getContext('2d');
+        fxList.push({ fx: PF.createFx(mod, { x: 0, y: 0 }), frame: PF.createFrame(w, h, -m.origin[0], -m.origin[1]), c: c, cg: cg, img: cg.createImageData(w, h),
+          w: w, h: h, ox: m.origin[0], oy: m.origin[1], x: x, y: y, sc: (o.size || 1) / FXR, vx: o.vx || 0, vy: o.vy || 0, wait: o.delay || 0, t: 0, max: o.max || 4 });
+      }
+      function drawFx(dt) {
+        if (!fxList.length) return;
+        for (var i = fxList.length - 1; i >= 0; i--) {
+          var e = fxList[i];
+          if (dt > 0) {
+            if (e.wait > 0) { e.wait -= dt; continue; }
+            e.t += dt; e.x += e.vx * dt; e.y += e.vy * dt;
+            e.fx.update(dt);
+            if (e.fx.done() || e.t > e.max) { fxList.splice(i, 1); continue; }
+            PF.clearFrame(e.frame); e.fx.draw(e.frame); PF.composite(e.frame, e.img.data, null); e.cg.putImageData(e.img, 0, 0);
+          } else if (e.wait > 0 || !e.t) continue;
+          g.drawImage(e.c, e.x - e.ox * e.sc, e.y - e.oy * e.sc, e.w * e.sc, e.h * e.sc);
+        }
+      }
+
       /* ── 게임 ── */
       var api = {
-        W: W, H: H, input: input, sfx: sfx, toast: toast,
+        W: W, H: H, input: input, sfx: sfx, toast: toast, fx: fx, get hasFx() { return !!PF; },
         get stage() { return stage; }, get now() { return now; }, get lives() { return lives; },
         rand: function () { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; },
         hurt: function () {
@@ -11156,6 +11184,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         if (lives <= 0 && !pay('start')) { showMenu(); return; }
         stage = n; collected = 0; seed = (n * 7919 + 17) | 0;
         input.tap.length = 0; input.drag.dx = input.drag.dy = 0; input._hit = {};
+        fxList.length = 0;
         game.start(n);
         state = 'play';
         scr.hidden = true; scr.innerHTML = '';
@@ -11247,6 +11276,9 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
         g.imageSmoothingEnabled = false;
         game.draw(g, state);
+        g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+        g.imageSmoothingEnabled = false;
+        drawFx(state === 'play' || state === 'clear' ? dt : 0);
       }
       raf = requestAnimationFrame(frame);
 
@@ -11357,15 +11389,15 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 <script id="starflight-src">
 /*
  * 하루의 별빛 비행 (starFlight) — 2026-12-19
- * 세로 슈팅: 하루가 구름을 타고 위로 날며 바람방울을 쏴 깨비를 맞힌다.
- * 조작: 손가락을 화면 어디에 대고 끌면 하루가 따라 움직임(상대 이동) · 키보드 화살표/WASD. 방울은 저절로 나간다.
+ * 세로 슈팅: 하루가 하늘을 날며 물총을 쏴 깨비를 맞힌다(2026-12-20 구름·바람방울 → 날기·물총).
+ * 조작: 손가락을 화면 어디에 대고 끌면 하루가 따라 움직임(상대 이동) · 키보드 화살표/WASD. 물총은 저절로 나간다.
  * 스테이지 10개, 짝수 스테이지 끝에 대장 깨비(2·4·6·8·10). 홀수 스테이지는 별 문을 지나면 끝.
  * 필요: kit/arcade-kit.js (HaruArcadeKit)
  */
 (function (global) {
   'use strict';
   var K = global.HaruArcadeKit, A = K.ART, disc = K.disc, txt = K.text;
-  var W = 160, H = 240;
+  var W = 160, H = 240, GUN_DX = 4;
 
   var NAMES = ['아침 하늘', '구름 언덕', '무지개 길', '먹구름 바다', '노을 하늘', '별사탕 밤', '번개 구름', '오로라 하늘', '달빛 길', '깨비 성 하늘'];
   // 하늘 색(위→아래), 구름 색
@@ -11376,18 +11408,19 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
   ];
   var BOSS = {
     2: { name: '바람 대장', art: 'FLOATER', pal: 'FLOATER_PAL', hp: 46, moves: ['fan', 'aim', 'fan', 'summon'] },
-    4: { name: '먹구름 대장', art: 'WALKER', pal: 'WALKER_PAL', hp: 60, moves: ['rain', 'aim', 'fan', 'summon'] },
-    6: { name: '폴짝 대장', art: 'HOPPER', pal: 'HOPPER_PAL', hp: 74, moves: ['ring', 'aim', 'dash', 'fan'] },
-    8: { name: '번개 깨비', art: 'WALKER', pal: 'WALKER_PAL', recolor: { d: '#f3c641', l: '#fff0a0' }, hp: 88, moves: ['rain', 'ring', 'aim', 'dash', 'summon'] },
-    10: { name: '깨비 왕', art: 'FLOATER', pal: 'FLOATER_PAL', recolor: { o: '#b07ae0', y: '#dcc4ff' }, crown: true, hp: 110, moves: ['ring', 'fan', 'aim', 'rain', 'dash', 'summon'] }
+    4: { name: '먹구름 대장', art: 'WALKER', pal: 'WALKER_PAL', recolor: { d: '#5a6488', l: '#9aa3c8' }, hp: 60, moves: ['rain', 'wall', 'aim', 'summon'] },
+    6: { name: '폴짝 대장', art: 'HOPPER', pal: 'HOPPER_PAL', hp: 74, moves: ['ring', 'hop', 'aim', 'dash', 'fan'] },
+    8: { name: '번개 깨비', art: 'WALKER', pal: 'WALKER_PAL', recolor: { d: '#f3c641', l: '#fff0a0' }, hp: 88, moves: ['rain', 'wall', 'ring', 'aim', 'dash', 'summon'] },
+    10: { name: '깨비 왕', art: 'FLOATER', pal: 'FLOATER_PAL', recolor: { o: '#b07ae0', y: '#dcc4ff' }, crown: true, hp: 110, moves: ['ring', 'spiral', 'fan', 'wall', 'aim', 'hop', 'rain', 'summon'] }
   };
-  // 홀수 스테이지 끝 꼬마 대장(2배 크기, 짧게). 이기면 별 문이 내려온다.
+  // 짝수 스테이지 끝 큰 대장. 단계마다 자기 공격: 2 부채, 4 방울 벽(틈으로 빠지기), 6 쿵 내려찍기, 8 번개 벽, 10 돌개바람+전부.
+  // 홀수 스테이지 끝 꼬마 대장(2배 크기, 짧게). 이기면 별 문이 내려온다. 1 세 갈래, 3 쿵, 5 부채, 7 방울 벽, 9 돌개바람.
   var MINI = {
     1: { name: '꼬마 구름 깨비', art: 'WALKER', pal: 'WALKER_PAL', hp: 16, mini: true, moves: ['drop', 'drop', 'summon'] },
-    3: { name: '꼬마 폴짝 깨비', art: 'HOPPER', pal: 'HOPPER_PAL', hp: 22, mini: true, moves: ['drop', 'fan', 'summon'] },
+    3: { name: '꼬마 폴짝 깨비', art: 'HOPPER', pal: 'HOPPER_PAL', hp: 22, mini: true, moves: ['drop', 'hop', 'fan', 'summon'] },
     5: { name: '꼬마 노을 깨비', art: 'FLOATER', pal: 'FLOATER_PAL', recolor: { o: '#ff7a5c', y: '#ffc0a0' }, hp: 28, mini: true, moves: ['fan', 'drop', 'aim'] },
-    7: { name: '꼬마 번개 구름', art: 'WALKER', pal: 'WALKER_PAL', recolor: { d: '#f3c641', l: '#fff0a0' }, hp: 34, mini: true, moves: ['rain', 'aim', 'drop'] },
-    9: { name: '꼬마 달빛 깨비', art: 'FLOATER', pal: 'FLOATER_PAL', recolor: { o: '#8f86c9', y: '#d6d0f5' }, hp: 40, mini: true, moves: ['ring', 'drop', 'aim'] }
+    7: { name: '꼬마 번개 구름', art: 'WALKER', pal: 'WALKER_PAL', recolor: { d: '#f3c641', l: '#fff0a0' }, hp: 34, mini: true, moves: ['wall', 'aim', 'drop'] },
+    9: { name: '꼬마 달빛 깨비', art: 'FLOATER', pal: 'FLOATER_PAL', recolor: { o: '#8f86c9', y: '#d6d0f5' }, hp: 40, mini: true, moves: ['spiral', 'drop', 'aim'] }
   };
   function bossDef(n) { return BOSS[n] || MINI[n] || null; }
   var POW = {
@@ -11404,8 +11437,13 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
     if (spr) return spr;
     spr = {};
     var hp = A.HERO_PAL;
-    spr.hero = [K.sprite(A.hero('glide'), hp), K.sprite(A.hero('glide', true), hp)];
-    spr.heroW = K.sprite(A.hero('glide'), K.whitePal(hp));
+    // 하늘을 나는 하루(18×17, 앞모습): 오른손에 물총(n 분홍 몸통·t 동그란 물통)을 위로 들고, 다리는 뒤로 차며 난다(두 장 번갈아).
+    // 물총 총구는 그림 14·15번째 칸 → 그림을 P.x-10에 그리면 총구가 P.x+4. 물줄기도 거기서 나간다(GUN_DX).
+    var FLY_TOP = ['..............kk..', '....kkkkkk...knnk.', '...kcccccck..knnk.', '..kcccccccckkkttkk', '..khhhhhhhhkkttttk', '..khsksskshkktwttk', '..khossssohkkttttk', '...kssmmssk..kkkk.', '....kkkkkk...knnk.', '...krrrrrrrkkssnk.', '..krbbbbbbbrkssk..', '..ksbbbbbbbbk.....', '...kbbbbbbbk......', '...kpppppppk......'];
+    var FLY_LEG = [['....kpk.kpk.......', '.....k...k........', '..................'], ['...kpk...kpk......', '...kk.....kk......', '..................']];
+    var fp = K.recolor(hp, {}); fp.t = '#5fd0f5'; fp.n = '#ff7a9a';
+    spr.hero = [K.sprite(FLY_TOP.concat(FLY_LEG[0]), fp), K.sprite(FLY_TOP.concat(FLY_LEG[1]), fp)];
+    spr.heroW = K.sprite(FLY_TOP.concat(FLY_LEG[0]), K.whitePal(fp));
     spr.star = K.sprite(A.STAR, A.STAR_PAL);
     function en(rows, pal, feet) {
       var f = feet ? [rows.concat(feet[0]), rows.concat(feet[1])] : [rows, rows];
@@ -11474,7 +11512,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       return f;
     }
     var FORMS = [
-      function () { var n = 4 + (g0.stage > 4 ? 1 : 0); for (var i = 0; i < n; i++) foe('float', 18 + i * (W - 36) / (n - 1), -10 - (i % 2) * 8); },
+      function () { var n = 4 + Math.min(3, (g0.stage / 3) | 0); for (var i = 0; i < n; i++) foe('float', 18 + i * (W - 36) / (n - 1), -10 - (i % 2) * 8); },
       function () { for (var i = 0; i < 5; i++) foe('float', W / 2 + (i - 2) * 22, -10 - Math.abs(i - 2) * 14); },
       function () { var L = api.rand() < 0.5; for (var i = 0; i < 4; i++) foe('float', L ? 30 : W - 30, -10 - i * 18, { wob: 1 }); },
       function () { foe('hop', 16, -10); foe('hop', W - 16, -30); },
@@ -11501,7 +11539,8 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
     function hint(k, msg) { if (hinted[k]) return; hinted[k] = 1; api.toast(msg, 2); }
     function pickForm() {
       var s = g0.stage;
-      if (waveN > 0 && waveN % (s <= 2 ? 4 : 5) === (s <= 2 ? 3 : 4)) return 6;
+      if (waveN === 0) return 0; // 첫 물결은 꼭 깨비 줄(한 줄 4~5마리)로 시작
+      if (waveN > 0 && waveN % (s <= 2 ? 7 : 5) === (s <= 2 ? 6 : 4)) return 6; // 별만 오는 쉬는 물결: 1·2단계는 7번에 1번(전엔 4번에 1번)
       var pool = [0, 1, 2];
       if (s >= 2 || waveN >= 2) pool.push(3);
       if (s <= 2 && waveN >= 1) pool.push(7);
@@ -11520,8 +11559,10 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       if (fireT > 0) return;
       fireT = gap;
       var pierce = power === 'pierce';
-      shots.push({ x: P.x, y: P.y - 10, vx: 0, vy: -230, pierce: pierce, hit: {} });
-      if (power === 'tri') { shots.push({ x: P.x - 3, y: P.y - 8, vx: -60, vy: -220, hit: {} }); shots.push({ x: P.x + 3, y: P.y - 8, vx: 60, vy: -220, hit: {} }); }
+      var gx = P.x + GUN_DX, gy = P.y - 12;
+      shots.push({ x: gx, y: gy, vx: 0, vy: -230, pierce: pierce, hit: {}, t: 0 });
+      if (power === 'tri') { shots.push({ x: gx - 2, y: gy + 2, vx: -60, vy: -220, hit: {}, t: 0 }); shots.push({ x: gx + 2, y: gy + 2, vx: 60, vy: -220, hit: {}, t: 0 }); }
+      P.kick = 0.07; // 쏠 때 몸이 1칸 밀리고 총구에 물보라(그리기에서)
       if (t % 0.4 < 0.2) api.sfx('shoot');
     }
     function eShot(x, y, vx, vy, col) { eshots.push({ x: x, y: y, vx: vx, vy: vy, col: col || '#ff7a9a' }); }
@@ -11540,12 +11581,14 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       puff(P.x, P.y, ['#ffd447', '#ff7a9a', '#ffffff'], 12);
       power = null; P.inv = 2;
       wipe = true;
+      api.fx('bump', P.x, P.y + 6, { size: 0.5 });
       api.hurt();
     }
 
     function killFoe(f) {
       api.sfx('pop');
       puff(f.x, f.y, ['#ffffff', '#ffd447', '#ffb1a3']);
+      api.fx('poof', f.x, f.y + f.r, { size: 0.55 }); // 픽셀 효과: 깨비가 펑
       combo++;
       if (combo > 0 && combo % 5 === 0) {
         api.star(1); api.sfx('star');
@@ -11560,21 +11603,28 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       var b = bossDef(g0.stage);
       boss = { def: b, x: W / 2, y: -30, hp: b.hp, max: b.hp, t: 0, mi: 0, moveT: 2, flash: 0, dash: 0, vx: b.mini ? 24 : 30,
         sc: b.mini ? 2 : 3, hw: b.mini ? 14 : 20, hh: b.mini ? 12 : 18 };
+      // 서 있는 높이(by): 대장 그림 윗끝이 이름·체력 막대(y 22~36) 밑, y 40부터 오게. 전엔 48 고정이라 막대가 대장 얼굴을 지나갔다.
+      var bimg = build().boss[g0.stage].a;
+      boss.by = Math.round(46 + bimg.height * boss.sc / 2 + (b.crown ? 12 : 0));
       phase = 'boss';
       api.sfx('boss');
-      api.toast(b.name + ' 나타났다!', 1.8);
+      api.toast(b.name + ' 나타났다!', 1.1); // 짧게: 대장이 내려오기 전에 사라져 대장을 가리지 않음
     }
     function bossStep(dt) {
       var b = boss;
       b.t += dt; b.flash = Math.max(0, b.flash - dt);
-      if (b.y < 48) { b.y += 30 * dt; return; }
-      if (b.dash > 0) {
+      if (b.y < b.by) { b.y += 30 * dt; return; }
+      if (b.hop > 0) { // 쿵: 하루 쪽으로 내려왔다가 올라간다(1.1초). 내려올 때 그림자 대신 '!' 알림을 먼저 띄움.
+        b.hop -= dt; var hp01 = 1 - b.hop / 1.1;
+        b.y = b.by + Math.sin(Math.min(1, hp01) * Math.PI) * 60;
+        if (b.hop <= 0) { b.y = b.by; for (var hk = 0; hk < 6; hk++) { var ha = Math.PI / 2 + (hk - 2.5) * 0.45; eShot(b.x, b.y + 8, Math.cos(ha) * 40, Math.sin(ha) * 40, '#ff9cbc'); } }
+      } else if (b.dash > 0) {
         b.dash -= dt; b.x += b.vx * 3 * dt;
         if (b.x < 24 || b.x > W - 24) { b.vx = -b.vx; b.x = Math.max(24, Math.min(W - 24, b.x)); }
       } else {
         b.x += b.vx * dt;
         if (b.x < 30 || b.x > W - 30) { b.vx = -b.vx; b.x = Math.max(30, Math.min(W - 30, b.x)); }
-        b.y = 48 + Math.sin(b.t * 1.3) * 8;
+        b.y = b.by + Math.sin(b.t * 1.3) * 6;
       }
       var hard = b.hp < b.max / 2 ? 1 : 0;
       b.moveT -= dt;
@@ -11589,7 +11639,18 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         if (m === 'rain') { for (i = 0; i < 6 + hard * 2; i++) eShot(12 + api.rand() * (W - 24), -4 - api.rand() * 30, 0, sp * 0.75, g0.stage === 8 ? '#f3c641' : '#7fa8dc'); }
         if (m === 'dash') { b.dash = 1.3; b.vx = (P.x > b.x ? 1 : -1) * Math.abs(b.vx || 30); api.toast('휙!', 0.6); }
         if (m === 'drop') { var dv = aim(b.x, b.y + 10, sp * 0.7); for (i = -1; i <= 1; i++) eShot(b.x + i * 10, b.y + 10, dv[0] + i * 14, dv[1], '#7fa8dc'); }
+        if (m === 'wall') { // 방울 벽: 한 줄로 내려오는데 3칸짜리 틈이 있다 → 틈으로 빠지기
+          var gap = 1 + ((api.rand() * 7) | 0), wc = g0.stage === 8 || g0.stage === 7 ? '#f3c641' : '#7fa8dc';
+          for (i = 0; i < 10; i++) if (i < gap || i > gap + 2) eShot(8 + i * 16, -6, 0, sp * 0.55, wc);
+          hint('wall', '방울 벽! 빈 틈으로 빠져요');
+        }
+        if (m === 'hop') { b.hop = 1.1; b.x = Math.max(30, Math.min(W - 30, b.x * 0.5 + P.x * 0.5)); api.toast('쿵!', 0.6); }
+        if (m === 'spiral') { b.spin = 14; b.spinT = 0; b.spinA = api.rand() * 6.283; }
         if (m === 'summon') { foe('float', b.x - 26, b.y + 6, { vy: 30 }); foe('float', b.x + 26, b.y + 6, { vy: 30 }); }
+      }
+      if (b.spin > 0) { // 돌개바람: 빙글 돌며 두 방향으로 방울(0.09초마다)
+        b.spinT -= dt;
+        if (b.spinT <= 0) { b.spinT = 0.09; b.spin--; b.spinA += 0.42; for (var sk = 0; sk < 2; sk++) { var sa = b.spinA + sk * Math.PI; eShot(b.x, b.y, Math.cos(sa) * 46, Math.sin(sa) * 46, '#b07ae0'); } }
       }
       if (b.burst > 0) {
         b.burstT -= dt;
@@ -11610,6 +11671,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       P.x = Math.max(8, Math.min(W - 8, P.x));
       P.y = Math.max(40, Math.min(H - 14, P.y));
       P.inv = Math.max(0, P.inv - dt);
+      P.kick = Math.max(0, (P.kick || 0) - dt);
       P.frame += dt;
       if (power) { powT -= dt; if (powT <= 0) { power = null; shieldOn = false; } }
 
@@ -11620,12 +11682,21 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 
       // 물결 만들기
       if (phase === 'waves') {
-        if (foes.length === 0 && nextWave > 0.55 && t < waveEnd) nextWave = 0.55;
+        // 화면에 늘 깨비가 있게: 1·2단계 3마리, 3·4단계 4마리 … 9·10단계 7마리보다 적으면 다음 물결을 바로(0.35초 뒤) 보낸다.
+        var minFoes = 3 + ((g0.stage - 1) >> 1);
+        var comingFoes = 0; for (var cf = 0; cf < foes.length; cf++) if (foes[cf].y < H - 50) comingFoes++; // 곧 화면 밑으로 나갈 깨비는 안 셈
+        if (comingFoes < minFoes && nextWave > 0.3 && t < waveEnd) nextWave = 0.3;
         nextWave -= dt;
         if (nextWave <= 0 && t < waveEnd) {
-          FORMS[pickForm()]();
+          var fi = pickForm();
+          FORMS[fi]();
+          // 1~3단계: 깨비가 1~2마리뿐인 물결(구름·보라·통통 깨비)엔 작은 깨비 줄을 같이 보낸다 → 화면이 비지 않게.
+          if (g0.stage <= 3 && (fi === 3 || fi === 7 || fi === 8)) {
+            for (var q = 0; q < 2; q++) foe('float', 40 + q * 70 + api.rand() * 10, -14 - q * 10);
+          }
           waveN++;
-          nextWave = Math.max(1.0, 2.0 - g0.stage * 0.1) + api.rand() * 0.45;
+          // 물결 사이 쉬는 시간: 1단계 2.1~2.4초에서 10단계 0.9~1.2초로 점점 짧게(화면 최소 마릿수는 위에서 따로 챙김).
+          nextWave = Math.max(0.9, 2.2 - g0.stage * 0.13) + api.rand() * 0.3;
         }
         itemT -= dt;
         if (itemT <= 0) { itemT = 16 + api.rand() * 6; items.push({ kind: POWS[(api.rand() * POWS.length) | 0], x: 24 + api.rand() * (W - 48), y: -10, vy: 24 }); }
@@ -11637,7 +11708,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       if (phase === 'boss') bossStep(dt);
       if (phase === 'gate') {
         gate.y += 40 * dt;
-        if (gate.y >= P.y - 6) { phase = 'end'; endT = 0.9; api.sfx('star'); puff(P.x, P.y, ['#ffd447', '#ffffff', '#ff9cbc'], 16); }
+        if (gate.y >= P.y - 6) { phase = 'end'; endT = 0.9; api.sfx('star'); puff(P.x, P.y, ['#ffd447', '#ffffff', '#ff9cbc'], 16); api.fx('confetti', W / 2, P.y - 30, { size: 0.8 }); }
       }
       if (phase === 'end') { endT -= dt; if (endT <= 0) { api.win(hurtCount === 0 ? 3 : hurtCount <= 2 ? 2 : 1); return; } }
 
@@ -11661,6 +11732,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
           if (t % 0.3 < 0.1) api.sfx('hit');
           if (boss.hp <= 0) {
             puff(boss.x, boss.y, ['#ffd447', '#ffffff', '#ff7a9a', '#b07ae0'], 30);
+            api.fx('firework', boss.x, boss.y + 10, { size: 0.7 });
             for (var q = 0; q < (boss.def.mini ? 4 : 6); q++) items.push({ kind: 'star', x: boss.x - 20 + q * 8, y: boss.y, vy: 30 + q * 3 });
             api.toast(boss.def.name + '를 이겼다!', 1.6);
             boss = null; wipe = true;
@@ -11725,8 +11797,8 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         else it.y += it.vy * dt;
         if (dd < 10) {
           items.splice(i, 1);
-          if (it.kind === 'star') { api.star(1); api.sfx('star'); }
-          else { power = it.kind; powT = it.kind === 'shield' ? 12 : 8; shieldOn = it.kind === 'shield'; api.sfx('power'); api.toast(POW[it.kind].name + '!', 1.2); }
+          if (it.kind === 'star') { api.star(1); api.sfx('star'); api.fx('collect', P.x, P.y + 4, { size: 0.45 }); }
+          else { api.fx('starAura', P.x, P.y + 8, { size: 0.6 }); power = it.kind; powT = it.kind === 'shield' ? 12 : 8; shieldOn = it.kind === 'shield'; api.sfx('power'); api.toast(POW[it.kind].name + '!', 1.2); }
           continue;
         }
         if (it.y > H + 10) items.splice(i, 1);
@@ -11776,15 +11848,20 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         g.drawImage(bi, Math.round(boss.x - bw / 2), Math.round(boss.y - bh / 2), bw, bh);
         if (boss.def.crown) g.drawImage(S.crown, Math.round(boss.x - 13), Math.round(boss.y - bh / 2 - 13), 27, 15);
         // 체력 막대
-        g.fillStyle = '#3d2f66'; g.fillRect(20, 44, W - 40, 6);
-        g.fillStyle = '#ff7a9a'; g.fillRect(21, 45, Math.round((W - 42) * boss.hp / boss.max), 4);
-        txt(g, boss.def.name, W / 2, 38, 8, '#ffffff', '#3d2f66');
+        // 체력 막대·이름: 맨 위 점수판(y 0~20) 밑, 대장(y 40부터) 위의 빈 띠(y 22~36)에 얇게.
+        txt(g, boss.def.name, W / 2, 26, 7, '#ffffff', '#3d2f66');
+        g.fillStyle = '#3d2f66'; g.fillRect(24, 32, W - 48, 4);
+        g.fillStyle = '#ff7a9a'; g.fillRect(25, 33, Math.round((W - 50) * boss.hp / boss.max), 2);
       }
       // 내 방울
       shots.forEach(function (s) {
         var col = power === 'pierce' ? POW.pierce : power === 'tri' ? POW.tri : power === 'rapid' ? POW.rapid : null;
-        disc(g, s.x, s.y, 3, col ? col.edge : '#4aa3c7'); disc(g, s.x, s.y, 2, col ? col.fill : '#bfefff');
-        g.fillStyle = '#ffffff'; g.fillRect(Math.round(s.x) - 1, Math.round(s.y) - 2, 1, 1);
+        // 물총 물방울: 위가 둥근 물방울 + 뒤로 끌리는 물줄기 꼬리(점 2개)
+        var sx = Math.round(s.x), sy = Math.round(s.y), ed = col ? col.edge : '#2a86c9', fl = col ? col.fill : '#8fe0ff';
+        g.fillStyle = ed; g.fillRect(sx - 2, sy - 2, 5, 4); g.fillRect(sx - 1, sy - 3, 3, 6);
+        g.fillStyle = fl; g.fillRect(sx - 1, sy - 2, 3, 3);
+        g.fillStyle = '#ffffff'; g.fillRect(sx - 1, sy - 2, 1, 1);
+        g.fillStyle = fl; g.fillRect(sx, sy + 4, 1, 2); g.fillRect(sx, sy + 8, 1, 1);
       });
       // 깨비 방울
       eshots.forEach(function (e) { disc(g, e.x, e.y, 3, '#3d2f66'); disc(g, e.x, e.y, 2, e.col); g.fillStyle = '#ffffff'; g.fillRect(Math.round(e.x) - 1, Math.round(e.y) - 1, 1, 1); });
@@ -11792,10 +11869,16 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       var blink = P.inv > 0 && ((P.inv * 12) | 0) % 2 === 0;
       if (!blink) {
         var px = Math.round(P.x), py = Math.round(P.y);
-        disc(g, px - 6, py + 8, 4, '#ffffff'); disc(g, px + 1, py + 9, 5, '#ffffff'); disc(g, px + 7, py + 8, 4, '#ffffff');
-        g.fillStyle = '#cfd8f0'; g.fillRect(px - 9, py + 12, 19, 2);
-        var hi = S.hero[((P.frame * 4) | 0) % 2];
-        g.drawImage(hi, px - 6, py - 9);
+        // 바람 줄기: 발밑으로 흘러가는 짧은 흰 줄 3개(하늘을 나는 느낌)
+        g.fillStyle = '#ffffff';
+        for (var wi = 0; wi < 3; wi++) { var wy = (P.frame * 60 + wi * 7) % 21; g.fillRect(px - 7 + wi * 5, py + 8 + wy, 1, 3); }
+        var hi = S.hero[((P.frame * 6) | 0) % 2], kick = P.kick > 0 ? 1 : 0;
+        g.drawImage(hi, px - 10, py - 10 + kick);
+        if (kick) { // 총구 물보라
+          var mx0 = px + GUN_DX, my0 = py - 11;
+          g.fillStyle = '#ffffff'; g.fillRect(mx0 - 1, my0 - 2, 3, 2);
+          g.fillStyle = '#8fe0ff'; g.fillRect(mx0 - 2, my0 - 1, 1, 1); g.fillRect(mx0 + 2, my0 - 1, 1, 1);
+        }
         if (shieldOn) { g.strokeStyle = '#7fa8dc'; g.lineWidth = 1; g.beginPath(); g.arc(px + 0.5, py + 1.5, 14, 0, 6.283); g.stroke(); }
       }
       // 조각
@@ -11825,7 +11908,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
   var mount = K.make({
     key: 'starflight', title: '하루의 별빛 비행', W: W, H: H, stageNames: NAMES,
     theme: { edge: '#2a2450', ink: '#3d2f66', accent: '#ffd447', panel: '#fff8e8' },
-    help: ['손가락을 화면에 대고 끌면 하루가 따라와요.', '바람방울은 저절로 나가요. 깨비와 깨비 방울을 피해요!', '스테이지 끝에는 대장 깨비가 나와요. 옆에서 오는 보라 깨비 조심!'],
+    help: ['손가락을 화면에 대고 끌면 하루가 따라와요.', '물총은 저절로 쏴요. 깨비와 깨비 방울을 피해요!', '스테이지 끝에는 대장 깨비가 나와요. 옆에서 오는 보라 깨비 조심!'],
     pointer: true,
     create: create
   });
@@ -12056,6 +12139,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       grid[key] = { k: sel, lv: 1, x: c.c * T + T / 2, y: TOP + c.r * T + T / 2, cd: 0, grow: 0.3 };
       look = { tw: grid[key], t: 1.2 };
       api.sfx('place');
+      api.fx('bloom', grid[key].x, grid[key].y + 7, { size: 0.5 }); // 픽셀 효과: 꽃이 핀다
       floatText('-' + f.cost, c.c * T + T / 2, TOP + c.r * T);
     }
 
@@ -12070,6 +12154,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         seeds += FOE[f.type].seed;
         api.sfx('pop');
         puff(f.x, f.y, ['#ffffff', '#ffd447', '#ffb1a3'], f.type === 'boss' ? 24 : 8);
+        api.fx('poof', f.x, f.y + 6, { size: f.type === 'boss' ? 0.9 : 0.45 });
         if (f.type === 'boss' || api.rand() < 0.22) { api.star(f.type === 'boss' ? 5 : 1); floaters.push({ s: '★', x: f.x, y: f.y - 6, life: 0.9, star: 1 }); }
       }
     }
@@ -12127,6 +12212,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       if (phase === 'wave' && !queue.length && !foes.length) {
         if (wi >= wl.length) {
           phase = 'won'; nextT = 1;
+          api.fx('confetti', W / 2, H / 2 + 30);
           api.toast('꽃밭을 지켰어요!', 1.6);
         } else {
           waveGap += dt;
@@ -12387,6 +12473,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       if (boss.hp <= 0) {
         boss.dead = true; api.sfx('clear'); api.star(5);
         puff(boss.x, boss.y + 15, ['#ffffff', '#ffd447', '#c9b0ff'], 30);
+        api.fx('firework', boss.x, boss.y + 30, { size: 0.7 });
         floaters.push({ s: '★5', x: boss.x, y: boss.y, life: 1.2, c: '#ffd447' });
         api.toast('대장을 물리쳤다!', 1.4);
         drops = [];
@@ -12395,6 +12482,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 
     function catchItem(it) {
       api.sfx('power');
+      api.fx('collect', pad.x, PY + 2, { size: 0.5 }); // 픽셀 효과: 아이템 받기
       floaters.push({ s: it.t + '!', x: pad.x, y: PY - 10, life: 0.9, c: '#ffffff' });
       if (it.k === 'long') fx.long = 12;
       else if (it.k === 'fire') fx.fire = 8;
@@ -12535,6 +12623,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         if (boss) bricks.forEach(function (b) { if (!b.dead) { b.dead = true; puff(b.x + 10, b.y + 4, [b.col, '#ffffff'], 3); } });
         toWin = 1.2; balls.forEach(function (b) { b.vx = b.vy = 0; b.stuck = true; });
         api.toast('블록을 다 깼어요!', 1.2);
+        api.fx('confetti', W / 2, H / 2 + 25, { size: 0.9 });
       }
       for (i = parts.length - 1; i >= 0; i--) { var q = parts[i]; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 120 * dt; q.life -= dt; if (q.life <= 0) parts.splice(i, 1); }
       for (i = floaters.length - 1; i >= 0; i--) { floaters[i].y -= 16 * dt; floaters[i].life -= dt; if (floaters[i].life <= 0) floaters.splice(i, 1); }
@@ -12793,11 +12882,12 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         hist.push({ hx: hero.x, hy: hero.y, b: bi, bx: nx, by: ny });
         boxes[bi].x = bx; boxes[bi].y = by;
         api.sfx(goals[key(bx, by)] ? 'coin' : 'push');
+        if (goals[key(bx, by)]) api.fx('collect', ox + bx * T + T / 2, oy + by * T + T, { size: 0.45 }); // 픽셀 효과: 자리에 쏙
       } else {
         hist.push({ hx: hero.x, hy: hero.y, b: -1 }); api.sfx('step');
       }
       hero.x = nx; hero.y = ny; steps++; walkT += 1;
-      if (onGoalCount() === boxes.length) { toWin = 0.9; path = []; api.sfx('star'); api.toast('상자를 다 넣었어요!', 1.2); }
+      if (onGoalCount() === boxes.length) { toWin = 0.9; path = []; api.sfx('star'); api.toast('상자를 다 넣었어요!', 1.2); api.fx('confetti', W / 2, H / 2 + 30, { size: 0.9 }); }
       else if (!stuckSaid && stuck()) { stuckSaid = true; api.toast('상자가 구석에 꼈어요 · 되돌리기!', 2.2); }
       return true;
     }
@@ -13137,7 +13227,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       vy = J1; onGround = false; jumps = 1;
       api.sfx(combo % 3 === 0 ? 'power' : 'jump');
       popT = 0.7; popTxt = combo === 1 ? '멋진 착지!' : '멋진 착지 ' + combo + '연속!';
-      if (combo % 3 === 0) { api.star(1); popTxt = combo + '연속! ★+1'; }
+      if (combo % 3 === 0) { api.star(1); popTxt = combo + '연속! ★+1'; api.fx('collect', HX, y - 6, { size: 0.45 }); }
       puff(6 + Math.min(combo, 6) * 2, 1);
     }
 
@@ -13178,6 +13268,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         y = floor; vy = 0;
         if (!onGround) {
           onGround = true; jumps = 0; landT = 0.15; puff(3, 0);
+          api.fx('snow', HX, y + 2, { size: 0.35 }); // 픽셀 효과: 내려앉으면 눈이 팡
           if (buf > 0) perfect();
         }
       } else onGround = false;
@@ -13210,14 +13301,14 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         if (o.x > dist + 400) break;
         if (o.k === 'sign') continue;
         if ((o.k === 'ice' || o.k === 'bird') && o.x - o.w / 2 - dist < 170 && o.x > dist) hint('duck', o.k === 'ice' ? '고드름이다! 숙이기 버튼을 꾹 (↓)' : '눈새가 날아와요! 숙이기를 꾹 (↓)');
-        if (o.k === 'goal') { if (dist >= o.x) { toWin = 1.2; done = true; api.sfx('clear'); api.toast('결승선 통과!', 1.2); } continue; }
+        if (o.k === 'goal') { if (dist >= o.x) { toWin = 1.2; done = true; api.sfx('clear'); api.fx('firework', W / 2, 100, { size: 0.8 }); api.toast('결승선 통과!', 1.2); } continue; }
         if (o.k === 'star') {
           if (Math.abs(o.x - dist) < 9 && Math.abs(o.yy - (y - 8)) < 12) { o.dead = true; api.star(1); api.sfx('star'); starStreak++; if (starStreak % 5 === 0) { boostT = 2.2; api.star(1); api.sfx('power'); api.toast('✨ 별빛 부스트! 보너스 ★+1', 1.2); } }
           continue;
         }
         var top = (o.base || GROUND) - o.h - (o.lift || 0) - (o.k === 'kk' ? Math.abs(Math.sin(t * 3 + o.ph)) * 10 : 0);
         if (hr < o.x - o.w / 2 || hl > o.x + o.w / 2 || hb < top + 2 || ht > top + o.h) continue;
-        if (o.k === 'kk' && vy > 0 && hb < top + 7) { o.dead = true; vy = -190; jumps = 1; boostT = Math.max(boostT, 1.5); api.star(1); api.sfx('pop'); api.toast('멋진 점프!', 0.8); continue; }
+        if (o.k === 'kk' && vy > 0 && hb < top + 7) { o.dead = true; vy = -190; jumps = 1; boostT = Math.max(boostT, 1.5); api.star(1); api.sfx('pop'); api.fx('poof', HX, y + 4, { size: 0.45 }); api.toast('멋진 점프!', 0.8); continue; }
         if (inv > 0) continue;
         o.hit = true;
         if (!hurt(o.k === 'tree' ? '나무에 쿵!' : o.k === 'kk' ? '깨비랑 꽝!' : o.k === 'ice' ? '고드름에 콩! 숙여요' : o.k === 'bird' ? '눈새랑 쿵! 숙여요' : '눈덩이에 퍽!')) return;
@@ -20672,7 +20763,7 @@ const ARCADE_GAMES=[
   {id:"snowsled",n:"눈썰매 달리기",fee:KIT_FEE,color:"#3c8fb8",trim:"#ffffff",desc:"300원에 생명 5개! 톡 눌러 점프, 한 번 더 누르면 2단 점프. 눈깨비를 따돌려요!",screen:()=>kitThumb("snowsled"),open:()=>openKitGame("snowsled","snowSled"),best:()=>kitBest("snowsled")},
 ];
 function openArcade(){if(awardArcade().length)save();closeMiniGames();const m=arcPanel();arcFrom="arcade";
-  m.innerHTML=`<div class="arc-menu"><header class="arc-top">${backBtn("arcExit")}<div class="arc-title"><p class="mini-kicker">달빛 마을 오락실</p><h2>어떤 놀이를 할까요?</h2></div><p class="moneyline"><span class="coin"></span> <b>${won(s.coins)}</b></p></header><div class="arc-hall arc-grid">${ARCADE_GAMES.map(g=>{const poor=s.coins<g.fee;return`<div class="cab-wrap"><button class="cab" data-cab="${g.id}" style="--cab:${g.color};--trim:${g.trim}" aria-label="${g.n}${g.sub?" · "+g.sub:""}, 한 판 ${won(g.fee)}${poor?", 구경·차고 가능":""}"><span class="cab-marquee"><span>${g.n}${g.sub?`<small class="cab-sub">${g.sub}</small>`:""}</span></span><span class="cab-bezel"><span class="cab-screen"><img src="${g.screen()}" alt=""><em>${poor?"구경 · 기록 보기":"누르면 시작!"}</em></span></span><span class="cab-panel" aria-hidden="true"><i class="cab-stick"></i><i class="cab-b"></i><i class="cab-b b2"></i></span><span class="cab-door"><span class="cab-slot" aria-hidden="true"></span><b>한 판 ${won(g.fee)}</b></span></button><p class="cab-desc">${g.desc}<br><small>${g.best()}</small></p></div>`}).join("")}</div></div>`;
+  m.innerHTML=`<div class="arc-menu"><header class="arc-top">${backBtn("arcExit")}<div class="arc-title"><p class="mini-kicker">달빛 마을 오락실 · v16</p><h2>어떤 놀이를 할까요?</h2></div><p class="moneyline"><span class="coin"></span> <b>${won(s.coins)}</b></p></header><div class="arc-hall arc-grid">${ARCADE_GAMES.map(g=>{const poor=s.coins<g.fee;return`<div class="cab-wrap"><button class="cab" data-cab="${g.id}" style="--cab:${g.color};--trim:${g.trim}" aria-label="${g.n}${g.sub?" · "+g.sub:""}, 한 판 ${won(g.fee)}${poor?", 구경·차고 가능":""}"><span class="cab-marquee"><span>${g.n}${g.sub?`<small class="cab-sub">${g.sub}</small>`:""}</span></span><span class="cab-bezel"><span class="cab-screen"><img src="${g.screen()}" alt=""><em>${poor?"구경 · 기록 보기":"누르면 시작!"}</em></span></span><span class="cab-panel" aria-hidden="true"><i class="cab-stick"></i><i class="cab-b"></i><i class="cab-b b2"></i></span><span class="cab-door"><span class="cab-slot" aria-hidden="true"></span><b>한 판 ${won(g.fee)}</b></span></button><p class="cab-desc">${g.desc}<br><small>${g.best()}</small></p></div>`}).join("")}</div></div>`;
   m.querySelectorAll("[data-cab]").forEach(b=>b.onclick=()=>ARCADE_GAMES.find(g=>g.id===b.dataset.cab)?.open());$("arcExit").onclick=exitArcade}
 function windThumb(){const c=document.createElement("canvas");c.width=96;c.height=72;const g=c.getContext("2d");g.imageSmoothingEnabled=false;
   [["#9cc3ff",0],["#b9d3ff",18],["#dbe3ff",36],["#fbe5ea",54]].forEach(([f,y])=>{g.fillStyle=f;g.fillRect(0,y,96,18)});
@@ -20762,7 +20853,7 @@ function kitCleared(id){const mx=KIT_MAX[id]||10,v=(s.miniBest||{})[id+"Stage"];
 function kitStars(id){const v=(s.miniBest||{})[id+"Stars"];return Number.isFinite(v)?Math.max(0,v|0):0}
 function kitBest(id){const mx=KIT_MAX[id]||10,n=kitCleared(id),st=kitStars(id),t=n>=mx?`${mx}스테이지 모두 깼어요`:n>0?`${n}스테이지까지 깼어요`:"아직 기록이 없어요";return st?`${t} · 별 ${st}개`:t}
 function openKitGame(id,fn){const mk=window.HaruMiniGames&&window.HaruMiniGames[fn];if(wind||kart||bubble||kitGame||typeof mk!=="function")return;sfx.tap();arc=null;const m=$("mini");m.innerHTML='<div class="wind-host" id="kitHost"></div>';
-  kitGame=mk($("kitHost"),{debug:/[?&]debug/.test(location.search),startCost:won(KIT_FEE),muted:!!s.muted,cleared:kitCleared(id),stars:kitStars(id),ranks:(s.miniBest&&s.miniBest[id+"Rank"])||null,cantStartText:"돈이 모자라요. 깨비를 물리치고 다시 와요!",
+  kitGame=mk($("kitHost"),{pixfx:RM||typeof PIXFX==="undefined"?null:PIXFX,debug:/[?&]debug/.test(location.search),startCost:won(KIT_FEE),muted:!!s.muted,cleared:kitCleared(id),stars:kitStars(id),ranks:(s.miniBest&&s.miniBest[id+"Rank"])||null,cantStartText:"돈이 모자라요. 깨비를 물리치고 다시 와요!",
     canStart:()=>s.coins>=KIT_FEE,
     onStart(){if(s.coins<KIT_FEE)return;s.coins-=KIT_FEE;save()},
     onStars(total){s.miniBest={...(s.miniBest||{}),[id+"Stars"]:Math.max(0,total|0)};save()},
