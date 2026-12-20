@@ -13291,12 +13291,14 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
  * 눈썰매 달리기 (snowSled) — 2026-12-20
  * 하루가 썰매를 타고 저절로 달린다. 누르면 점프, 공중에서 한 번 더 누르면 2단 점프.
  * 눈덩이·나무·구덩이·깨비를 넘고 별을 주워 결승선까지. 부딪히면 생명 -1, 잠깐 무적.
- * 깨비는 위에서 밟으면 별. 5·10코스: 뒤에서 눈깨비가 쫓아온다(부딪힐수록 가까워짐).
+ * 깨비는 위에서 밟으면 별. 5·10·15·20코스: 뒤에서 눈깨비가 쫓아온다(부딪힐수록 가까워짐).
  * 손가락: 화면 아무 데나 톡. 키보드: 스페이스·↑.
- * 2026-12-20 게임성 손질 3가지:
+ * 2026-12-20 게임성 손질:
  *  ① 착지 콤보: 땅에 닿는 순간(닿기 직전 0.12초~닿은 뒤 0.15초) 누르면 "멋진 착지" → 콤보, 조금씩 빨라지고 3콤보마다 ★+1.
  *  ② 숙이기: 왼쪽 아래 [숙이기] 버튼(키보드 ↓)을 꾹 → 고드름 처마·눈새 밑으로 통과. 공중에서 누르면 빨리 내려온다.
  *  ③ 갈림길(3코스부터): 위로 뛰어 오르면 별이 가득한 별길(구멍 조심, 떨어져도 안 다치고 아래 길로), 그냥 가면 쉬운 길. 별길 완주 ★+3.
+ *  ④ 스테이지별 속도 상향(110→243px/s 단조 증가), 코스 길이 비례 확장, 속도 배율·바람선 연출.
+ *  ⑤ 코스 아이템 2종: 질주 번개(3.2초 ×1.5 고속 무적 돌파) · 눈빛 보호막(1회 방어, 구덩이 자동 구조 점프).
  * 필요: kit/arcade-kit.js
  */
 (function (global) {
@@ -13304,10 +13306,41 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
   var K = global.HaruArcadeKit, A = K.ART, disc = K.disc, txt = K.text;
   var W = 320, H = 180, GROUND = 148, HX = 112;
   var G = 640, J1 = -222, J2 = -200;
+  var BASE_SPEED = 110;
 
   var NAMES = ['첫 눈길', '솔숲 길', '눈덩이 언덕', '구덩이 조심', '눈깨비가 온다', '깨비 마을', '긴 내리막', '별빛 눈길', '얼음 골짜기', '눈깨비 대장',
-    // 11~20판(2026-12-20): 장애물은 모두 나오고, 길이·빠르기는 1~10판을 한 바퀴 더(조금 더 길고 빠르게)
+    // 11~20판(2026-12-20): 장애물은 모두 나오고, 길이·빠르기는 1~20판까지 계속 빨라진다
     '새하얀 눈길', '큰 솔숲', '눈덩이 산', '큰 구덩이', '눈깨비가 또 온다', '깨비 큰 마을', '아주 긴 내리막', '별똥별 눈길', '얼음 동굴', '눈깨비 왕'];
+
+  var BOLT_ART = [
+    '.....kkkk..',
+    '....kyywk..',
+    '...kyyywk..',
+    '..kyyywk...',
+    '.kyyyykkkk.',
+    '.koyyyyyyk.',
+    '..kkkkoyyk.',
+    '....koyyk..',
+    '...koyyk...',
+    '..koyyk....',
+    '..kkkk.....'
+  ];
+  var BOLT_PAL = { k: '#3d2f66', y: '#ffd447', w: '#fff8c4', o: '#ff9a3c' };
+
+  var SHIELD_ART = [
+    '..kkkkkkk..',
+    '.kccwwwcck.',
+    'kccwwwwwcck',
+    'kcwwbbwwwck',
+    'kcwbbbbbwck',
+    'kcwbbwbbwck',
+    'kccbbbbbcck',
+    '.kcbbbbcck.',
+    '..kccbcck..',
+    '...kccck...',
+    '....kkk....'
+  ];
+  var SHIELD_PAL = { k: '#3d2f66', c: '#8ee4ff', b: '#4aa8e8', w: '#ffffff' };
 
   var spr = null;
   function build() {
@@ -13317,6 +13350,8 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       sit: K.sprite(A.HEAD.concat(A.TORSO), hp),
       jump: K.sprite(A.hero('jump'), hp),
       star: K.sprite(A.STAR, A.STAR_PAL),
+      bolt: K.sprite(BOLT_ART, BOLT_PAL),
+      shield: K.sprite(SHIELD_ART, SHIELD_PAL),
       hop: [K.sprite(A.HOPPER.concat(A.HOPPER_FEET[0]), A.HOPPER_PAL), K.sprite(A.HOPPER.concat(A.HOPPER_FEET[1]), A.HOPPER_PAL)],
       ghost: K.sprite(A.FLOATER, K.recolor(A.FLOATER_PAL, { o: '#e8f4ff', y: '#ffffff' })),
       king: K.sprite(A.FLOATER, K.recolor(A.FLOATER_PAL, { o: '#b8c8ff', y: '#e0e8ff' })),
@@ -13329,15 +13364,15 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
     var S = build();
     var st, len, speed, dist, y, vy, onGround, jumps, inv, slowT, hits, t, objs, pits, flakes, chase, gap, toWin, done, fell;
     var forks, puffs, buf, landT, combo, comboT, popT, popTxt, duck, hinted, curPlat;
+    var dashT, shield, shieldPop, windLines, trailT, curV;
     var PLANK = 5;   // 별길 판 두께
 
     function rnd(a, b) { return a + api.rand() * (b - a); }
 
     function makeCourse(n) {
       objs = []; pits = []; forks = [];
-      var nb = (n - 1) % 10 + 1, lap = n > 10 ? 1 : 0;
-      len = 2600 + nb * 450 + lap * 600;
-      speed = 94 + nb * 4 + lap * 14;
+      speed = BASE_SPEED + (n - 1) * 7;
+      len = Math.round(speed * (29 + Math.min(n - 1, 10) * 0.9));
       var x = 360, pool = ['ball', 'tree', 'stars'];
       if (n >= 2) pool.push('pit', 'ice');
       if (n >= 3) pool.push('roll');
@@ -13345,9 +13380,34 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       if (n >= 6) pool.push('kk', 'tall', 'bird', 'ice');
       if (n >= 8) pool.push('kk', 'combo');
       var forkAt = n >= 6 ? [len * 0.35, len * 0.7] : n >= 3 ? [len * 0.45] : [];
+      // 코스 중간 질주 번개(1~4탄 1~2개, 5~20탄 2~3개) · 보호막(1~5탄 1개, 6~20탄 1~2개) 배치 예정 지점
+      var dashCount = n >= 5 ? (n >= 12 ? 3 : 2) : (n >= 3 ? 2 : 1);
+      var shieldCount = n >= 6 ? 2 : 1;
+      var itemPlan = [];
+      for (var di = 0; di < dashCount; di++) itemPlan.push({ k: 'dash', at: len * (0.2 + (di + 0.35) * (0.62 / dashCount)) });
+      for (var si = 0; si < shieldCount; si++) itemPlan.push({ k: 'shield', at: len * (0.14 + (si + 0.5) * (0.68 / shieldCount)) });
+      itemPlan.sort(function (a, b) { return a.at - b.at; });
+      // 서로 너무 가까우면 간격 벌리기
+      for (var ip = 1; ip < itemPlan.length; ip++) {
+        if (itemPlan[ip].at - itemPlan[ip - 1].at < speed * 2.2) itemPlan[ip].at = itemPlan[ip - 1].at + speed * 2.2;
+      }
+
       while (x < len - 180) {
         var k = pool[Math.floor(api.rand() * pool.length)], w = 0;
         if (forkAt.length && x >= forkAt[0]) { forkAt.shift(); k = 'fork'; }
+        else if (itemPlan.length && x >= itemPlan[0].at && x < len - 320) {
+          var it = itemPlan.shift();
+          var iy = api.rand() < 0.45 ? GROUND - 30 : GROUND - 16;
+          objs.push({ k: it.k, x: x + 10, yy: iy, ph: api.rand() * 6 });
+          if (it.k === 'dash') {
+            for (var ds = 0; ds < 4; ds++) objs.push({ k: 'star', x: x + 46 + ds * 18, yy: GROUND - 10 });
+            w = 112;
+          } else {
+            w = 24;
+          }
+          x += w + speed * rnd(0.8, 1.25);
+          continue;
+        }
         if (k === 'fork') { w = makeFork(n, x); x += w + speed * 0.9; continue; }
         if (k === 'ball') { objs.push({ k: 'ball', x: x, w: 12, h: 12 }); w = 12; }
         else if (k === 'roll') { objs.push({ k: 'ball', x: x + 60, w: 14, h: 14, roll: 34 }); w = 14; }
@@ -13420,9 +13480,12 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
     function start(n) {
       st = n; makeCourse(n);
       dist = 0; y = GROUND; vy = 0; onGround = true; jumps = 0; inv = 0; slowT = 0; boostT = 0; starStreak = 0; hits = 0; t = 0; toWin = 0; done = false; fell = false;
+      dashT = 0; shield = false; shieldPop = 0; trailT = 0; curV = speed;
       chase = n % 5 === 0; gap = 66;
       puffs = []; buf = 0; landT = 0; combo = 0; comboT = 0; popT = 0; popTxt = ''; duck = false; hinted = {}; curPlat = null;
       flakes = []; for (var i = 0; i < 36; i++) flakes.push({ x: api.rand() * W, y: api.rand() * H, s: rnd(10, 26), d: api.rand() < 0.4 ? 2 : 1 });
+      windLines = [];
+      for (var wi = 0; wi < 14; wi++) windLines.push({ x: api.rand() * W, y: rnd(14, GROUND - 8), w: rnd(14, 34), sp: rnd(1.5, 2.5) });
     }
 
     function overPit(x) { for (var i = 0; i < pits.length; i++) if (x > pits[i].x0 + 3 && x < pits[i].x1 - 3) return pits[i]; return null; }
@@ -13458,15 +13521,36 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       puff(6 + Math.min(combo, 6) * 2, 1);
     }
 
-    function puff(nn, big) {
-      for (var i = 0; i < nn; i++) puffs.push({ x: dist + rnd(-8, 8), y: y - 1, vx: rnd(-50, 30) * (big ? 1.4 : 0.8), vy: rnd(-70, -20) * (big ? 1.3 : 0.7), life: rnd(0.3, 0.6) * (big ? 1.3 : 1) });
+    function puff(nn, big, col) {
+      for (var i = 0; i < nn; i++) puffs.push({
+        x: dist + rnd(-8, 8), y: y - 1,
+        vx: rnd(-50, 30) * (big ? 1.4 : 0.8), vy: rnd(-70, -20) * (big ? 1.3 : 0.7),
+        life: rnd(0.3, 0.6) * (big ? 1.3 : 1), col: col || null
+      });
+    }
+
+    function burstAt(wx, wy, nn, col, vxBase) {
+      for (var i = 0; i < nn; i++) puffs.push({
+        x: wx + rnd(-4, 4), y: wy + rnd(-6, 2),
+        vx: (vxBase || 0) + rnd(-65, 95), vy: rnd(-115, -25),
+        life: rnd(0.35, 0.68), col: col || '#ffffff'
+      });
     }
 
     function hint(key, msg) { if (hinted[key]) return; hinted[key] = true; api.toast(msg, 1.8); }
 
+    function useShield(msg) {
+      shield = false;
+      inv = 1.4;
+      burstAt(dist, y - 8, 12, '#8ee4ff', 10);
+      api.sfx('pop');
+      api.fx('poof', HX, y - 6, { size: 0.55 });
+      popT = 0.85; popTxt = msg || '보호막 방어!';
+    }
+
     var boostT = 0, starStreak = 0;
     function hurt(why) {
-      hits++; boostT = 0; starStreak = 0; combo = 0; comboT = 0; if (chase) gap = Math.max(14, gap - 20);
+      hits++; boostT = 0; dashT = 0; starStreak = 0; combo = 0; comboT = 0; if (chase) gap = Math.max(14, gap - 20);
       slowT = 0.7;
       if (api.hurt()) { inv = 1.6; api.toast(why || '앗, 꽈당!', 0.9); return true; }
       return false;
@@ -13474,13 +13558,33 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 
     function step(dt) {
       var inp = api.input;
-      t += dt; if (inv > 0) inv -= dt; if (slowT > 0) slowT -= dt; if (boostT > 0) boostT -= dt;
+      t += dt;
+      if (inv > 0) inv -= dt;
+      if (slowT > 0) slowT -= dt;
+      if (boostT > 0) boostT -= dt;
+      if (dashT > 0) dashT = Math.max(0, dashT - dt);
+      if (shieldPop > 0) shieldPop = Math.max(0, shieldPop - dt);
       if (toWin) { toWin -= dt; dist += speed * 0.5 * dt; if (toWin <= 0) { toWin = 0; api.win(hits === 0 ? 3 : hits <= 2 ? 2 : 1); } return; }
       if (buf > 0) buf -= dt; if (landT > 0) landT -= dt; if (popT > 0) popT -= dt;
       if (comboT > 0) { comboT -= dt; if (comboT <= 0) combo = 0; }
       if (inp.tap.length || inp.pressed('a') || inp.pressed('up')) jump();
-      var v = speed * (slowT > 0 ? 0.6 : (boostT > 0 ? 1.22 : 1)) * (comboT > 0 ? 1 + Math.min(combo, 6) * 0.035 : 1);
+      var baseMult = dashT > 0 ? 1.5 : (slowT > 0 ? 0.6 : (boostT > 0 ? 1.22 : 1));
+      var v = speed * baseMult * (comboT > 0 ? 1 + Math.min(combo, 6) * 0.035 : 1);
+      curV = v;
       dist += v * dt;
+      // 고속·질주 눈보라 꼬리
+      trailT -= dt;
+      if (trailT <= 0) {
+        if (dashT > 0) {
+          trailT = 0.035;
+          puffs.push({ x: dist - 8, y: y - rnd(2, 10), vx: rnd(-90, -35), vy: rnd(-28, 6), life: rnd(0.22, 0.38), col: api.rand() < 0.55 ? '#ffd447' : '#8ee4ff' });
+        } else if (onGround && v >= 135) {
+          trailT = Math.max(0.05, 0.16 - (v - 135) * 0.0008);
+          puffs.push({ x: dist - 8, y: y - 1, vx: rnd(-45, -18), vy: rnd(-32, -8), life: rnd(0.18, 0.34), col: null });
+        } else {
+          trailT = 0.12;
+        }
+      }
       // 떨어지기(공중에서 숙이기 = 빨리 내려오기)
       var prevY = y;
       if (inp.down && !onGround && vy > -60) vy += 1100 * dt;
@@ -13502,18 +13606,23 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       duck = !!inp.down && onGround;
       // 갈림길: 윗길을 탔는지, 떨어졌는지, 끝까지 갔는지
       curPlat = onGround && plat && y === plat.top ? plat : null;
+      var forkHintDist = Math.max(150, speed * 1.35);
       forks.forEach(function (f) {
         if (f.over) return;
         if (curPlat === f) f.rode = true;
         if (f.rode && onGround && y === GROUND && dist > f.x0 && dist < f.x1) f.fell = true;
-        if (dist > f.sign - 150) hint('fork', '갈림길! 위로 뛰면 별길, 그냥 가면 쉬운 길');
+        if (dist > f.sign - forkHintDist) hint('fork', '갈림길! 위로 뛰면 별길, 그냥 가면 쉬운 길');
         if (dist > f.x1) {
           f.over = true;
           if (f.rode && !f.fell) { api.star(3); api.sfx('power'); api.toast('별길 완주! 보너스 ★+3', 1.4); }
         }
       });
       if (st === 1 && t > 2.2) hint('land', '땅에 닿는 순간 톡! 하면 멋진 착지');
-      if (pit && y > GROUND + 40) {
+      // 구덩이 빠짐: 보호막이 있으면 자동 구조 점프!
+      if (pit && y > GROUND + 10 && shield) {
+        y = GROUND - 2; vy = -255; onGround = false; jumps = 1;
+        useShield('보호막 구조 점프!');
+      } else if (pit && y > GROUND + 40) {
         // 구덩이에 빠짐 → 건너편에서 다시
         dist = pit.x1 + 6; y = GROUND; vy = 0; onGround = true; jumps = 0;
         hurt('구덩이에 쏙!');
@@ -13521,32 +13630,79 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       }
       // 부딪히기
       var hl = dist - 5, hr = dist + 5, ht = y - (duck ? 11 : 15), hb = y;
+      var birdWake = Math.max(230, speed * 2.1);
+      var warnDist = Math.max(170, speed * 1.55);
       for (var i = 0; i < objs.length; i++) {
         var o = objs[i]; if (o.dead) continue;
         if (o.roll) o.x -= o.roll * dt;
-        if (o.fly && o.x - dist < 230) o.x -= o.fly * dt;
-        if (o.x > dist + 400) break;
+        if (o.fly && o.x - dist < birdWake) o.x -= o.fly * dt;
+        if (o.x > dist + Math.max(400, speed * 2.6)) break;
         if (o.k === 'sign') continue;
-        if ((o.k === 'ice' || o.k === 'bird') && o.x - o.w / 2 - dist < 170 && o.x > dist) hint('duck', o.k === 'ice' ? '고드름이다! 숙이기 버튼을 꾹 (↓)' : '눈새가 날아와요! 숙이기를 꾹 (↓)');
+        if ((o.k === 'ice' || o.k === 'bird') && o.x - o.w / 2 - dist < warnDist && o.x > dist) hint('duck', o.k === 'ice' ? '고드름이다! 숙이기 버튼을 꾹 (↓)' : '눈새가 날아와요! 숙이기를 꾹 (↓)');
         if (o.k === 'goal') { if (dist >= o.x) { toWin = 1.2; done = true; api.sfx('clear'); api.fx('firework', W / 2, 100, { size: 0.8 }); api.toast('결승선 통과!', 1.2); } continue; }
         if (o.k === 'star') {
           if (Math.abs(o.x - dist) < 9 && Math.abs(o.yy - (y - 8)) < 12) { o.dead = true; api.star(1); api.sfx('star'); starStreak++; if (starStreak % 5 === 0) { boostT = 2.2; api.star(1); api.sfx('power'); api.toast('✨ 별빛 부스트! 보너스 ★+1', 1.2); } }
           continue;
         }
+        if (o.k === 'dash') {
+          if (Math.abs(o.x - dist) < 12 && Math.abs(o.yy - (y - 8)) < 14) {
+            o.dead = true; dashT = 3.2; slowT = 0;
+            api.sfx('power'); api.fx('collect', HX, y - 8, { size: 0.55 });
+            burstAt(dist, y - 8, 10, '#ffd447', -20);
+            popT = 0.85; popTxt = '⚡ 슈퍼 질주!';
+          }
+          continue;
+        }
+        if (o.k === 'shield') {
+          if (Math.abs(o.x - dist) < 12 && Math.abs(o.yy - (y - 8)) < 14) {
+            o.dead = true;
+            if (!shield) {
+              shield = true; shieldPop = 0.35;
+              api.sfx('power'); api.fx('collect', HX, y - 8, { size: 0.5 });
+              popT = 0.8; popTxt = '보호막 ON!';
+            } else {
+              api.star(2); api.sfx('star'); api.fx('collect', HX, y - 8, { size: 0.45 });
+              popT = 0.75; popTxt = '보호막 보너스 ★+2';
+            }
+          }
+          continue;
+        }
         var top = (o.base || GROUND) - o.h - (o.lift || 0) - (o.k === 'kk' ? Math.abs(Math.sin(t * 3 + o.ph)) * 10 : 0);
         if (hr < o.x - o.w / 2 || hl > o.x + o.w / 2 || hb < top + 2 || ht > top + o.h) continue;
         if (o.k === 'kk' && vy > 0 && hb < top + 7) { o.dead = true; vy = -190; jumps = 1; boostT = Math.max(boostT, 1.5); api.star(1); api.sfx('pop'); api.fx('poof', HX, y + 4, { size: 0.45 }); api.toast('멋진 점프!', 0.8); continue; }
+        // 질주 부스트 중 무적 돌파! 장애물을 팡! 튕겨냄
+        if (dashT > 0) {
+          o.dead = true;
+          burstAt(o.x, top + o.h / 2, 10, o.k === 'tree' ? '#4f9a7e' : (o.k === 'ice' ? '#9fd0ee' : '#ffd447'), v * 0.45);
+          api.sfx('pop'); api.fx('poof', sx(o.x), Math.round(top + o.h / 2), { size: 0.55 });
+          continue;
+        }
         if (inv > 0) continue;
+        // 보호막 1회 방어!
+        if (shield) {
+          o.dead = true;
+          useShield('보호막 방어!');
+          continue;
+        }
         o.hit = true;
         if (!hurt(o.k === 'tree' ? '나무에 쿵!' : o.k === 'kk' ? '깨비랑 꽝!' : o.k === 'ice' ? '고드름에 콩! 숙여요' : o.k === 'bird' ? '눈새랑 쿵! 숙여요' : '눈덩이에 퍽!')) return;
       }
       // 눈깨비
       if (chase) {
-        gap = Math.min(66, gap + 4 * dt);
-        if (gap <= 16 && inv <= 0) { gap = 50; if (!hurt('눈깨비한테 잡혔어요!')) return; }
+        gap = Math.min(66, gap + (dashT > 0 ? 14 : 4) * dt);
+        if (gap <= 16 && inv <= 0 && dashT <= 0) {
+          gap = 50;
+          if (shield) useShield('보호막 방어!');
+          else if (!hurt('눈깨비한테 잡혔어요!')) return;
+        }
       }
       for (var pi = puffs.length - 1; pi >= 0; pi--) { var pf = puffs[pi]; pf.life -= dt; if (pf.life <= 0) { puffs.splice(pi, 1); continue; } pf.x += pf.vx * dt; pf.y += pf.vy * dt; pf.vy += 160 * dt; }
-      flakes.forEach(function (f) { f.y += f.s * dt; f.x -= (v * 0.25 + 6) * dt; if (f.y > H) { f.y = -2; f.x = api.rand() * W; } if (f.x < 0) f.x += W; });
+      flakes.forEach(function (f) { f.y += f.s * dt; f.x -= (v * 0.32 + 6) * dt; if (f.y > H) { f.y = -2; f.x = api.rand() * W; } if (f.x < 0) f.x += W; });
+      // 바람선(스피드 라인) 업데이트
+      windLines.forEach(function (wl) {
+        wl.x -= v * wl.sp * dt;
+        if (wl.x + wl.w < 0) { wl.x = W + rnd(0, 40); wl.y = rnd(14, GROUND - 8); wl.w = rnd(14, dashT > 0 ? 48 : 34); }
+      });
     }
 
     var bg = null;
@@ -13616,6 +13772,21 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
           txt(g, '→쉬운길', x, GROUND - 11, 6, '#3d2f66', null, 'center');
           return;
         }
+        if (o.k === 'dash') {
+          var dy = Math.round(o.yy + Math.sin(t * 6 + o.ph) * 2.5);
+          if (Math.floor(t * 8) & 1) { g.fillStyle = '#fff8c4'; g.fillRect(x - 7, dy - 1, 2, 2); g.fillRect(x + 6, dy - 4, 2, 2); }
+          g.drawImage(S.bolt, x - 5, dy - 6);
+          return;
+        }
+        if (o.k === 'shield') {
+          var sy2 = Math.round(o.yy + Math.sin(t * 4.5 + o.ph) * 2);
+          g.save();
+          g.globalAlpha = 0.35 + Math.sin(t * 6 + o.ph) * 0.12;
+          disc(g, x, sy2, 8, '#8ee4ff');
+          g.restore();
+          g.drawImage(S.shield, x - 5, sy2 - 5);
+          return;
+        }
         if (o.k === 'ice') {
           var iw = o.w, il = Math.round(x - iw / 2), roofB = GROUND - 28;
           g.fillStyle = '#3d2f66'; g.fillRect(il - 1, 14, iw + 2, roofB - 14 + 1);
@@ -13682,9 +13853,18 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         g.drawImage(im2, Math.round(cx), Math.round(cy), cw, ch);
         if (big) g.drawImage(S.crown, Math.round(cx + cw / 2 - 9), Math.round(cy - 9), 18, 10);
       }
+      // 질주 부스트 잔상
+      var hy = Math.round(y), hx = HX;
+      if (dashT > 0) {
+        g.save();
+        g.globalAlpha = 0.32;
+        g.fillStyle = '#ffd447'; g.fillRect(hx - 20, hy - 14, 14, 11);
+        g.globalAlpha = 0.2;
+        g.fillStyle = '#8ee4ff'; g.fillRect(hx - 30, hy - 12, 12, 9);
+        g.restore();
+      }
       // 하루와 썰매
       if (!(inv > 0 && Math.floor(t * 12) % 2 === 0)) {
-        var hy = Math.round(y), hx = HX;
         if (duck) {
           // 숙이기: 썰매 안에 쏙 들어가 머리만 보인다
           g.drawImage(S.sit, 0, 0, S.sit.width, 7, hx - 6, hy - 12, S.sit.width, 7);   // 머리만, 썰매에 쏙
@@ -13694,15 +13874,42 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
           g.drawImage(S.jump, hx - 6, hy - 21);
         }
         g.fillStyle = '#3d2f66'; g.fillRect(hx - 9, hy - 5, 19, 4); g.fillRect(hx + 9, hy - 9, 3, 5);
-        g.fillStyle = '#e04f5f'; g.fillRect(hx - 8, hy - 5, 17, 2); g.fillRect(hx + 10, hy - 8, 1, 3);
+        g.fillStyle = dashT > 0 ? '#ffd447' : '#e04f5f'; g.fillRect(hx - 8, hy - 5, 17, 2); g.fillRect(hx + 10, hy - 8, 1, 3);
         g.fillStyle = '#b07a4f'; g.fillRect(hx - 8, hy - 2, 18, 1);
       }
-      // 착지 눈보라
+      // 보호막 방울 연출
+      if (shield) {
+        var sr = Math.round((duck ? 12 : 15) + Math.sin(t * 7) * 0.8 + shieldPop * 10);
+        var scy = hy - (duck ? 7 : 10);
+        g.save();
+        g.globalAlpha = 0.22;
+        disc(g, hx, scy, sr, '#8ee4ff');
+        g.globalAlpha = 0.85;
+        g.strokeStyle = '#ffffff'; g.lineWidth = 1;
+        g.beginPath(); g.arc(hx, scy, sr, 0, Math.PI * 2); g.stroke();
+        g.fillStyle = '#ffffff';
+        var ang = t * 3.4;
+        g.fillRect(Math.round(hx + Math.cos(ang) * (sr - 2)) - 1, Math.round(scy + Math.sin(ang) * (sr - 2)) - 1, 2, 2);
+        g.restore();
+      }
+      // 착지·질주·보호막 파편
       puffs.forEach(function (pf) {
         var s2 = pf.life > 0.35 ? 3 : pf.life > 0.15 ? 2 : 1;
-        g.fillStyle = pf.life > 0.25 ? '#ffffff' : '#dbe8fa';
+        g.fillStyle = pf.col ? pf.col : (pf.life > 0.25 ? '#ffffff' : '#dbe8fa');
         g.fillRect(sx(pf.x), Math.round(pf.y), s2, s2);
       });
+      // 고속 바람선(스피드 라인)
+      if (curV >= 145 || dashT > 0 || boostT > 0) {
+        var lineCount = dashT > 0 ? windLines.length : Math.min(windLines.length, Math.max(4, Math.floor((curV - 130) / 14)));
+        g.save();
+        for (var wlIdx = 0; wlIdx < lineCount; wlIdx++) {
+          var wl = windLines[wlIdx];
+          g.globalAlpha = dashT > 0 ? 0.55 : Math.min(0.45, 0.16 + (curV - 140) * 0.0022);
+          g.fillStyle = (dashT > 0 && wlIdx % 3 === 0) ? '#fff2a6' : '#ffffff';
+          g.fillRect(Math.round(wl.x), Math.round(wl.y), Math.round(wl.w), dashT > 0 && wlIdx % 4 === 0 ? 2 : 1);
+        }
+        g.restore();
+      }
       if (popT > 0) txt(g, popTxt, HX, Math.round(y) - 30 - Math.round((0.7 - popT) * 14), 9, '#e04f5f', '#ffffff', 'center');
       // 눈송이
       flakes.forEach(function (f) { g.fillStyle = '#ffffff'; g.fillRect(Math.round(f.x), Math.round(f.y), f.d, f.d); });
@@ -13718,21 +13925,33 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       g.fillStyle = '#ffffff'; g.fillRect(W / 2 - 60, 6, 120, 4);
       g.fillStyle = '#ffd447'; g.fillRect(W / 2 - 60, 6, Math.round(120 * p), 4);
       if (chase) { g.fillStyle = '#7a68c8'; g.fillRect(W / 2 - 60 + Math.max(0, Math.round(120 * Math.max(0, dist - gap) / len)), 4, 2, 8); }
+      // 속도 배율 배지 (진행 막대 오른쪽)
+      var spdRatio = (curV / BASE_SPEED).toFixed(1) + 'x';
+      var spdCol = dashT > 0 ? '#ff6a2b' : (boostT > 0 ? '#e07a18' : '#3d2f66');
+      txt(g, spdRatio, W / 2 + 66, 11, 8, spdCol, '#ffffff', 'left');
+      // 보호막 보유 표시 (진행 막대 왼쪽)
+      if (shield) g.drawImage(S.shield, W / 2 - 76, 2, 11, 11);
+      // 질주 부스트 남은 시간 게이지
+      if (dashT > 0 && !(dashT < 0.7 && Math.floor(t * 10) % 2)) {
+        g.fillStyle = '#3d2f66'; g.fillRect(W / 2 - 41, 14, 82, 5);
+        g.fillStyle = '#fff3c4'; g.fillRect(W / 2 - 40, 15, 80, 3);
+        g.fillStyle = '#ff9a3c'; g.fillRect(W / 2 - 40, 15, Math.round(80 * Math.min(1, dashT / 3.2)), 3);
+      }
     }
 
     start(1);   // 시작 전 고르기 화면 뒤에도 1스테이지 그림이 보이게(안 하면 draw가 빈 값을 읽는다)
     return {
       start: start, step: step, draw: draw,
-      onContinue: function () { inv = 2; slowT = 0; if (chase) gap = 56; if (overPit(dist)) { var p = overPit(dist); dist = p.x1 + 6; } y = GROUND; vy = 0; onGround = true; jumps = 0; combo = 0; comboT = 0; buf = 0; landT = 0; curPlat = null; },
-      debug: function () { return { combo: combo, duck: duck, plat: curPlat ? curPlat.top : null, forks: forks.map(function (f) { return { x0: f.x0, x1: f.x1, top: f.top, gaps: f.gaps, rode: f.rode, fell: f.fell, over: f.over }; }), dist: Math.round(dist), len: len, y: Math.round(y), vy: Math.round(vy), onGround: onGround, jumps: jumps, hits: hits, gap: chase ? Math.round(gap) : null, inv: +inv.toFixed(2), t: +t.toFixed(1) }; },
-      objs: function () { return objs; }, pits: function () { return pits; }, speed: function () { return speed * (slowT > 0 ? 0.6 : 1); }
+      onContinue: function () { inv = 2; slowT = 0; dashT = 0; if (chase) gap = 56; if (overPit(dist)) { var p = overPit(dist); dist = p.x1 + 6; } y = GROUND; vy = 0; onGround = true; jumps = 0; combo = 0; comboT = 0; buf = 0; landT = 0; curPlat = null; },
+      debug: function () { return { combo: combo, duck: duck, plat: curPlat ? curPlat.top : null, forks: forks.map(function (f) { return { x0: f.x0, x1: f.x1, top: f.top, gaps: f.gaps, rode: f.rode, fell: f.fell, over: f.over }; }), dist: Math.round(dist), len: len, y: Math.round(y), vy: Math.round(vy), onGround: onGround, jumps: jumps, hits: hits, gap: chase ? Math.round(gap) : null, inv: +inv.toFixed(2), t: +t.toFixed(1), speed: speed, curV: Math.round(curV), dashT: +dashT.toFixed(2), shield: shield }; },
+      objs: function () { return objs; }, pits: function () { return pits; }, speed: function () { return curV || speed * (slowT > 0 ? 0.6 : 1); }
     };
   }
 
   var mount = K.make({
     key: 'snowsled', title: '눈썰매 달리기', W: W, H: H, stageNames: NAMES,
     theme: { edge: '#4a7ac8', ink: '#3d2f66', accent: '#ffd447', panel: '#fff8e8' },
-    help: ['썰매는 저절로 달려요. 톡 누르면 점프, 하늘에서 한 번 더 누르면 2단 점프!', '땅에 닿는 순간 톡 누르면 멋진 착지! 이어 하면 콤보로 빨라져요.', '고드름·눈새는 숙이기 버튼을 꾹(↓). 갈림길 위쪽 별길엔 별이 가득!'],
+    help: ['썰매는 저절로 달려요. 톡 누르면 점프, 하늘에서 한 번 더 누르면 2단 점프!', '스테이지가 올라갈수록 빨라져요! 번개는 무적 슈퍼 질주, 방패는 1회 보호막!', '고드름·눈새는 숙이기 버튼을 꾹(↓). 갈림길 위쪽 별길엔 별이 가득!'],
     buttons: [{ k: 'down', label: '숙이기', side: 'L', big: true }],
     pointer: true,
     create: create
