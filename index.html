@@ -279,6 +279,7 @@ body{background:radial-gradient(ellipse at 50% 0,#37315c,var(--night) 72%);paddi
   #main.scene-panel{position:relative;--card-height:min(40vh,460px)}
   #main.scene-panel:has(> #panel > .addition-pane){--card-height:min(62vh,70%,710px)}
   #main.scene-panel:has(> #panel > .vq-wrap){--card-height:min(58vh,640px)}
+  #main.scene-panel:has(> #panel > .qboard:not([hidden])){--card-height:min(58vh,650px)}
   #main.scene-panel > #panel{position:absolute;z-index:4;inset:auto 2px 2px;
     height:var(--card-height);max-height:none}
   #main.scene-panel:has(> #panel:not([hidden])) #sceneView{bottom:var(--card-height)}
@@ -643,6 +644,21 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 .sell-qty-wrap b{min-width:38px;text-align:center;font-weight:400;font-size:15px;color:#5a2e4c;font-variant-numeric:tabular-nums}
 @media(max-width:670px){.quest-wrap .bagtop h2{font-size:22px!important}.quest-activity h3{font-size:20px}.quest-pieces,.quest-bins{grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr))}}
 
+/* 문제 풀이 계산 화이트보드 */
+.qboard{border:2px solid #cbb3c2;border-radius:14px;background:#fff;overflow:hidden;margin:6px 0 8px;box-shadow:0 2px 6px rgba(45,26,48,.08)}
+.qboard-bar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:6px 9px;background:#faf2e6;border-bottom:1.5px solid #e6d5c3}
+.qboard-title{font-size:13px;color:#5b3b52;margin-right:auto;white-space:nowrap}
+.qboard-btn{min-height:30px;padding:3px 9px;border-radius:8px;border:1.5px solid #b89eb0;background:#fff;color:#4a2d44;font:inherit;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:3px;line-height:1}
+.qboard-btn.on{background:#654a79;border-color:#4a2d44;color:#fffaf0}
+.qboard-btn:disabled{opacity:.42;cursor:not-allowed}
+.qboard-dot{width:22px;height:22px;min-height:22px;border-radius:999px;border:2px solid #fff;box-shadow:0 0 0 1.5px #b89eb0;padding:0;cursor:pointer;flex:none}
+.qboard-dot.on{box-shadow:0 0 0 2.5px #4a2d44;transform:scale(1.08)}
+.qboard-pad{position:relative;width:100%;height:176px;background-color:#fff;background-image:radial-gradient(circle,rgba(95,80,115,.22) 1px,transparent 1px);background-size:16px 16px;touch-action:none;user-select:none;-webkit-user-select:none}
+.qboard-cv{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}
+.qboard.erasing .qboard-cv{cursor:cell}
+.qboard-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:rgba(102,81,109,.48);pointer-events:none;transition:opacity .18s}
+.qboard.has-ink .qboard-hint{opacity:0}
+@media (max-height:680px),(max-width:600px){.qboard-pad{height:136px}.qboard-title{font-size:12px}.qboard-btn{font-size:12px;padding:2px 7px;min-height:28px}}
 /* 두 자리 덧셈의 연습 칠판과 전투 계산장 */
 #panel:has(>.addition-pane) { max-height: 82%; }
 @media (min-width: 760px) and (orientation: landscape) {
@@ -17996,13 +18012,100 @@ function connectAdditionBook(panel, addends, quizInput, trigger, currentAnswer) 
   return {close, refreshAnswer};
 }
 
+function attachQuizWhiteboard(root){
+  if(!root)return null;
+  const cv=root.querySelector(".qboard-cv"),pad=root.querySelector(".qboard-pad");
+  const penBtn=root.querySelector('[data-qb="pen"]'),eraBtn=root.querySelector('[data-qb="eraser"]');
+  const undoBtn=root.querySelector('[data-qb="undo"]'),clrBtn=root.querySelector('[data-qb="clear"]');
+  const dots=[...root.querySelectorAll("[data-qbc]")];
+  if(!cv||!pad)return null;
+  const g=cv.getContext("2d");
+  let tool="pen",color="#1f2c4d",strokes=[],cur=null,activeId=null,dpr=1;
+  const syncBtns=()=>{
+    if(penBtn)penBtn.classList.toggle("on",tool==="pen");
+    if(eraBtn)eraBtn.classList.toggle("on",tool==="eraser");
+    root.classList.toggle("erasing",tool==="eraser");
+    root.classList.toggle("has-ink",strokes.length>0);
+    if(undoBtn)undoBtn.disabled=strokes.length===0;
+    if(clrBtn)clrBtn.disabled=strokes.length===0;
+    dots.forEach(d=>d.classList.toggle("on",tool==="pen"&&d.dataset.qbc===color));
+  };
+  const drawStroke=st=>{
+    if(!st||!st.pts.length)return;
+    g.save();
+    g.lineCap="round";g.lineJoin="round";
+    if(st.tool==="eraser"){g.globalCompositeOperation="destination-out";g.strokeStyle="#000";g.lineWidth=18}
+    else{g.globalCompositeOperation="source-over";g.strokeStyle=st.color;g.lineWidth=3.2}
+    const pts=st.pts;
+    g.beginPath();
+    if(pts.length===1){g.moveTo(pts[0].x,pts[0].y);g.lineTo(pts[0].x+0.1,pts[0].y+0.1)}
+    else{
+      g.moveTo(pts[0].x,pts[0].y);
+      for(let i=1;i<pts.length-1;i++){
+        const mx=(pts[i].x+pts[i+1].x)/2,my=(pts[i].y+pts[i+1].y)/2;
+        g.quadraticCurveTo(pts[i].x,pts[i].y,mx,my);
+      }
+      g.lineTo(pts[pts.length-1].x,pts[pts.length-1].y);
+    }
+    g.stroke();g.restore();
+  };
+  const redraw=()=>{
+    g.save();g.setTransform(dpr,0,0,dpr,0,0);
+    g.clearRect(0,0,cv.width/dpr,cv.height/dpr);
+    for(const st of strokes)drawStroke(st);
+    g.restore();
+  };
+  const resize=()=>{
+    const r=pad.getBoundingClientRect();
+    if(r.width<2||r.height<2)return;
+    dpr=Math.min(2,window.devicePixelRatio||1);
+    const w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
+    if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;redraw()}
+  };
+  const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+  cv.addEventListener("pointerdown",e=>{
+    if(e.button!==0&&e.pointerType==="mouse")return;
+    e.preventDefault();
+    if(cv.setPointerCapture){try{cv.setPointerCapture(e.pointerId)}catch(_){}}
+    activeId=e.pointerId;
+    const p=pos(e);
+    cur={tool,color,pts:[p]};
+    strokes.push(cur);
+    syncBtns();
+    g.save();g.setTransform(dpr,0,0,dpr,0,0);drawStroke(cur);g.restore();
+  });
+  cv.addEventListener("pointermove",e=>{
+    if(!cur||e.pointerId!==activeId)return;
+    e.preventDefault();
+    const p=pos(e),last=cur.pts[cur.pts.length-1];
+    if(Math.hypot(p.x-last.x,p.y-last.y)<1.4)return;
+    cur.pts.push(p);
+    redraw();
+  });
+  const endStroke=e=>{if(e.pointerId!==activeId)return;activeId=null;cur=null};
+  cv.addEventListener("pointerup",endStroke);
+  cv.addEventListener("pointercancel",endStroke);
+  if(penBtn)penBtn.onclick=()=>{tool="pen";syncBtns()};
+  if(eraBtn)eraBtn.onclick=()=>{tool="eraser";syncBtns()};
+  dots.forEach(d=>{d.onclick=()=>{tool="pen";color=d.dataset.qbc;syncBtns()}});
+  if(undoBtn)undoBtn.onclick=()=>{if(!strokes.length)return;strokes.pop();syncBtns();redraw()};
+  if(clrBtn)clrBtn.onclick=()=>{if(!strokes.length)return;strokes=[];syncBtns();redraw()};
+  const ro=typeof ResizeObserver!=="undefined"?new ResizeObserver(resize):null;
+  if(ro)ro.observe(pad);
+  resize();syncBtns();
+  return{destroy(){if(ro)ro.disconnect()}};
+}
 function ask(q,opt={}){const gen=quitGen;return new Promise(res0=>{const res=v=>{if(gen===quitGen)res0(v)};
   const p=$("panel");p.hidden=false;
   const addends=opt.attack&&q.course==="preview"&&!q.choices?q.twoAddends:null;
-  let book;
-  p.innerHTML=`${opt.defense?'<div class="guard-banner"><b>깨비의 숫자 공격!</b><span>정답 방패를 골라 막아요 · 두 번 연속 막으면 반사!</span><div class="guard-timer"><i></i><b></b></div></div>':''}<div class="qhead"><span class="stars">${"★".repeat(q.tier||q.level)}</span><span>${q.name}</span><span class="sp"></span>${opt.close?'<button class="tool" id="askClose">노트로</button>':""}${addends?'<button class="tool" id="writeAddition">써서 풀기</button>':""}<button class="tool" id="readBtn">읽어 줘</button><button class="tool" id="hintBtn" ${s.charm||opt.test?'':'disabled'}>${opt.test?"힌트 보기":`부적 쓰기 ${s.charm}`}</button></div><div class="qbody" id="qbody">${q.html}<div id="hintWrap" style="width:100%"></div></div><div id="qinput"></div>`;
-  const body=$("qbody"),inp=$("qinput");let val="",done=false,picked=null;const answerDigits=String(q.answer).length,maxDigits=Math.max(4,answerDigits);body.classList.toggle("wide-answer",answerDigits>3);
-  $("readBtn").onclick=()=>speak(sayText(q,body));if(opt.close)$("askClose").onclick=()=>{if(done)return;done=true;quitGen++;askKey=null;sfx.tap();opt.close()};
+  const useBoard=!opt.defense&&q.course!=="vocab";
+  let book,qboard;
+  const boardHtml=useBoard?`<div class="qboard" id="qboard"><div class="qboard-bar"><span class="qboard-title">✏️ 계산 화이트보드</span><button type="button" class="qboard-dot on" data-qbc="#1f2c4d" style="background:#1f2c4d" aria-label="남색 펜"></button><button type="button" class="qboard-dot" data-qbc="#c8402f" style="background:#c8402f" aria-label="빨간 펜"></button><button type="button" class="qboard-btn on" data-qb="pen">펜</button><button type="button" class="qboard-btn" data-qb="eraser">지우개</button><button type="button" class="qboard-btn" data-qb="undo" aria-label="되돌리기" disabled>↶</button><button type="button" class="qboard-btn" data-qb="clear" disabled>모두 지우기</button></div><div class="qboard-pad"><canvas class="qboard-cv"></canvas><span class="qboard-hint">여기에 손이나 펜으로 계산해 보세요</span></div></div>`:"";
+  p.innerHTML=`${opt.defense?'<div class="guard-banner"><b>깨비의 숫자 공격!</b><span>정답 방패를 골라 막아요 · 두 번 연속 막으면 반사!</span><div class="guard-timer"><i></i><b></b></div></div>':''}<div class="qhead"><span class="stars">${"★".repeat(q.tier||q.level)}</span><span>${q.name}</span><span class="sp"></span>${opt.close?'<button class="tool" id="askClose">노트로</button>':""}${addends?'<button class="tool" id="writeAddition">써서 풀기</button>':""}<button class="tool" id="readBtn">읽어 줘</button><button class="tool" id="hintBtn" ${s.charm||opt.test?'':'disabled'}>${opt.test?"힌트 보기":`부적 쓰기 ${s.charm}`}</button></div><div class="qbody" id="qbody">${q.html}<div id="hintWrap" style="width:100%"></div></div>${boardHtml}<div id="qinput"></div>`;
+  const body=$("qbody"),inp=$("qinput"),qboardEl=$("qboard");
+  if(qboardEl)qboard=attachQuizWhiteboard(qboardEl);
+  let val="",done=false,picked=null;const answerDigits=String(q.answer).length,maxDigits=Math.max(4,answerDigits);body.classList.toggle("wide-answer",answerDigits>3);
+  $("readBtn").onclick=()=>speak(sayText(q,body));if(opt.close)$("askClose").onclick=()=>{if(done)return;qboard?.destroy();done=true;quitGen++;askKey=null;sfx.tap();opt.close()};
   $("hintBtn").onclick=e=>{if(!opt.test){if(s.charm<=0)return;s.charm--}e.target.disabled=true;e.target.textContent=opt.test?"힌트":"부적 씀";$("hintWrap").innerHTML=`<div class="hintbox">${q.hint}</div>`;renderHud();sfx.tap()};
   if(q.autoHint&&q.hint)$("hintWrap").innerHTML=`<div class="hintbox">${q.hint}</div>`;
   if(opt.defense&&!opt.limit)p.querySelector(".guard-timer").hidden=true;
@@ -18010,7 +18113,7 @@ function ask(q,opt={}){const gen=quitGen;return new Promise(res0=>{const res=v=>
   const show=()=>{slots().forEach(n=>n.textContent=val);book?.refreshAnswer()};
   /* 2026-12-14: 문제를 보여 준 때부터 답할 때까지의 시간을 종류별로 기록한다(recordCourse의 ms) */
   const shownAt=performance.now();
-  const finish=(ok)=>{book?.close(false);done=true;askKey=null;if(!opt.test&&!opt.review){if(q.course)recordCourse(q,ok,performance.now()-shownAt);else record(q.skill,ok,q.level);if(ok)gardenGrow(GARDEN_PT.quiz)}if(!ok&&!opt.test&&!opt.review)noteWrong(q);
+  const finish=(ok)=>{book?.close(false);qboard?.destroy();if(!ok&&qboardEl)qboardEl.hidden=true;done=true;askKey=null;if(!opt.test&&!opt.review){if(q.course)recordCourse(q,ok,performance.now()-shownAt);else record(q.skill,ok,q.level);if(ok)gardenGrow(GARDEN_PT.quiz)}if(!ok&&!opt.test&&!opt.review)noteWrong(q);
     if(ok){sfx.ok();slots().forEach(n=>n.classList.add("ok"));setTimeout(()=>res(true),520)}
     else{sfx.no();slots().forEach(n=>n.classList.add("no"));if(opt.onWrong)opt.onWrong();
       /* 2026-11-23: 틀린 직후 바로 왜 틀렸는지 보도록 내 답과 정답을 나란히, 고른 보기는 표시를 남기고, 숨긴 문제 그림은 다시 볼 수 있게 한다 */
