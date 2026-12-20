@@ -21513,7 +21513,16 @@ function openDuckPond(returnTo="map"){
     if(pondState?.feedMode&&(s.duckFeed||0)>0){tossFeedAt(nx,ny);return}
     let hit=null,best=0.14;
     for(const d of ducks){const dist=Math.hypot(nx-d.x,ny-d.y);if(dist<best){best=dist;hit=d}}
-    if(hit){greetDuck(hit)}
+    if(hit){
+      const dIdx=VOC_DUCKS.findIndex(x=>x.id===hit.id);
+      if(dIdx>=0){
+        hitPondSlot(dIdx);
+        const sc=POND_SCALE[dIdx]||POND_SCALE[0];
+        if(!rhythm.active)rJudgeTexts.push({x:hit.x*pondW,y:Math.max(36,hit.y*pondH-48),text:`♪ ${sc.n}`,col:"#ffe46b",t0:performance.now()});
+      }else{
+        greetDuck(hit);
+      }
+    }
   });
   getPondBg();getFeedHand();
   const g=cvP.getContext("2d",{alpha:false});
