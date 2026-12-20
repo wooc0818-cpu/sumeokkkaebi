@@ -733,7 +733,9 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 .garden-row-strip{display:grid;grid-template-columns:84px repeat(4,minmax(0,1fr));gap:7px;align-items:stretch}
 .garden-row-pet.hungry{border-color:#e07a32;background:#fff1de;animation:bob 1.4s infinite}
 .garden-row-pet.hungry small{color:#b94a14;font-weight:700}
-.garden-sell-toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:22;min-width:240px;max-width:min(420px,calc(100vw - 32px));padding:14px 20px;border-radius:18px;border:3px solid #f2b632;background:linear-gradient(180deg,#fff9eb,#f7e8c6);color:#3a2338;box-shadow:0 10px 28px rgba(14,10,32,.55),0 0 0 3px rgba(58,35,56,.45);display:flex;align-items:center;gap:14px;cursor:pointer;animation:gstPop .24s cubic-bezier(.2,1.35,.4,1)}
+.garden-sell-toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:22;min-width:260px;max-width:min(440px,calc(100vw - 32px));padding:14px 44px 14px 18px;border-radius:18px;border:3px solid #f2b632;background:linear-gradient(180deg,#fff9eb,#f7e8c6);color:#3a2338;box-shadow:0 10px 28px rgba(14,10,32,.55),0 0 0 3px rgba(58,35,56,.45);display:flex;align-items:center;gap:14px;animation:gstPop .24s cubic-bezier(.2,1.35,.4,1)}
+.garden-sell-toast .gst-close{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:999px;border:2px solid #b58d6c;background:#fff;color:#4a2d44;font-size:15px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
+.garden-sell-toast .gst-close:active{transform:scale(.92)}
 .garden-sell-toast.lucky{border-color:#ff8a3d;background:linear-gradient(180deg,#fff7d6,#ffe0a8);box-shadow:0 10px 30px rgba(242,182,50,.45),0 0 0 3px #c8402f}
 .garden-sell-toast img{width:46px;height:46px;flex:none;object-fit:contain;image-rendering:pixelated;background:#fff;border:2px solid #d7c0cc;border-radius:12px;padding:3px}
 .garden-sell-toast .gst-ico{width:46px;height:46px;flex:none;display:grid;place-items:center;font-size:28px;background:#fff;border:2px solid #d7c0cc;border-radius:12px}
@@ -20784,7 +20786,7 @@ const ARCADE_GAMES=[
   {id:"snowsled",n:"눈썰매 달리기",fee:KIT_FEE,color:"#3c8fb8",trim:"#ffffff",desc:"300원에 생명 5개! 톡 눌러 점프, 한 번 더 누르면 2단 점프. 눈깨비를 따돌려요!",screen:()=>kitThumb("snowsled"),open:()=>openKitGame("snowsled","snowSled"),best:()=>kitBest("snowsled")},
 ];
 function openArcade(){if(awardArcade().length)save();closeMiniGames();const m=arcPanel();arcFrom="arcade";
-  m.innerHTML=`<div class="arc-menu"><header class="arc-top">${backBtn("arcExit")}<div class="arc-title"><p class="mini-kicker">달빛 마을 오락실 · v21</p><h2>어떤 놀이를 할까요?</h2></div><p class="moneyline"><span class="coin"></span> <b>${won(s.coins)}</b></p></header><div class="arc-hall arc-grid">${ARCADE_GAMES.map(g=>{const poor=s.coins<g.fee;return`<div class="cab-wrap"><button class="cab" data-cab="${g.id}" style="--cab:${g.color};--trim:${g.trim}" aria-label="${g.n}${g.sub?" · "+g.sub:""}, 한 판 ${won(g.fee)}${poor?", 구경·차고 가능":""}"><span class="cab-marquee"><span>${g.n}${g.sub?`<small class="cab-sub">${g.sub}</small>`:""}</span></span><span class="cab-bezel"><span class="cab-screen"><img src="${g.screen()}" alt=""><em>${poor?"구경 · 기록 보기":"누르면 시작!"}</em></span></span><span class="cab-panel" aria-hidden="true"><i class="cab-stick"></i><i class="cab-b"></i><i class="cab-b b2"></i></span><span class="cab-door"><span class="cab-slot" aria-hidden="true"></span><b>한 판 ${won(g.fee)}</b></span></button><p class="cab-desc">${g.desc}<br><small>${g.best()}</small></p></div>`}).join("")}</div></div>`;
+  m.innerHTML=`<div class="arc-menu"><header class="arc-top">${backBtn("arcExit")}<div class="arc-title"><p class="mini-kicker">달빛 마을 오락실 · v22</p><h2>어떤 놀이를 할까요?</h2></div><p class="moneyline"><span class="coin"></span> <b>${won(s.coins)}</b></p></header><div class="arc-hall arc-grid">${ARCADE_GAMES.map(g=>{const poor=s.coins<g.fee;return`<div class="cab-wrap"><button class="cab" data-cab="${g.id}" style="--cab:${g.color};--trim:${g.trim}" aria-label="${g.n}${g.sub?" · "+g.sub:""}, 한 판 ${won(g.fee)}${poor?", 구경·차고 가능":""}"><span class="cab-marquee"><span>${g.n}${g.sub?`<small class="cab-sub">${g.sub}</small>`:""}</span></span><span class="cab-bezel"><span class="cab-screen"><img src="${g.screen()}" alt=""><em>${poor?"구경 · 기록 보기":"누르면 시작!"}</em></span></span><span class="cab-panel" aria-hidden="true"><i class="cab-stick"></i><i class="cab-b"></i><i class="cab-b b2"></i></span><span class="cab-door"><span class="cab-slot" aria-hidden="true"></span><b>한 판 ${won(g.fee)}</b></span></button><p class="cab-desc">${g.desc}<br><small>${g.best()}</small></p></div>`}).join("")}</div></div>`;
   m.querySelectorAll("[data-cab]").forEach(b=>b.onclick=()=>ARCADE_GAMES.find(g=>g.id===b.dataset.cab)?.open());$("arcExit").onclick=exitArcade}
 function windThumb(){const c=document.createElement("canvas");c.width=96;c.height=72;const g=c.getContext("2d");g.imageSmoothingEnabled=false;
   [["#9cc3ff",0],["#b9d3ff",18],["#dbe3ff",36],["#fbe5ea",54]].forEach(([f,y])=>{g.fillStyle=f;g.fillRect(0,y,96,18)});
@@ -23464,11 +23466,12 @@ function showGardenSellToast(info){
   if(!el||!info)return;
   el.className="garden-sell-toast"+(info.lucky?" lucky":"");
   const media=info.icon?`<img src="${info.icon}" alt="">`:`<span class="gst-ico" aria-hidden="true">${info.emoji||"🌾"}</span>`;
-  el.innerHTML=`${media}<div class="gst-body"><div class="gst-title">${esc(info.title||"💰 농작물 판매 완료!")}</div><div class="gst-main">${esc(info.item||"농작물")} · <b>+${won(info.earned||0)}</b></div>${info.sub?`<div class="gst-sub">${esc(info.sub)}</div>`:""}</div>`;
+  el.innerHTML=`${media}<div class="gst-body"><div class="gst-title">${esc(info.title||"💰 농작물 판매 완료!")}</div><div class="gst-main">${esc(info.item||"농작물")} · <b>+${won(info.earned||0)}</b></div>${info.sub?`<div class="gst-sub">${esc(info.sub)}</div>`:""}</div><button type="button" class="gst-close" id="gardenSellToastClose" aria-label="판매 보고 닫기">✕</button>`;
   el.hidden=false;
-  el.onclick=()=>{el.hidden=true;clearTimeout(gardenSellToastT)};
+  el.onclick=null;
   clearTimeout(gardenSellToastT);
-  gardenSellToastT=setTimeout(()=>{el.hidden=true},3600);
+  const closeBtn=$("gardenSellToastClose");
+  if(closeBtn)closeBtn.onclick=()=>{sfx.tap();el.hidden=true};
 }
 
 function gardenReportLine(rep){
