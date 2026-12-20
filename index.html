@@ -11381,6 +11381,15 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
     8: { name: '번개 깨비', art: 'WALKER', pal: 'WALKER_PAL', recolor: { d: '#f3c641', l: '#fff0a0' }, hp: 88, moves: ['rain', 'ring', 'aim', 'dash', 'summon'] },
     10: { name: '깨비 왕', art: 'FLOATER', pal: 'FLOATER_PAL', recolor: { o: '#b07ae0', y: '#dcc4ff' }, crown: true, hp: 110, moves: ['ring', 'fan', 'aim', 'rain', 'dash', 'summon'] }
   };
+  // 홀수 스테이지 끝 꼬마 대장(2배 크기, 짧게). 이기면 별 문이 내려온다.
+  var MINI = {
+    1: { name: '꼬마 구름 깨비', art: 'WALKER', pal: 'WALKER_PAL', hp: 16, mini: true, moves: ['drop', 'drop', 'summon'] },
+    3: { name: '꼬마 폴짝 깨비', art: 'HOPPER', pal: 'HOPPER_PAL', hp: 22, mini: true, moves: ['drop', 'fan', 'summon'] },
+    5: { name: '꼬마 노을 깨비', art: 'FLOATER', pal: 'FLOATER_PAL', recolor: { o: '#ff7a5c', y: '#ffc0a0' }, hp: 28, mini: true, moves: ['fan', 'drop', 'aim'] },
+    7: { name: '꼬마 번개 구름', art: 'WALKER', pal: 'WALKER_PAL', recolor: { d: '#f3c641', l: '#fff0a0' }, hp: 34, mini: true, moves: ['rain', 'aim', 'drop'] },
+    9: { name: '꼬마 달빛 깨비', art: 'FLOATER', pal: 'FLOATER_PAL', recolor: { o: '#8f86c9', y: '#d6d0f5' }, hp: 40, mini: true, moves: ['ring', 'drop', 'aim'] }
+  };
+  function bossDef(n) { return BOSS[n] || MINI[n] || null; }
   var POW = {
     tri: { name: '세 갈래 방울', fill: '#b8f0c0', edge: '#3fa65a', glyph: 'Ⅲ' },
     pierce: { name: '꿰뚫기 방울', fill: '#dcc4ff', edge: '#7b4fcf', glyph: '→' },
@@ -11404,14 +11413,15 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
     }
     spr.float = en(A.FLOATER, A.FLOATER_PAL);
     spr.dive = en(A.FLOATER, K.recolor(A.FLOATER_PAL, { o: '#ff7a9a', y: '#ffc2d2' }));
+    spr.swoop = en(A.FLOATER, K.recolor(A.FLOATER_PAL, { o: '#9a6ad8', y: '#d4bdf5' }));
     spr.hop = en(A.HOPPER, A.HOPPER_PAL, A.HOPPER_FEET);
     spr.cloud = en(A.WALKER, A.WALKER_PAL, A.WALKER_FEET);
     spr.crown = K.sprite(A.CROWN, A.CROWN_PAL);
     spr.boss = {};
-    Object.keys(BOSS).forEach(function (k) {
-      var b = BOSS[k], pal = b.recolor ? K.recolor(A[b.pal], b.recolor) : A[b.pal];
+    [BOSS, MINI].forEach(function (tbl) { Object.keys(tbl).forEach(function (k) {
+      var b = tbl[k], pal = b.recolor ? K.recolor(A[b.pal], b.recolor) : A[b.pal];
       spr.boss[k] = { a: K.sprite(A[b.art], pal), w: K.sprite(A[b.art], K.whitePal(pal)) };
-    });
+    }); });
     return spr;
   }
 
@@ -11419,7 +11429,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
     var S = build();
     var g0 = { stage: 1 };
     var P, shots, foes, eshots, items, parts, clouds, bg, boss, gate;
-    var idc = 0, wipe = false, t, nextWave, waveEnd, hurtCount, phase, endT, power, powT, shieldOn, fireT, waveN, itemT, god = false;
+    var idc = 0, wipe = false, t, nextWave, waveEnd, hurtCount, phase, endT, power, powT, shieldOn, fireT, waveN, itemT, hinted, god = false;
 
     function makeBg(n) {
       var c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -11445,17 +11455,20 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       clouds = [];
       for (var i = 0; i < 9; i++) clouds.push({ x: api.rand() * W, y: api.rand() * H, r: 6 + (api.rand() * 10 | 0), v: 12 + api.rand() * 22 });
       bg = makeBg(n);
-      t = 0; nextWave = 0.4; waveEnd = 36 + n * 4; hurtCount = 0; phase = 'waves'; endT = 0;
+      // 홀수 스테이지는 끝에 꼬마 대장이 붙으므로 물결을 8초 줄인다.
+      t = 0; nextWave = 0.4; waveEnd = 36 + n * 4 - (MINI[n] ? 8 : 0); hurtCount = 0; hinted = {}; phase = 'waves'; endT = 0;
       power = null; powT = 0; shieldOn = false; fireT = 0; waveN = 0; itemT = 14;
     }
 
     // ── 깨비 만들기 ──
     function foe(type, x, y, o) {
-      var f = { id: ++idc, type: type, x: x, y: y, vx: 0, vy: 0, hp: 1, r: 6, t: 0, flash: 0, shootT: 9, phase: 0 };
+      // x0: 살랑 흔들기 기준점. 처음부터 넣어야 첫 걸음에서 x가 NaN(안 보이는 깨비)이 되지 않는다.
+      var f = { id: ++idc, type: type, x: x, x0: x, y: y, vx: 0, vy: 0, hp: 1, r: 6, t: 0, flash: 0, shootT: 9, phase: 0 };
       if (type === 'float') { f.hp = 1; f.vy = 33 + g0.stage * 1.8; }
       if (type === 'hop') { f.hp = 2; f.vy = 22 + g0.stage; f.vx = (x < W / 2 ? 1 : -1) * (34 + g0.stage * 2); }
       if (type === 'cloud') { f.hp = 3 + (g0.stage >> 2); f.vy = 40; f.stopY = 30 + api.rand() * 50; f.shootT = 1.2 + api.rand(); }
       if (type === 'dive') { f.hp = 1; f.vy = 36; f.stopY = 30 + api.rand() * 40; }
+      if (type === 'swoop') { f.hp = 1; f.vy = 62; }
       for (var k in o) f[k] = o[k];
       foes.push(f);
       return f;
@@ -11467,15 +11480,33 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       function () { foe('hop', 16, -10); foe('hop', W - 16, -30); },
       function () { foe('cloud', 40 + api.rand() * (W - 80), -10); },
       function () { foe('dive', 30, -10); foe('dive', W - 30, -24); },
-      function () { // 별 줄(쉬는 틈)
-        var x = 20 + api.rand() * (W - 40);
-        for (var i = 0; i < 5; i++) items.push({ kind: 'star', x: x, y: -10 - i * 14, vy: 34 });
+      function () { // 별 줄(쉬는 틈): 화면 양옆 끝에 지그재그로 → 모으려면 날아가야 함
+        var L = api.rand() < 0.5, x = L ? 16 + api.rand() * 14 : W - 16 - api.rand() * 14;
+        for (var i = 0; i < 6; i++) items.push({ kind: 'star', x: x + (i % 2 ? (L ? 8 : -8) : 0), y: -10 - i * 13, vy: 34 });
+      },
+      function () { // 7: 방울 떨어뜨리는 구름 깨비(쏘기 전 '!' 표시, 아래로 똑바로·느리게)
+        // 하루 바로 위면 저절로 나가는 바람방울에 바로 터지므로 30~50칸 옆에 멈춘다.
+        // 방울은 하루 쪽으로 느리게 → 비키거나, 깨비 밑으로 가서 맞히거나.
+        var side = api.rand() < 0.5 ? -1 : 1, off = 30 + api.rand() * 20, cx = P.x + side * off;
+        if (cx < 20 || cx > W - 20) cx = P.x - side * off;
+        foe('cloud', Math.max(20, Math.min(W - 20, cx)), -10, { hp: 2, straight: 1, shootT: 0.9 });
+        hint('drop', '방울이 떨어져요! 옆으로 비켜요');
+      },
+      function () { // 8: 옆에서 하루 높이로 휙 날아오는 깨비
+        var L = api.rand() < 0.5;
+        foe('swoop', L ? -8 : W + 8, 22 + api.rand() * 20, { dir: L ? 1 : -1, ty: Math.max(110, Math.min(H - 30, P.y)) });
+        hint('swoop', '▶ 높이로 보라 깨비가 와요!');
       }
     ];
+    function hint(k, msg) { if (hinted[k]) return; hinted[k] = 1; api.toast(msg, 2); }
     function pickForm() {
-      if (waveN > 0 && waveN % 5 === 4) return 6;
-      var s = g0.stage, pool = [0, 1, 2];
+      var s = g0.stage;
+      if (waveN > 0 && waveN % (s <= 2 ? 4 : 5) === (s <= 2 ? 3 : 4)) return 6;
+      var pool = [0, 1, 2];
       if (s >= 2 || waveN >= 2) pool.push(3);
+      if (s <= 2 && waveN >= 1) pool.push(7);
+      if (waveN >= 2) pool.push(8);
+      if (s <= 2 && waveN >= 4) pool.push(7, 8);
       if (s >= 3) pool.push(4, 3);
       if (s >= 4) pool.push(5);
       if (s >= 6) pool.push(4, 5, 0);
@@ -11526,8 +11557,9 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 
     // ── 대장 ──
     function startBoss() {
-      var b = BOSS[g0.stage];
-      boss = { def: b, x: W / 2, y: -30, hp: b.hp, max: b.hp, t: 0, mi: 0, moveT: 2, flash: 0, dash: 0, vx: 30 };
+      var b = bossDef(g0.stage);
+      boss = { def: b, x: W / 2, y: -30, hp: b.hp, max: b.hp, t: 0, mi: 0, moveT: 2, flash: 0, dash: 0, vx: b.mini ? 24 : 30,
+        sc: b.mini ? 2 : 3, hw: b.mini ? 14 : 20, hh: b.mini ? 12 : 18 };
       phase = 'boss';
       api.sfx('boss');
       api.toast(b.name + ' 나타났다!', 1.8);
@@ -11548,7 +11580,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       b.moveT -= dt;
       if (b.moveT <= 0) {
         var m = b.def.moves[b.mi++ % b.def.moves.length];
-        b.moveT = 2.4 - hard * 0.5 - g0.stage * 0.04;
+        b.moveT = (b.def.mini ? 2.8 : 2.4) - hard * 0.5 - g0.stage * 0.04;
         var sp = 52 + g0.stage * 2.5;
         var i, a;
         if (m === 'fan') { var n = 5 + hard * 2; for (i = 0; i < n; i++) { a = Math.PI / 2 + (i - (n - 1) / 2) * 0.24; eShot(b.x, b.y + 10, Math.cos(a) * sp, Math.sin(a) * sp); } }
@@ -11556,13 +11588,14 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         if (m === 'ring') { var rn = 10 + hard * 4, off = api.rand(); for (i = 0; i < rn; i++) { a = (i + off) / rn * 6.283; eShot(b.x, b.y, Math.cos(a) * sp * 0.8, Math.sin(a) * sp * 0.8, '#b07ae0'); } }
         if (m === 'rain') { for (i = 0; i < 6 + hard * 2; i++) eShot(12 + api.rand() * (W - 24), -4 - api.rand() * 30, 0, sp * 0.75, g0.stage === 8 ? '#f3c641' : '#7fa8dc'); }
         if (m === 'dash') { b.dash = 1.3; b.vx = (P.x > b.x ? 1 : -1) * Math.abs(b.vx || 30); api.toast('휙!', 0.6); }
+        if (m === 'drop') { var dv = aim(b.x, b.y + 10, sp * 0.7); for (i = -1; i <= 1; i++) eShot(b.x + i * 10, b.y + 10, dv[0] + i * 14, dv[1], '#7fa8dc'); }
         if (m === 'summon') { foe('float', b.x - 26, b.y + 6, { vy: 30 }); foe('float', b.x + 26, b.y + 6, { vy: 30 }); }
       }
       if (b.burst > 0) {
         b.burstT -= dt;
         if (b.burstT <= 0) { b.burstT = 0.22; b.burst--; var v = aim(b.x, b.y + 10, 70 + g0.stage * 2); eShot(b.x, b.y + 10, v[0], v[1], '#ff5c7a'); }
       }
-      if (Math.abs(P.x - b.x) < 20 && Math.abs(P.y - b.y) < 18) hurtMe();
+      if (Math.abs(P.x - b.x) < b.hw && Math.abs(P.y - b.y) < b.hh) hurtMe();
     }
 
     function step(dt) {
@@ -11597,7 +11630,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         itemT -= dt;
         if (itemT <= 0) { itemT = 16 + api.rand() * 6; items.push({ kind: POWS[(api.rand() * POWS.length) | 0], x: 24 + api.rand() * (W - 48), y: -10, vy: 24 }); }
         if (t >= waveEnd && foes.length === 0) {
-          if (BOSS[g0.stage]) startBoss();
+          if (bossDef(g0.stage)) startBoss();
           else { phase = 'gate'; gate = { y: -20 }; api.toast('별 문이 보여요!', 1.4); }
         }
       }
@@ -11623,12 +11656,12 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
             if (gone) break;
           }
         }
-        if (!gone && boss && boss.y >= 30 && Math.abs(s.x - boss.x) < 20 && Math.abs(s.y - boss.y) < 18) {
+        if (!gone && boss && boss.y >= 30 && Math.abs(s.x - boss.x) < boss.hw && Math.abs(s.y - boss.y) < boss.hh) {
           boss.hp--; boss.flash = 0.03; gone = true;
           if (t % 0.3 < 0.1) api.sfx('hit');
           if (boss.hp <= 0) {
             puff(boss.x, boss.y, ['#ffd447', '#ffffff', '#ff7a9a', '#b07ae0'], 30);
-            for (var q = 0; q < 6; q++) items.push({ kind: 'star', x: boss.x - 20 + q * 8, y: boss.y, vy: 30 + q * 3 });
+            for (var q = 0; q < (boss.def.mini ? 4 : 6); q++) items.push({ kind: 'star', x: boss.x - 20 + q * 8, y: boss.y, vy: 30 + q * 3 });
             api.toast(boss.def.name + '를 이겼다!', 1.6);
             boss = null; wipe = true;
             foes.forEach(function (f) { if (f.hp > 0) { f.hp = 0; puff(f.x, f.y, ['#ffffff']); } });
@@ -11649,10 +11682,21 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
           if (f.y < f.stopY) f.y += f.vy * dt;
           else {
             f.x += Math.sin(f.t) * 16 * dt;
-            f.shootT -= dt;
-            if (f.shootT <= 0) { f.shootT = Math.max(1.3, 2.4 - g0.stage * 0.1); var v = aim(f.x, f.y + 6, 58 + g0.stage * 2); eShot(f.x, f.y + 6, v[0], v[1]); f.shots = (f.shots || 0) + 1; }
-            if (f.shots >= 3) f.y += 30 * dt;
+            var maxS = f.straight ? 2 : 3;
+            if ((f.shots || 0) < maxS) f.shootT -= dt;   // 다 쏘고 떠날 때는 더 안 쏜다
+            if (f.shootT <= 0 && (f.shots || 0) < maxS) {
+              f.shootT = Math.max(1.3, 2.4 - g0.stage * 0.1);
+              if (f.straight) { var sv = aim(f.x, f.y + 6, 50 + g0.stage * 3); eShot(f.x, f.y + 6, sv[0], sv[1], '#7fa8dc'); }
+              else { var v = aim(f.x, f.y + 6, 58 + g0.stage * 2); eShot(f.x, f.y + 6, v[0], v[1]); }
+              f.shots = (f.shots || 0) + 1;
+            }
+            if (f.shots >= maxS) f.y += 30 * dt;
           }
+        }
+        if (f.type === 'swoop') {
+          // 0: 옆 끝에서 하루 높이(ty)까지 비스듬히 내려옴 → 1: 그 높이로 가로질러 휙
+          if (f.phase === 0) { f.y += f.vy * dt; f.x += f.dir * 14 * dt; if (f.y >= f.ty) { f.y = f.ty; f.phase = 1; } }
+          else f.x += f.dir * (58 + g0.stage * 3) * dt;
         }
         if (f.type === 'dive') {
           if (f.phase === 0) { f.y += f.vy * dt; if (f.y >= f.stopY) { f.phase = 1; f.wait = 0.8; } }
@@ -11720,12 +11764,14 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         var img = f.flash > 0 ? sp.w : sp.a[fr];
         var dy = f.type === 'float' ? Math.round(Math.sin(f.t * 4) * 1) : 0;
         g.drawImage(img, Math.round(f.x - img.width / 2), Math.round(f.y - img.height / 2 + dy));
+        if (f.type === 'cloud' && f.y >= f.stopY && f.shootT < 0.5 && f.shots < (f.straight ? 2 : 3)) txt(g, '!', Math.round(f.x), Math.round(f.y - 12), 10, '#ffd447', '#3d2f66');
+        if (f.type === 'swoop' && f.phase === 0) txt(g, f.dir > 0 ? '▶' : '◀', Math.round(f.dir > 0 ? 5 : W - 5), Math.round(f.ty), 8, '#ffd447', '#3d2f66');
         if (f.type === 'dive' && f.phase === 1) txt(g, '!', Math.round(f.x), Math.round(f.y - 12), 10, '#ffd447', '#3d2f66');
       });
       // 대장
       if (boss) {
         var bi = boss.flash > 0 ? S.boss[g0.stage].w : S.boss[g0.stage].a;
-        var bw = bi.width * 3, bh = bi.height * 3;
+        var bw = bi.width * boss.sc, bh = bi.height * boss.sc;
         g.drawImage(bi, Math.round(boss.x - bw / 2), Math.round(boss.y - bh / 2), bw, bh);
         if (boss.def.crown) g.drawImage(S.crown, Math.round(boss.x - 13), Math.round(boss.y - bh / 2 - 13), 27, 15);
         // 체력 막대
@@ -11778,7 +11824,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
   var mount = K.make({
     key: 'starflight', title: '하루의 별빛 비행', W: W, H: H, stageNames: NAMES,
     theme: { edge: '#2a2450', ink: '#3d2f66', accent: '#ffd447', panel: '#fff8e8' },
-    help: ['손가락을 화면에 대고 끌면 하루가 따라와요.', '바람방울은 저절로 나가요. 깨비와 깨비 방울을 피해요!', '짝수 스테이지 끝에는 대장 깨비가 나와요.'],
+    help: ['손가락을 화면에 대고 끌면 하루가 따라와요.', '바람방울은 저절로 나가요. 깨비와 깨비 방울을 피해요!', '스테이지 끝에는 대장 깨비가 나와요. 옆에서 오는 보라 깨비 조심!'],
     pointer: true,
     create: create
   });
@@ -12931,6 +12977,10 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
  * 눈덩이·나무·구덩이·깨비를 넘고 별을 주워 결승선까지. 부딪히면 생명 -1, 잠깐 무적.
  * 깨비는 위에서 밟으면 별. 5·10코스: 뒤에서 눈깨비가 쫓아온다(부딪힐수록 가까워짐).
  * 손가락: 화면 아무 데나 톡. 키보드: 스페이스·↑.
+ * 2026-12-20 게임성 손질 3가지:
+ *  ① 착지 콤보: 땅에 닿는 순간(닿기 직전 0.12초~닿은 뒤 0.15초) 누르면 "멋진 착지" → 콤보, 조금씩 빨라지고 3콤보마다 ★+1.
+ *  ② 숙이기: 왼쪽 아래 [숙이기] 버튼(키보드 ↓)을 꾹 → 고드름 처마·눈새 밑으로 통과. 공중에서 누르면 빨리 내려온다.
+ *  ③ 갈림길(3코스부터): 위로 뛰어 오르면 별이 가득한 별길(구멍 조심, 떨어져도 안 다치고 아래 길로), 그냥 가면 쉬운 길. 별길 완주 ★+3.
  * 필요: kit/arcade-kit.js
  */
 (function (global) {
@@ -12960,21 +13010,26 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
   function create(api) {
     var S = build();
     var st, len, speed, dist, y, vy, onGround, jumps, inv, slowT, hits, t, objs, pits, flakes, chase, gap, toWin, done, fell;
+    var forks, puffs, buf, landT, combo, comboT, popT, popTxt, duck, hinted, curPlat;
+    var PLANK = 5;   // 별길 판 두께
 
     function rnd(a, b) { return a + api.rand() * (b - a); }
 
     function makeCourse(n) {
-      objs = []; pits = [];
+      objs = []; pits = []; forks = [];
       len = 2600 + n * 450;
       speed = 94 + n * 4;
       var x = 360, pool = ['ball', 'tree', 'stars'];
-      if (n >= 2) pool.push('pit');
+      if (n >= 2) pool.push('pit', 'ice');
       if (n >= 3) pool.push('roll');
-      if (n >= 4) pool.push('pit', 'tree');
-      if (n >= 6) pool.push('kk', 'tall');
+      if (n >= 4) pool.push('pit', 'tree', 'bird');
+      if (n >= 6) pool.push('kk', 'tall', 'bird', 'ice');
       if (n >= 8) pool.push('kk', 'combo');
+      var forkAt = n >= 6 ? [len * 0.35, len * 0.7] : n >= 3 ? [len * 0.45] : [];
       while (x < len - 180) {
         var k = pool[Math.floor(api.rand() * pool.length)], w = 0;
+        if (forkAt.length && x >= forkAt[0]) { forkAt.shift(); k = 'fork'; }
+        if (k === 'fork') { w = makeFork(n, x); x += w + speed * 0.9; continue; }
         if (k === 'ball') { objs.push({ k: 'ball', x: x, w: 12, h: 12 }); w = 12; }
         else if (k === 'roll') { objs.push({ k: 'ball', x: x + 60, w: 14, h: 14, roll: 34 }); w = 14; }
         else if (k === 'tree') { objs.push({ k: 'tree', x: x, w: 12, h: Math.round(rnd(20, 27)) }); w = 12; }
@@ -12986,8 +13041,18 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
           var pw = Math.round(rnd(30, 40)); pits.push({ x0: x + 56, x1: x + 56 + pw }); w = 56 + pw;
         }
         else if (k === 'stars') { for (var i = 0; i < 5; i++) objs.push({ k: 'star', x: x + i * 16, yy: GROUND - 10 }); w = 70; }
+        else if (k === 'ice') {
+          // 고드름 처마: 위는 막혀 있고 아래 10픽셀만 비어 있다 → 숙여야 통과
+          w = Math.round(n >= 6 ? rnd(56, 84) : rnd(40, 60));
+          objs.push({ k: 'ice', x: x + w / 2, w: w, h: GROUND - 13, lift: 13 });
+        }
+        else if (k === 'bird') {
+          // 눈새: 낮게 날아온다(서 있으면 머리에 닿고, 숙이면 지나감, 2단 점프로 넘을 수도)
+          objs.push({ k: 'bird', x: x + 70, w: 12, h: 8, lift: 13, fly: 42 + n * 2 });
+          w = 80;   // 날아오는 만큼 앞쪽 여유
+        }
         // 넘는 것 위에 별 무지개
-        if (k !== 'stars' && api.rand() < 0.55) {
+        if (k !== 'stars' && k !== 'ice' && k !== 'bird' && api.rand() < 0.55) {
           var mid = x + w / 2, top = k === 'tall' ? 70 : 40;
           [-22, 0, 22].forEach(function (o, i) { objs.push({ k: 'star', x: mid + o, yy: GROUND - top + (i === 1 ? -8 : 0) }); });
         }
@@ -12996,24 +13061,93 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       objs.push({ k: 'goal', x: len });
     }
 
+    // 갈림길: 표지판 → 공중 별길 판(구멍 2~3개) / 그 아래 쉬운 길. 돌려주는 값은 차지한 길이.
+    function makeFork(n, x) {
+      var x0 = x + 80, L = Math.round(300 + n * 12), x1 = x0 + L, top = GROUND - 32;
+      var ng = n >= 6 ? 3 : 2, gaps = [], items = [];
+      for (var i = 0; i < ng; i++) {
+        var gw = Math.round(n >= 7 ? rnd(32, 40) : rnd(26, 34));
+        var gc = x0 + L * (i + 1) / (ng + 1) + rnd(-14, 14);
+        gaps.push([Math.round(gc - gw / 2), Math.round(gc + gw / 2)]);
+      }
+      var f = { x0: x0, x1: x1, top: top, gaps: gaps, sign: x0 - 46, rode: false, fell: false, over: false };
+      forks.push(f);
+      items.push({ k: 'sign', x: f.sign });
+      // 윗길 별: 판 위에 줄줄이, 구멍 위에는 무지개
+      for (var sx2 = x0 + 14; sx2 < x1 - 6; sx2 += 18) {
+        var g2 = inGap(f, sx2);
+        if (g2) continue;
+        items.push({ k: 'star', x: sx2, yy: top - 10 });
+      }
+      gaps.forEach(function (g3) { var m = (g3[0] + g3[1]) / 2; items.push({ k: 'star', x: m, yy: top - 30 }); });
+      // 6코스부터 윗길에도 눈덩이 하나
+      if (n >= 6) {
+        var bx = Math.round((gaps[0][1] + gaps[1][0]) / 2);
+        items = items.filter(function (o) { return !(o.k === 'star' && Math.abs(o.x - bx) < 12); });
+        items.push({ k: 'ball', x: bx, w: 12, h: 12, base: top });
+      }
+      // 아랫길 별 조금
+      [0.25, 0.5, 0.75].forEach(function (r) { items.push({ k: 'star', x: Math.round(x0 + L * r), yy: GROUND - 10 }); });
+      items.sort(function (a, b) { return a.x - b.x; });
+      items.forEach(function (o) { objs.push(o); });
+      return x1 - x + 40;
+    }
+    function inGap(f, xx) { for (var i = 0; i < f.gaps.length; i++) if (xx > f.gaps[i][0] && xx < f.gaps[i][1]) return f.gaps[i]; return null; }
+    function platAt(xx) {
+      for (var i = 0; i < forks.length; i++) { var f = forks[i]; if (xx >= f.x0 && xx <= f.x1 && !inGap(f, xx)) return f; }
+      return null;
+    }
+
     function start(n) {
       st = n; makeCourse(n);
       dist = 0; y = GROUND; vy = 0; onGround = true; jumps = 0; inv = 0; slowT = 0; boostT = 0; starStreak = 0; hits = 0; t = 0; toWin = 0; done = false; fell = false;
       chase = n === 5 || n === 10; gap = 66;
+      puffs = []; buf = 0; landT = 0; combo = 0; comboT = 0; popT = 0; popTxt = ''; duck = false; hinted = {}; curPlat = null;
       flakes = []; for (var i = 0; i < 36; i++) flakes.push({ x: api.rand() * W, y: api.rand() * H, s: rnd(10, 26), d: api.rand() < 0.4 ? 2 : 1 });
     }
 
     function overPit(x) { for (var i = 0; i < pits.length; i++) if (x > pits[i].x0 + 3 && x < pits[i].x1 - 3) return pits[i]; return null; }
 
+    // 지금 발밑 바닥 높이(구덩이 위면 null)
+    function floorBelow() {
+      var p = platAt(dist);
+      if (p && y <= p.top + 0.5) return p.top;
+      return overPit(dist) ? null : GROUND;
+    }
+
     function jump() {
       if (done) return;
-      if (onGround) { vy = J1; onGround = false; jumps = 1; api.sfx('jump'); }
-      else if (jumps < 2) { vy = J2; jumps = 2; api.sfx('jump'); }
+      if (onGround) {
+        if (landT > 0) { perfect(); return; }
+        vy = J1; onGround = false; jumps = 1; api.sfx('jump');
+        return;
+      }
+      // 내려오다 땅 바로 위(16픽셀 안)에서 누르면 → 닿는 순간 멋진 착지로 예약
+      var fb = floorBelow();
+      if (vy > 0 && fb !== null && fb - y < 16) { buf = 0.12; return; }
+      if (jumps < 2) { vy = J2; jumps = 2; api.sfx('jump'); }
+      else if (vy > 0) buf = 0.12;
     }
+
+    function perfect() {
+      landT = 0; buf = 0;
+      combo++; comboT = 2.6;
+      vy = J1; onGround = false; jumps = 1;
+      api.sfx(combo % 3 === 0 ? 'power' : 'jump');
+      popT = 0.7; popTxt = combo === 1 ? '멋진 착지!' : '멋진 착지 ' + combo + '연속!';
+      if (combo % 3 === 0) { api.star(1); popTxt = combo + '연속! ★+1'; }
+      puff(6 + Math.min(combo, 6) * 2, 1);
+    }
+
+    function puff(nn, big) {
+      for (var i = 0; i < nn; i++) puffs.push({ x: dist + rnd(-8, 8), y: y - 1, vx: rnd(-50, 30) * (big ? 1.4 : 0.8), vy: rnd(-70, -20) * (big ? 1.3 : 0.7), life: rnd(0.3, 0.6) * (big ? 1.3 : 1) });
+    }
+
+    function hint(key, msg) { if (hinted[key]) return; hinted[key] = true; api.toast(msg, 1.8); }
 
     var boostT = 0, starStreak = 0;
     function hurt(why) {
-      hits++; boostT = 0; starStreak = 0; if (chase) gap = Math.max(14, gap - 20);
+      hits++; boostT = 0; starStreak = 0; combo = 0; comboT = 0; if (chase) gap = Math.max(14, gap - 20);
       slowT = 0.7;
       if (api.hurt()) { inv = 1.6; api.toast(why || '앗, 꽈당!', 0.9); return true; }
       return false;
@@ -13023,14 +13157,42 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       var inp = api.input;
       t += dt; if (inv > 0) inv -= dt; if (slowT > 0) slowT -= dt; if (boostT > 0) boostT -= dt;
       if (toWin) { toWin -= dt; dist += speed * 0.5 * dt; if (toWin <= 0) { toWin = 0; api.win(hits === 0 ? 3 : hits <= 2 ? 2 : 1); } return; }
+      if (buf > 0) buf -= dt; if (landT > 0) landT -= dt; if (popT > 0) popT -= dt;
+      if (comboT > 0) { comboT -= dt; if (comboT <= 0) combo = 0; }
       if (inp.tap.length || inp.pressed('a') || inp.pressed('up')) jump();
-      var v = speed * (slowT > 0 ? 0.6 : (boostT > 0 ? 1.22 : 1));
+      var v = speed * (slowT > 0 ? 0.6 : (boostT > 0 ? 1.22 : 1)) * (comboT > 0 ? 1 + Math.min(combo, 6) * 0.035 : 1);
       dist += v * dt;
-      // 떨어지기
+      // 떨어지기(공중에서 숙이기 = 빨리 내려오기)
+      var prevY = y;
+      if (inp.down && !onGround && vy > -60) vy += 1100 * dt;
       vy += G * dt; y += vy * dt;
+      var plat = platAt(dist), floor = null;
+      if (plat && prevY <= plat.top + 0.5 && y >= plat.top && vy >= 0) floor = plat.top;
+      // 별길 판 밑에서 뛰면 머리 콩
+      if (plat && prevY - 15 >= plat.top + PLANK - 0.5 && y - 15 < plat.top + PLANK && vy < 0) { y = plat.top + PLANK + 15; vy = 30; }
       var pit = overPit(dist);
-      if (!pit && y >= GROUND && vy >= 0) { y = GROUND; vy = 0; if (!onGround) { onGround = true; jumps = 0; } }
-      else if (y < GROUND || pit) onGround = false;
+      if (floor === null && !pit && y >= GROUND && vy >= 0) floor = GROUND;
+      if (floor !== null) {
+        y = floor; vy = 0;
+        if (!onGround) {
+          onGround = true; jumps = 0; landT = 0.15; puff(3, 0);
+          if (buf > 0) perfect();
+        }
+      } else onGround = false;
+      duck = !!inp.down && onGround;
+      // 갈림길: 윗길을 탔는지, 떨어졌는지, 끝까지 갔는지
+      curPlat = onGround && plat && y === plat.top ? plat : null;
+      forks.forEach(function (f) {
+        if (f.over) return;
+        if (curPlat === f) f.rode = true;
+        if (f.rode && onGround && y === GROUND && dist > f.x0 && dist < f.x1) f.fell = true;
+        if (dist > f.sign - 150) hint('fork', '갈림길! 위로 뛰면 별길, 그냥 가면 쉬운 길');
+        if (dist > f.x1) {
+          f.over = true;
+          if (f.rode && !f.fell) { api.star(3); api.sfx('power'); api.toast('별길 완주! 보너스 ★+3', 1.4); }
+        }
+      });
+      if (st === 1 && t > 2.2) hint('land', '땅에 닿는 순간 톡! 하면 멋진 착지');
       if (pit && y > GROUND + 40) {
         // 구덩이에 빠짐 → 건너편에서 다시
         dist = pit.x1 + 6; y = GROUND; vy = 0; onGround = true; jumps = 0;
@@ -13038,28 +13200,32 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         inv = Math.max(inv, 1.6);
       }
       // 부딪히기
-      var hl = dist - 5, hr = dist + 5, ht = y - 15, hb = y;
+      var hl = dist - 5, hr = dist + 5, ht = y - (duck ? 11 : 15), hb = y;
       for (var i = 0; i < objs.length; i++) {
         var o = objs[i]; if (o.dead) continue;
         if (o.roll) o.x -= o.roll * dt;
+        if (o.fly && o.x - dist < 230) o.x -= o.fly * dt;
         if (o.x > dist + 400) break;
+        if (o.k === 'sign') continue;
+        if ((o.k === 'ice' || o.k === 'bird') && o.x - o.w / 2 - dist < 170 && o.x > dist) hint('duck', o.k === 'ice' ? '고드름이다! 숙이기 버튼을 꾹 (↓)' : '눈새가 날아와요! 숙이기를 꾹 (↓)');
         if (o.k === 'goal') { if (dist >= o.x) { toWin = 1.2; done = true; api.sfx('clear'); api.toast('결승선 통과!', 1.2); } continue; }
         if (o.k === 'star') {
           if (Math.abs(o.x - dist) < 9 && Math.abs(o.yy - (y - 8)) < 12) { o.dead = true; api.star(1); api.sfx('star'); starStreak++; if (starStreak % 5 === 0) { boostT = 2.2; api.star(1); api.sfx('power'); api.toast('✨ 별빛 부스트! 보너스 ★+1', 1.2); } }
           continue;
         }
-        var top = GROUND - o.h - (o.k === 'kk' ? Math.abs(Math.sin(t * 3 + o.ph)) * 10 : 0);
+        var top = (o.base || GROUND) - o.h - (o.lift || 0) - (o.k === 'kk' ? Math.abs(Math.sin(t * 3 + o.ph)) * 10 : 0);
         if (hr < o.x - o.w / 2 || hl > o.x + o.w / 2 || hb < top + 2 || ht > top + o.h) continue;
         if (o.k === 'kk' && vy > 0 && hb < top + 7) { o.dead = true; vy = -190; jumps = 1; boostT = Math.max(boostT, 1.5); api.star(1); api.sfx('pop'); api.toast('멋진 점프!', 0.8); continue; }
         if (inv > 0) continue;
         o.hit = true;
-        if (!hurt(o.k === 'tree' ? '나무에 쿵!' : o.k === 'kk' ? '깨비랑 꽝!' : '눈덩이에 퍽!')) return;
+        if (!hurt(o.k === 'tree' ? '나무에 쿵!' : o.k === 'kk' ? '깨비랑 꽝!' : o.k === 'ice' ? '고드름에 콩! 숙여요' : o.k === 'bird' ? '눈새랑 쿵! 숙여요' : '눈덩이에 퍽!')) return;
       }
       // 눈깨비
       if (chase) {
         gap = Math.min(66, gap + 4 * dt);
         if (gap <= 16 && inv <= 0) { gap = 50; if (!hurt('눈깨비한테 잡혔어요!')) return; }
       }
+      for (var pi = puffs.length - 1; pi >= 0; pi--) { var pf = puffs[pi]; pf.life -= dt; if (pf.life <= 0) { puffs.splice(pi, 1); continue; } pf.x += pf.vx * dt; pf.y += pf.vy * dt; pf.vy += 160 * dt; }
       flakes.forEach(function (f) { f.y += f.s * dt; f.x -= (v * 0.25 + 6) * dt; if (f.y > H) { f.y = -2; f.x = api.rand() * W; } if (f.x < 0) f.x += W; });
     }
 
@@ -13102,10 +13268,65 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         g.fillStyle = '#3d2f66'; g.fillRect(a, GROUND + 10, b - a, H - GROUND - 10);
         g.fillStyle = '#9fb8e8'; g.fillRect(a, GROUND, 2, H - GROUND); g.fillRect(b - 2, GROUND, 2, H - GROUND);
       });
+      // 갈림길 윗길(눈 덮인 나무 판, 구멍 사이사이)
+      forks.forEach(function (f) {
+        var a0 = sx(f.x0), a1 = sx(f.x1); if (a1 < -10 || a0 > W + 10) return;
+        var segs = [], cur = f.x0;
+        f.gaps.forEach(function (gp) { segs.push([cur, gp[0]]); cur = gp[1]; });
+        segs.push([cur, f.x1]);
+        segs.forEach(function (sg) {
+          var p0 = sx(sg[0]), p1 = sx(sg[1]), w2 = p1 - p0; if (p1 < 0 || p0 > W) return;
+          g.fillStyle = '#3d2f66'; g.fillRect(p0 - 1, f.top - 1, w2 + 2, PLANK + 2);
+          g.fillStyle = '#b07a4f'; g.fillRect(p0, f.top + 2, w2, PLANK - 2);
+          g.fillStyle = '#ffffff'; g.fillRect(p0, f.top, w2, 2);
+          g.fillStyle = '#cfe6fa';
+          for (var ix = p0 + 3; ix < p1 - 2; ix += 7) { g.fillRect(ix, f.top + PLANK, 2, 3); g.fillRect(ix, f.top + PLANK + 3, 1, 2); }
+        });
+      });
       // 물건
       objs.forEach(function (o) {
         if (o.dead) return;
-        var x = sx(o.x); if (x < -30 || x > W + 30) return;
+        var x = sx(o.x); if (x < -90 || x > W + 90) return;
+        if (o.k === 'sign') {
+          g.fillStyle = '#7a5a48'; g.fillRect(x - 1, GROUND - 30, 3, 30);
+          g.fillStyle = '#3d2f66'; g.fillRect(x - 15, GROUND - 31, 31, 11); g.fillRect(x - 15, GROUND - 19, 31, 10);
+          g.fillStyle = '#ffd447'; g.fillRect(x - 14, GROUND - 30, 29, 9);
+          g.fillStyle = '#ffffff'; g.fillRect(x - 14, GROUND - 18, 29, 8);
+          txt(g, '↑별길', x, GROUND - 22, 7, '#3d2f66', null, 'center');
+          txt(g, '→쉬운길', x, GROUND - 11, 6, '#3d2f66', null, 'center');
+          return;
+        }
+        if (o.k === 'ice') {
+          var iw = o.w, il = Math.round(x - iw / 2), roofB = GROUND - 28;
+          g.fillStyle = '#3d2f66'; g.fillRect(il - 1, 14, iw + 2, roofB - 14 + 1);
+          g.fillStyle = '#9fd0ee'; g.fillRect(il, 14, iw, roofB - 14);
+          g.fillStyle = '#c8e8fa'; g.fillRect(il + 2, 14, 3, roofB - 16); g.fillRect(il + iw - 8, 20, 2, roofB - 26);
+          g.fillStyle = '#ffffff'; g.fillRect(il, 14, iw, 3);
+          // 고드름
+          for (var cx2 = il + 2, ci = 0; cx2 < il + iw - 3; cx2 += 6, ci++) {
+            var ln = (ci % 2 ? 11 : 14) - (ci % 3 === 0 ? 3 : 0);   // 끝이 바닥 위 14픽셀
+            for (var r2 = 0; r2 < ln; r2++) {
+              var hw = Math.max(0, Math.round((1 - r2 / ln) * 2));
+              g.fillStyle = '#3d2f66'; g.fillRect(cx2 - hw - 1, roofB + r2, hw * 2 + 3, 1);
+              g.fillStyle = r2 < 2 ? '#ffffff' : '#b8e0f6'; g.fillRect(cx2 - hw, roofB + r2, hw * 2 + 1, 1);
+            }
+          }
+          return;
+        }
+        if (o.k === 'bird') {
+          // 눈새(14×8): 동글한 몸, 주황 부리, 날개 퍼덕(2프레임)
+          var by = GROUND - o.lift - o.h + Math.round(Math.sin(t * 8 + o.x) * 1), up = Math.floor(t * 10) & 1, D = '#3d2f66';
+          var R = function (c, a, b, w, h) { g.fillStyle = c; g.fillRect(x + a, by + b, w, h); };
+          R(D, -5, -1, 10, 1); R(D, -7, 0, 14, 7); R(D, -5, 7, 10, 1);          // 테두리
+          R(D, 7, 0, 3, 4);                                                       // 꼬리
+          R('#e8f4ff', -6, 1, 12, 5); R('#e8f4ff', -4, 0, 8, 1); R('#e8f4ff', -4, 6, 8, 1);
+          R('#c8def8', -4, 5, 9, 1); R('#c8def8', 8, 1, 1, 2);
+          R(D, -4, 2, 1, 2); R('#ff9aa8', -3, 4, 1, 1);                           // 눈, 볼
+          R(D, -10, 2, 3, 3); R('#ff9a3c', -9, 3, 2, 1);                          // 부리
+          if (up) { R(D, -1, -5, 7, 5); R('#9fc4ec', 0, -4, 5, 4); }
+          else { R(D, -1, 4, 7, 5); R('#9fc4ec', 0, 5, 5, 3); }
+          return;
+        }
         if (o.k === 'star') { g.drawImage(S.star, x - 3, Math.round(o.yy - 3 + Math.sin(t * 4 + o.x) * 1.5)); return; }
         if (o.k === 'goal') {
           g.fillStyle = '#3d2f66'; g.fillRect(x - 1, GROUND - 46, 3, 46);
@@ -13114,9 +13335,9 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
           return;
         }
         if (o.k === 'ball') {
-          var rr = o.w / 2;
-          disc(g, x, GROUND - rr, rr + 1, '#3d2f66'); disc(g, x, GROUND - rr, rr, '#ffffff');
-          g.fillStyle = '#cfe0f6'; g.fillRect(x - 2, GROUND - rr + 1, 5, 3);
+          var rr = o.w / 2, bb = o.base || GROUND;
+          disc(g, x, bb - rr, rr + 1, '#3d2f66'); disc(g, x, bb - rr, rr, '#ffffff');
+          g.fillStyle = '#cfe0f6'; g.fillRect(x - 2, bb - rr + 1, 5, 3);
           return;
         }
         if (o.k === 'tree') {
@@ -13144,7 +13365,10 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       // 하루와 썰매
       if (!(inv > 0 && Math.floor(t * 12) % 2 === 0)) {
         var hy = Math.round(y), hx = HX;
-        if (onGround) {
+        if (duck) {
+          // 숙이기: 썰매 안에 쏙 들어가 머리만 보인다
+          g.drawImage(S.sit, 0, 0, S.sit.width, 7, hx - 6, hy - 12, S.sit.width, 7);   // 머리만, 썰매에 쏙
+        } else if (onGround) {
           g.drawImage(S.sit, hx - 6, hy - 18);
         } else {
           g.drawImage(S.jump, hx - 6, hy - 21);
@@ -13153,8 +13377,21 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         g.fillStyle = '#e04f5f'; g.fillRect(hx - 8, hy - 5, 17, 2); g.fillRect(hx + 10, hy - 8, 1, 3);
         g.fillStyle = '#b07a4f'; g.fillRect(hx - 8, hy - 2, 18, 1);
       }
+      // 착지 눈보라
+      puffs.forEach(function (pf) {
+        var s2 = pf.life > 0.35 ? 3 : pf.life > 0.15 ? 2 : 1;
+        g.fillStyle = pf.life > 0.25 ? '#ffffff' : '#dbe8fa';
+        g.fillRect(sx(pf.x), Math.round(pf.y), s2, s2);
+      });
+      if (popT > 0) txt(g, popTxt, HX, Math.round(y) - 30 - Math.round((0.7 - popT) * 14), 9, '#e04f5f', '#ffffff', 'center');
       // 눈송이
       flakes.forEach(function (f) { g.fillStyle = '#ffffff'; g.fillRect(Math.round(f.x), Math.round(f.y), f.d, f.d); });
+      if (combo >= 2 && comboT > 0 && !(comboT < 0.6 && Math.floor(t * 8) % 2)) {
+        // 오른쪽 위(왼쪽 위는 돌아가기 단추·생명 자리)
+        txt(g, '콤보 ' + combo, W - 8, 22, 9, '#e04f5f', '#ffffff', 'right');
+        g.fillStyle = '#3d2f66'; g.fillRect(W - 50, 28, 42, 4);
+        g.fillStyle = '#ffd447'; g.fillRect(W - 49, 29, Math.round(40 * Math.min(1, comboT / 2.6)), 2);
+      }
       // 거리 막대
       var p = Math.min(1, dist / len);
       g.fillStyle = '#3d2f66'; g.fillRect(W / 2 - 61, 5, 122, 6);
@@ -13166,8 +13403,8 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
     start(1);   // 시작 전 고르기 화면 뒤에도 1스테이지 그림이 보이게(안 하면 draw가 빈 값을 읽는다)
     return {
       start: start, step: step, draw: draw,
-      onContinue: function () { inv = 2; slowT = 0; if (chase) gap = 56; if (overPit(dist)) { var p = overPit(dist); dist = p.x1 + 6; } y = GROUND; vy = 0; onGround = true; jumps = 0; },
-      debug: function () { return { dist: Math.round(dist), len: len, y: Math.round(y), vy: Math.round(vy), onGround: onGround, jumps: jumps, hits: hits, gap: chase ? Math.round(gap) : null, inv: +inv.toFixed(2), t: +t.toFixed(1) }; },
+      onContinue: function () { inv = 2; slowT = 0; if (chase) gap = 56; if (overPit(dist)) { var p = overPit(dist); dist = p.x1 + 6; } y = GROUND; vy = 0; onGround = true; jumps = 0; combo = 0; comboT = 0; buf = 0; landT = 0; curPlat = null; },
+      debug: function () { return { combo: combo, duck: duck, plat: curPlat ? curPlat.top : null, forks: forks.map(function (f) { return { x0: f.x0, x1: f.x1, top: f.top, gaps: f.gaps, rode: f.rode, fell: f.fell, over: f.over }; }), dist: Math.round(dist), len: len, y: Math.round(y), vy: Math.round(vy), onGround: onGround, jumps: jumps, hits: hits, gap: chase ? Math.round(gap) : null, inv: +inv.toFixed(2), t: +t.toFixed(1) }; },
       objs: function () { return objs; }, pits: function () { return pits; }, speed: function () { return speed * (slowT > 0 ? 0.6 : 1); }
     };
   }
@@ -13175,7 +13412,8 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
   var mount = K.make({
     key: 'snowsled', title: '눈썰매 달리기', W: W, H: H, stageNames: NAMES,
     theme: { edge: '#4a7ac8', ink: '#3d2f66', accent: '#ffd447', panel: '#fff8e8' },
-    help: ['썰매는 저절로 달려요. 화면을 톡 누르면 점프!', '하늘에서 한 번 더 누르면 2단 점프로 더 높이 올라가요.', '깨비는 위에서 밟으면 별을 줘요. 결승선까지 가면 성공!'],
+    help: ['썰매는 저절로 달려요. 톡 누르면 점프, 하늘에서 한 번 더 누르면 2단 점프!', '땅에 닿는 순간 톡 누르면 멋진 착지! 이어 하면 콤보로 빨라져요.', '고드름·눈새는 숙이기 버튼을 꾹(↓). 갈림길 위쪽 별길엔 별이 가득!'],
+    buttons: [{ k: 'down', label: '숙이기', side: 'L', big: true }],
     pointer: true,
     create: create
   });
