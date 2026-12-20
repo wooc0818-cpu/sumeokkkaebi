@@ -21217,11 +21217,6 @@ function openDuckPond(returnTo="map"){
       <button type="button" class="pond-rhythm-toggle" id="pondRhythmToggle" aria-expanded="false">🎵 오리 합주 ▸</button>
       <div class="pond-rhythm-drawer closed" id="pondRhythmDrawer">
         <div class="pond-rhythm-head"><span>곡을 골라 연주해요</span><span>1~8키</span></div>
-        <div class="pond-spd-row">
-          <button type="button" class="pond-spd-btn on" data-rspd="slow">🐢 느리게</button>
-          <button type="button" class="pond-spd-btn" data-rspd="normal">🐥 보통</button>
-          <button type="button" class="pond-spd-btn" data-rspd="orig">🎵 원곡</button>
-        </div>
         <div id="pondSongList"></div>
       </div>
     </div>
@@ -21377,7 +21372,7 @@ function openDuckPond(returnTo="map"){
   };
   const rStarPops=[],rJudgeTexts=[];
   const rhythm={
-    active:false,finished:false,song:null,speed:"slow",startTime:0,fallMs:3300,totalMs:0,
+    active:false,finished:false,song:null,speed:"orig",startTime:0,fallMs:2200,totalMs:0,
     notes:[],score:0,combo:0,maxCombo:0,perfect:0,good:0,miss:0,lastCd:4,laneXs:[],hitY:280,topY:96
   };
   const syncRhythmLanes=()=>{
@@ -21415,7 +21410,7 @@ function openDuckPond(returnTo="map"){
     const box=$("pondSongList");if(!box)return;
     box.innerHTML=POND_SONGS.map(sg=>{
       const cur=rhythm.active&&rhythm.song&&rhythm.song.id===sg.id;
-      return `<button type="button" class="pond-song-btn${cur?" playing":""}" data-rsong="${sg.id}"><div><strong>${sg.title}</strong><small>${sg.notes.length}음 · ${(POND_SPEEDS[rhythm.speed]||POND_SPEEDS.slow).label}</small></div><span class="pond-song-tag${sg.tag?" "+sg.tag:""}">${sg.diff}</span></button>`;
+      return `<button type="button" class="pond-song-btn${cur?" playing":""}" data-rsong="${sg.id}"><div><strong>${sg.title}</strong><small>${sg.notes.length}음 · ${POND_SPEEDS.orig.label}</small></div><span class="pond-song-tag${sg.tag?" "+sg.tag:""}">${sg.diff}</span></button>`;
     }).join("");
     box.querySelectorAll("[data-rsong]").forEach(b=>{
       b.onclick=()=>{const sg=POND_SONGS.find(x=>x.id===b.dataset.rsong);if(sg)startPondRhythm(sg)};
@@ -21433,7 +21428,7 @@ function openDuckPond(returnTo="map"){
     }
     const emptyEl=$("pondEmpty");if(emptyEl)emptyEl.style.display="none";
     const res=$("pondResModal");if(res)res.classList.remove("on");
-    const spdCfg=POND_SPEEDS[rhythm.speed]||POND_SPEEDS.slow;
+    const spdCfg=POND_SPEEDS.orig;
     const beatMs=60000/(sg.bpm*spdCfg.mul);
     rhythm.fallMs=spdCfg.fallMs;
     let curBeat=sg.lead;
@@ -21594,13 +21589,6 @@ function openDuckPond(returnTo="map"){
       rToggle.textContent=closed?"🎵 오리 합주 ▸":"🎵 오리 합주 ▾";
     };
   }
-  $("pondRhythmDrawer")?.querySelectorAll("[data-rspd]").forEach(b=>{
-    b.onclick=()=>{
-      rhythm.speed=b.dataset.rspd;
-      $("pondRhythmDrawer")?.querySelectorAll("[data-rspd]").forEach(x=>x.classList.toggle("on",x===b));
-      renderPondSongList();
-    };
-  });
   const stopBtn=$("pondStopRhythm");if(stopBtn)stopBtn.onclick=stopPondRhythm;
   const rRetry=$("pondResRetry");if(rRetry)rRetry.onclick=()=>{if(rhythm.song)startPondRhythm(rhythm.song)};
   const rPick=$("pondResPick");if(rPick)rPick.onclick=()=>{
@@ -21894,7 +21882,7 @@ function openDuckPond(returnTo="map"){
         g.beginPath();g.moveTo(rhythm.laneXs[0]-laneW/2-6,rhythm.hitY);g.lineTo(rhythm.laneXs[7]+laneW/2+6,rhythm.hitY);g.stroke();
         g.restore();
       }
-      const spdCfg=POND_SPEEDS[rhythm.speed]||POND_SPEEDS.slow,beatMs=60000/(rhythm.song.bpm*spdCfg.mul);
+      const spdCfg=POND_SPEEDS.orig,beatMs=60000/(rhythm.song.bpm*spdCfg.mul);
       const curBeat=elapsed/beatMs;
       {
         const stW=clamp(rhythm.dockW||Math.min(w-24,620),280,w-24);
