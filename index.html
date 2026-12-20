@@ -152,7 +152,7 @@ th{color:#4a4f6d;font-size:15px}
 .shopitem small{display:block;font-size:15px;color:#4a4f6d}
 .shopitem button{padding:8px 14px;background:var(--jade);color:#fff;border-radius:6px;white-space:nowrap}
 .shopitem button:disabled{background:var(--mute)}
-#sheet{z-index:5}#toast{z-index:6}
+#sheet{z-index:5}#toast{z-index:21}
 .quitbtn{border-color:#ff8d7a;color:#ffb5a8}
 .savewarn{color:var(--red)}.resetbox{margin-top:14px;padding:10px 12px;border:3px solid var(--red);border-radius:6px;max-width:520px}.resetbox .setlabel{margin-top:0!important}.resetbox .big{margin-top:4px}
 .set-wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding-bottom:12px}
@@ -731,6 +731,19 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 .garden-left,.garden-right{min-width:0;display:flex;flex-direction:column;gap:10px}
 .garden-board{display:flex;flex-direction:column;gap:8px}
 .garden-row-strip{display:grid;grid-template-columns:84px repeat(4,minmax(0,1fr));gap:7px;align-items:stretch}
+.garden-row-pet.hungry{border-color:#e07a32;background:#fff1de;animation:bob 1.4s infinite}
+.garden-row-pet.hungry small{color:#b94a14;font-weight:700}
+.garden-sell-toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:22;min-width:240px;max-width:min(420px,calc(100vw - 32px));padding:14px 20px;border-radius:18px;border:3px solid #f2b632;background:linear-gradient(180deg,#fff9eb,#f7e8c6);color:#3a2338;box-shadow:0 10px 28px rgba(14,10,32,.55),0 0 0 3px rgba(58,35,56,.45);display:flex;align-items:center;gap:14px;cursor:pointer;animation:gstPop .24s cubic-bezier(.2,1.35,.4,1)}
+.garden-sell-toast.lucky{border-color:#ff8a3d;background:linear-gradient(180deg,#fff7d6,#ffe0a8);box-shadow:0 10px 30px rgba(242,182,50,.45),0 0 0 3px #c8402f}
+.garden-sell-toast img{width:46px;height:46px;flex:none;object-fit:contain;image-rendering:pixelated;background:#fff;border:2px solid #d7c0cc;border-radius:12px;padding:3px}
+.garden-sell-toast .gst-ico{width:46px;height:46px;flex:none;display:grid;place-items:center;font-size:28px;background:#fff;border:2px solid #d7c0cc;border-radius:12px}
+.garden-sell-toast .gst-body{display:flex;flex-direction:column;gap:2px;text-align:left;min-width:0}
+.garden-sell-toast .gst-title{font-size:17px;color:#7a3e08;line-height:1.2}
+.garden-sell-toast.lucky .gst-title{color:#b8321a}
+.garden-sell-toast .gst-main{font-size:20px;color:#2b162a;line-height:1.25}
+.garden-sell-toast .gst-main b{font-weight:400;color:#b8680a}
+.garden-sell-toast .gst-sub{font-size:13px;color:#6a4c62;line-height:1.3}
+@keyframes gstPop{from{opacity:0;transform:translate(-50%,-10px) scale(.92)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 .garden-row-pet{min-height:82px;padding:6px 4px;border:2.5px dashed #b99cb5;border-radius:12px;background:#faf2f8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;color:#5a2848;font:inherit;cursor:pointer;line-height:1.15}
 .garden-row-pet:hover:not(:disabled){filter:brightness(1.03);border-color:#7c4a73}
 .garden-row-pet.on{border-style:solid;border-color:#7bb88e;background:#eefaf1;color:#1f5232}
@@ -1116,6 +1129,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 </div>
 <div id="gardenPop" class="gpop-bg" hidden role="dialog" aria-modal="true" aria-label="텃밭 상태"></div>
 <div id="timerEndPop" class="gpop-bg" hidden role="dialog" aria-modal="true" aria-label="플레이 시간 종료"></div>
+<div id="gardenSellToast" class="garden-sell-toast" hidden role="status" aria-live="polite"></div>
 
 <script id="wind-star-src">
 /*
@@ -17343,6 +17357,7 @@ function loop(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
   if(mode==="home"){updateHome(dt);renderHome(now)}
   if(mode==="vocab"){updateVocab(dt);renderVocab(now)}
   tickPlayTimer();
+  tickGardenHelpers();
   requestAnimationFrame(loop)}
 
 /* ───────── 화면 조각 ───────── */
@@ -20769,7 +20784,7 @@ const ARCADE_GAMES=[
   {id:"snowsled",n:"눈썰매 달리기",fee:KIT_FEE,color:"#3c8fb8",trim:"#ffffff",desc:"300원에 생명 5개! 톡 눌러 점프, 한 번 더 누르면 2단 점프. 눈깨비를 따돌려요!",screen:()=>kitThumb("snowsled"),open:()=>openKitGame("snowsled","snowSled"),best:()=>kitBest("snowsled")},
 ];
 function openArcade(){if(awardArcade().length)save();closeMiniGames();const m=arcPanel();arcFrom="arcade";
-  m.innerHTML=`<div class="arc-menu"><header class="arc-top">${backBtn("arcExit")}<div class="arc-title"><p class="mini-kicker">달빛 마을 오락실 · v19</p><h2>어떤 놀이를 할까요?</h2></div><p class="moneyline"><span class="coin"></span> <b>${won(s.coins)}</b></p></header><div class="arc-hall arc-grid">${ARCADE_GAMES.map(g=>{const poor=s.coins<g.fee;return`<div class="cab-wrap"><button class="cab" data-cab="${g.id}" style="--cab:${g.color};--trim:${g.trim}" aria-label="${g.n}${g.sub?" · "+g.sub:""}, 한 판 ${won(g.fee)}${poor?", 구경·차고 가능":""}"><span class="cab-marquee"><span>${g.n}${g.sub?`<small class="cab-sub">${g.sub}</small>`:""}</span></span><span class="cab-bezel"><span class="cab-screen"><img src="${g.screen()}" alt=""><em>${poor?"구경 · 기록 보기":"누르면 시작!"}</em></span></span><span class="cab-panel" aria-hidden="true"><i class="cab-stick"></i><i class="cab-b"></i><i class="cab-b b2"></i></span><span class="cab-door"><span class="cab-slot" aria-hidden="true"></span><b>한 판 ${won(g.fee)}</b></span></button><p class="cab-desc">${g.desc}<br><small>${g.best()}</small></p></div>`}).join("")}</div></div>`;
+  m.innerHTML=`<div class="arc-menu"><header class="arc-top">${backBtn("arcExit")}<div class="arc-title"><p class="mini-kicker">달빛 마을 오락실 · v20</p><h2>어떤 놀이를 할까요?</h2></div><p class="moneyline"><span class="coin"></span> <b>${won(s.coins)}</b></p></header><div class="arc-hall arc-grid">${ARCADE_GAMES.map(g=>{const poor=s.coins<g.fee;return`<div class="cab-wrap"><button class="cab" data-cab="${g.id}" style="--cab:${g.color};--trim:${g.trim}" aria-label="${g.n}${g.sub?" · "+g.sub:""}, 한 판 ${won(g.fee)}${poor?", 구경·차고 가능":""}"><span class="cab-marquee"><span>${g.n}${g.sub?`<small class="cab-sub">${g.sub}</small>`:""}</span></span><span class="cab-bezel"><span class="cab-screen"><img src="${g.screen()}" alt=""><em>${poor?"구경 · 기록 보기":"누르면 시작!"}</em></span></span><span class="cab-panel" aria-hidden="true"><i class="cab-stick"></i><i class="cab-b"></i><i class="cab-b b2"></i></span><span class="cab-door"><span class="cab-slot" aria-hidden="true"></span><b>한 판 ${won(g.fee)}</b></span></button><p class="cab-desc">${g.desc}<br><small>${g.best()}</small></p></div>`}).join("")}</div></div>`;
   m.querySelectorAll("[data-cab]").forEach(b=>b.onclick=()=>ARCADE_GAMES.find(g=>g.id===b.dataset.cab)?.open());$("arcExit").onclick=exitArcade}
 function windThumb(){const c=document.createElement("canvas");c.width=96;c.height=72;const g=c.getContext("2d");g.imageSmoothingEnabled=false;
   [["#9cc3ff",0],["#b9d3ff",18],["#dbe3ff",36],["#fbe5ea",54]].forEach(([f,y])=>{g.fillStyle=f;g.fillRect(0,y,96,18)});
@@ -23173,7 +23188,8 @@ const GARDEN_SEEDS={
 function gardenRollSell(d){const lo=d.sellMin??d.sell??200,hi=d.sellMax??d.sell??lo;return lo+ri(0,Math.max(0,Math.floor((hi-lo)/10)))*10}
 function gardenSellLabel(d){const lo=d.sellMin??d.sell??200,hi=d.sellMax??d.sell??lo;return lo===hi?won(lo):`${won(lo)}~${won(hi)} 랜덤`}
 const GARDEN_STAGES=["씨앗","새싹","꽃봉오리","열매"];
-let gardenSel=0,gardenRowPick=-1,gardenNote=null;
+const GARDEN_HUNGER_MS=20*60*1000,GARDEN_LEAVE_MS=30*60*1000;
+let gardenSel=0,gardenRowPick=-1,gardenNote=null,gardenSellNote=null,gardenSellToastT=0,gardenHungerLastTick=0,gardenHungryNotified={};
 const gardenArtCache=new Map(),gardenUrlCache=new Map();
 
 function gardenInitCookSprites(){
@@ -23316,6 +23332,9 @@ function ensureGarden(o=s){
   g.autoMode=g.autoMode==="cook"?"cook":"sell";
   g.autoSeed=g.autoSeed==="same"||(typeof g.autoSeed==="string"&&GARDEN_SEEDS[g.autoSeed])?g.autoSeed:"same";
   if(g.report&&(typeof g.report!=="object"||Array.isArray(g.report)))g.report=null;
+  if(!g.helperFed||typeof g.helperFed!=="object"||Array.isArray(g.helperFed))g.helperFed={};
+  const nowFed=Date.now();
+  for(const k of rowHelpers){if(k&&!(Number.isFinite(Number(g.helperFed[k]))&&Number(g.helperFed[k])>0))g.helperFed[k]=nowFed}
   return g;
 }
 
@@ -23351,6 +23370,105 @@ function gardenActiveHelpers(g=s&&s.garden){
 function gardenHelperMate(g=s&&s.garden){
   const active=gardenActiveHelpers(g);
   return active.length?active[0].mate:null;
+}
+
+function gardenPetHunger(key,g=s&&s.garden,now=Date.now()){
+  if(!key||!g)return{hungry:false,leave:false,hungryMs:0,remLeaveMs:GARDEN_HUNGER_MS+GARDEN_LEAVE_MS};
+  const fedAt=g.helperFed&&Number.isFinite(Number(g.helperFed[key]))&&Number(g.helperFed[key])>0?Number(g.helperFed[key]):now;
+  const elapsed=Math.max(0,now-fedAt);
+  const hungry=elapsed>=GARDEN_HUNGER_MS;
+  const hungryMs=Math.max(0,elapsed-GARDEN_HUNGER_MS);
+  const leave=hungryMs>=GARDEN_LEAVE_MS;
+  const remLeaveMs=Math.max(0,GARDEN_HUNGER_MS+GARDEN_LEAVE_MS-elapsed);
+  return{hungry,leave,hungryMs,remLeaveMs};
+}
+
+function gardenFeedHelper(key){
+  const g=ensureGarden();
+  if(!g||!key)return false;
+  if(!g.helperFed||typeof g.helperFed!=="object")g.helperFed={};
+  g.helperFed[key]=Date.now();
+  const m=gardenHelperCandidates().find(x=>x.key===key);
+  sfx.ok();save();renderHud();
+  if(mode==="shop"&&!$("sheet").hidden)renderGarden();
+  renderGardenStatus();
+  toast(m?`🍽 ${m.ref.name}에게 맛있는 밥을 줬어요!`:"🍽 펫에게 밥을 줬어요!");
+  return true;
+}
+
+function gardenFeedAllHelpers(){
+  const g=ensureGarden();
+  if(!g)return false;
+  const active=gardenActiveHelpers(g);
+  if(!active.length)return false;
+  if(!g.helperFed||typeof g.helperFed!=="object")g.helperFed={};
+  const now=Date.now();
+  for(const a of active)g.helperFed[a.mate.key]=now;
+  sfx.ok();save();renderHud();
+  if(mode==="shop"&&!$("sheet").hidden)renderGarden();
+  renderGardenStatus();
+  toast(`🍽 텃밭 펫 ${active.length}마리에게 모두 밥을 줬어요!`);
+  return true;
+}
+
+function tickGardenHelpers(now=Date.now()){
+  if(!s||!s.garden||mode==="title")return;
+  if(now-gardenHungerLastTick<1000)return;
+  gardenHungerLastTick=now;
+  const g=s.garden;
+  if(!Array.isArray(g.rowHelpers)||!g.rowHelpers.some(Boolean))return;
+  if(!g.helperFed||typeof g.helperFed!=="object")g.helperFed={};
+  const rowHelpers=gardenRowHelpers(g);
+  const leftNames=[],hungryNames=[];
+  let changed=false;
+  for(let r=0;r<GARDEN_MAP_ROWS;r++){
+    const key=g.rowHelpers[r];
+    if(!key)continue;
+    if(!(Number.isFinite(Number(g.helperFed[key]))&&Number(g.helperFed[key])>0)){g.helperFed[key]=now;continue}
+    const fedAt=Number(g.helperFed[key]);
+    const hg=gardenPetHunger(key,g,now);
+    const mate=rowHelpers[r];
+    if(hg.leave){
+      leftNames.push(mate?mate.ref.name:"도우미 펫");
+      g.rowHelpers[r]=null;
+      delete g.helperFed[key];
+      delete gardenHungryNotified[key];
+      changed=true;
+    }else if(hg.hungry&&gardenHungryNotified[key]!==fedAt){
+      gardenHungryNotified[key]=fedAt;
+      hungryNames.push(mate?mate.ref.name:"도우미 펫");
+    }
+  }
+  if(changed){
+    g.helper=g.rowHelpers.find(Boolean)||null;
+    save();renderHud();
+    if(mode==="shop"&&!$("sheet").hidden)renderGarden();
+    renderGardenStatus();
+    const who=leftNames.length>1?`${leftNames[0]} 외 ${leftNames.length-1}마리`:leftNames[0];
+    const msg=`🐾 ${josa(who,"이","가")} 너무 배고파서 집 안으로 들어갔어요!`;
+    if(mode==="battle")gardenNote=msg;
+    else{sfx.no();toast(msg)}
+  }else if(hungryNames.length){
+    renderHud();
+    if(mode==="shop"&&!$("sheet").hidden)renderGarden();
+    renderGardenStatus();
+    const who=hungryNames.length>1?`${hungryNames[0]} 외 ${hungryNames.length-1}마리`:hungryNames[0];
+    const msg=`🍽 텃밭의 ${josa(who,"이","가")} 배고파요! 30분 안에 밥을 주세요`;
+    if(mode==="battle")gardenNote=msg;
+    else{sfx.tap();toast(msg)}
+  }
+}
+
+function showGardenSellToast(info){
+  const el=$("gardenSellToast");
+  if(!el||!info)return;
+  el.className="garden-sell-toast"+(info.lucky?" lucky":"");
+  const media=info.icon?`<img src="${info.icon}" alt="">`:`<span class="gst-ico" aria-hidden="true">${info.emoji||"🌾"}</span>`;
+  el.innerHTML=`${media}<div class="gst-body"><div class="gst-title">${esc(info.title||"💰 농작물 판매 완료!")}</div><div class="gst-main">${esc(info.item||"농작물")} · <b>+${won(info.earned||0)}</b></div>${info.sub?`<div class="gst-sub">${esc(info.sub)}</div>`:""}</div>`;
+  el.hidden=false;
+  el.onclick=()=>{el.hidden=true;clearTimeout(gardenSellToastT)};
+  clearTimeout(gardenSellToastT);
+  gardenSellToastT=setTimeout(()=>{el.hidden=true},3600);
 }
 
 function gardenReportLine(rep){
@@ -23505,7 +23623,9 @@ function gardenHudBtn(){
   const active=gardenActiveHelpers(g);
   const hasHelper=active.length>0;
   if(g&&g.report&&g.report.unseen)return`<button class="smallbtn garden-hud ripe" id="gardenHudBtn" type="button" aria-label="텃밭 수확 보고 보기">🐾 텃밭 보고!</button>`;
+  const anyHungry=active.some(a=>gardenPetHunger(a.mate.key,g).hungry);
   if(!sum.planted&&!hasHelper)return"";
+  if(anyHungry)return`<button class="smallbtn garden-hud ripe" id="gardenHudBtn" type="button" aria-label="배고픈 텃밭 펫 보기">🍽 텃밭 펫 배고파요!</button>`;
   if(sum.ripe>0)return`<button class="smallbtn garden-hud ripe" id="gardenHudBtn" type="button" aria-label="텃밭 상태 보기">🌱 텃밭 다 자랐어요!</button>`;
   if(!sum.planted&&hasHelper)return`<button class="smallbtn garden-hud" id="gardenHudBtn" type="button" aria-label="텃밭 상태 보기">🐾 ${active.length>1?`도우미 ${active.length}마리`:esc(active[0].mate.ref.name)} 텃밭</button>`;
   return`<button class="smallbtn garden-hud" id="gardenHudBtn" type="button" aria-label="텃밭 상태 보기">${hasHelper?"🐾":"🌱"} 텃밭 <b>${sum.minProg}/${GARDEN_MAX_PT}</b></button>`;
@@ -23592,8 +23712,16 @@ function gardenGrow(pt){
   }
   if(autoRep){
     const msg=gardenReportLine(autoRep);
-    if(mode==="battle")gardenNote=msg;
-    else toast(msg);
+    if(autoRep.sold>0&&autoRep.earned>0){
+      const entries=Object.entries(autoRep.items||{});
+      const itemTxt=entries.length===1?`${entries[0][0]} ${entries[0][1]}개`:`작물 ${autoRep.sold}개`;
+      const sellInfo={emoji:"🐾",title:`🐾 ${autoRep.helperName||"도우미 펫"} 수확 판매!`,item:itemTxt,earned:autoRep.earned,sub:autoRep.replanted>0?`${autoRep.replanted}칸 다시 심었어요`:""};
+      if(mode==="battle")gardenSellNote=sellInfo;
+      else showGardenSellToast(sellInfo);
+    }else{
+      if(mode==="battle")gardenNote=msg;
+      else toast(msg);
+    }
   }else if(firstRipe){
     const msg=`텃밭에 ${josa(gardenFruitName(firstRipe),"이","가")} 열렸어요! 거두러 가요`;
     if(mode==="battle"){if(!gardenNote)gardenNote=msg}
@@ -23602,6 +23730,7 @@ function gardenGrow(pt){
 }
 
 function gardenFlushNote(){
+  if(gardenSellNote){const info=gardenSellNote;gardenSellNote=null;showGardenSellToast(info)}
   if(gardenNote){const msg=gardenNote;gardenNote=null;toast(msg)}
 }
 
@@ -23630,7 +23759,7 @@ function gardenHarvest(i,how){
     const price=gardenRollSell(d),lo=d.sellMin??price,hi=d.sellMax??price;
     luckySale=hi>lo&&price>=lo+(hi-lo)*.75;
     s.coins+=price;g.earned+=price;
-    toast(luckySale?`대박! ${fn} 팔았어요! +${won(price)}`:`${fn} 팔았어요! +${won(price)}`);
+    showGardenSellToast({icon:gardenArtUrl("garden-crop-"+p.seed,0),lucky:luckySale,title:luckySale?"🎉 대박 판매!":"💰 농작물 판매 완료!",item:`${fn} 1개 판매`,earned:price,sub:`보유 코인 ${won(s.coins)}`});
   }else return false;
   p.seed=null;p.stage=0;p.prog=0;
   g.harvested++;
@@ -23873,8 +24002,8 @@ function gardenArtUrl(key,h){
 }
 
 function gardenInView(cx,cy){
-  const x0=(GARDEN_POS.x-1.5)*TS-cx,x1=(GARDEN_POS.x+GARDEN_POS.cols+1.5)*TS-cx;
-  const y0=(GARDEN_POS.y-1.5)*TS-cy,y1=(GARDEN_POS.y+GARDEN_POS.rows+1.5)*TS-cy;
+  const x0=(GARDEN_POS.x-7.5)*TS-cx,x1=(GARDEN_POS.x+GARDEN_POS.cols+2)*TS-cx;
+  const y0=(GARDEN_POS.y-1.5)*TS-cy,y1=(GARDEN_POS.y+GARDEN_POS.rows+3)*TS-cy;
   return x1>=0&&x0<=vw&&y1>=0&&y0<=vh;
 }
 
@@ -23974,49 +24103,70 @@ function gardenDrawActors(add,cx,cy,now){
         }
       }
     }
-    if(!window._gardenPetPos)window._gardenPetPos=Array.from({length:GARDEN_MAP_ROWS},()=>({x:null,dir:-1,lastNow:0}));
+    if(!window._gardenPetPos)window._gardenPetPos=Array.from({length:GARDEN_MAP_ROWS},()=>({x:null,y:null,tx:null,ty:null,wait:0,dir:-1,lastNow:0}));
+    const yardPick=idx=>{
+      const roll=Math.random();
+      if(roll<0.74)return{x:4.6+Math.random()*10.3,y:6.05+Math.random()*1.35};
+      if(roll<0.88)return{x:9.65+Math.random()*0.8,y:4.35+Math.random()*1.65};
+      return{x:gx1+0.05,y:3.65+Math.random()*2.3};
+    };
     const minX=gx0+0.25,homeX=gx1+0.1;
+    const nowReal=Date.now();
     for(let r=0;r<openRows;r++){
       const helper=rowHelpers[r];
       if(!helper)continue;
       const st=window._gardenPetPos[r];
-      if(st.x===null||st.x<minX||st.x>homeX+0.2){st.x=homeX;st.lastNow=now}
+      if(st.x===null||st.y===null||st.x<4.2||st.x>15.5||st.y<3.2||st.y>7.7){
+        st.x=5.4+r*2.6;st.y=6.25+(r%2)*0.65;st.tx=st.x;st.ty=st.y;st.wait=0.6+r*0.5;st.lastNow=now;
+      }
       const dt=st.lastNow?clamp((now-st.lastNow)/1000,0,0.1):0;
       st.lastNow=now;
       const py=rowY(r);
-      let pFlip=true,pMove=false,pBob=0,pBubble="",pStory="";
+      const isHungry=gardenPetHunger(helper.key,g,nowReal).hungry;
+      let pFlip=st.dir<0,pMove=false,pBob=0,pBubble="",pStory="";
       const ev=rowEvents[r];
       if(!RM){
         if(ev&&ev.phase==="alert"){
-          // 제자리에서 참새를 발견하고 경계
           pFlip=ev.landX<st.x;pMove=false;
           pBob=-Math.abs(Math.sin(ev.t*Math.PI*3))*5;
           pBubble="!";
         }else if(ev&&ev.phase==="chase"){
-          // 참새가 앉은 자리로 달려가 훠이! 내쫓기
-          const targetX=clamp(ev.landX,minX,homeX);
-          const dx=targetX-st.x;
-          const step=Math.min(Math.abs(dx),4.2*dt);
-          if(Math.abs(dx)>0.04){st.x+=Math.sign(dx)*step;st.dir=dx<0?-1:1}
+          const targetX=clamp(ev.landX,minX,homeX),targetY=py;
+          const dx=targetX-st.x,dy=targetY-st.y,dist=Math.hypot(dx,dy);
+          const step=Math.min(dist,4.8*dt);
+          if(dist>0.05){st.x+=dx/dist*step;st.y+=dy/dist*step;if(Math.abs(dx)>0.02)st.dir=dx<0?-1:1}
           pFlip=dx<-0.02?true:(dx>0.02?false:st.dir<0);
-          pMove=true;
+          pMove=dist>0.05;
           pBob=-Math.abs(Math.sin(now/80+r))*5.5;
           pStory="훠이!";
-        }else if(Math.abs(homeX-st.x)>0.04){
-          // 내쫓은 뒤 원래 지키던 자리로 자연스럽게 복귀
-          const dx=homeX-st.x;
-          const step=Math.min(Math.abs(dx),2.2*dt);
-          st.x+=Math.sign(dx)*step;
-          pFlip=dx<0;pMove=true;
-          pBob=-Math.abs(Math.sin(now/160+r))*2.2;
+          st.wait=0.4;st.tx=null;
         }else{
-          // 밭 옆 제자리에서 가만히 지켜보기
-          st.x=homeX;st.dir=-1;
-          pFlip=true;pMove=false;
-          pBob=Math.sin(now/480+r)*0.45;
+          if(st.tx===null||st.ty===null){
+            if(st.wait>0){
+              st.wait-=dt;
+              pMove=false;pBob=Math.sin(now/480+r)*0.45;
+            }else{
+              const pt=yardPick(r);st.tx=pt.x;st.ty=pt.y;
+            }
+          }
+          if(st.tx!==null&&st.ty!==null){
+            const dx=st.tx-st.x,dy=st.ty-st.y,dist=Math.hypot(dx,dy);
+            if(dist<0.12){
+              st.x=st.tx;st.y=st.ty;st.tx=null;st.ty=null;st.wait=1.6+Math.random()*2.2;
+              pMove=false;pBob=Math.sin(now/480+r)*0.45;
+            }else{
+              const spd=isHungry?0.95:1.55;
+              const step=Math.min(dist,spd*dt);
+              st.x+=dx/dist*step;st.y+=dy/dist*step;
+              if(Math.abs(dx)>0.02)st.dir=dx<0?-1:1;
+              pFlip=st.dir<0;pMove=true;
+              pBob=-Math.abs(Math.sin(now/150+r))*2.4;
+            }
+          }
         }
       }
-      add(petPose(helper.kind,helper.st,pMove,now),st.x,py,{sc:ACTOR_SCALE*0.84,flip:pFlip,tag:"pet",bob:pBob,bubble:pBubble,story:pStory});
+      if(!pStory&&isHungry)pStory="🍽 배고파요!";
+      add(petPose(helper.kind,helper.st,pMove,now),st.x,st.y,{sc:ACTOR_SCALE*0.84,flip:pFlip,tag:"pet",bob:pBob,bubble:pBubble,story:pStory});
     }
   }
 }
@@ -24098,7 +24248,8 @@ function renderGarden(){
     if(!rowOpen){
       petCell=`<button class="garden-row-pet dim" type="button" disabled><b>${r+1}줄</b><small>잠김</small></button>`;
     }else if(rh){
-      petCell=`<button class="garden-row-pet on${petSel?" sel":""}" type="button" data-gpickrow="${r}" aria-pressed="${petSel}"><img src="${petSprite(rh.kind,rh.st).toDataURL()}" alt=""><b>${esc(rh.ref.name)}</b><small>${r+1}줄 지킴</small></button>`;
+      const hg=gardenPetHunger(rh.key,g);
+      petCell=`<button class="garden-row-pet on${petSel?" sel":""}${hg.hungry?" hungry":""}" type="button" data-gpickrow="${r}" aria-pressed="${petSel}"><img src="${petSprite(rh.kind,rh.st).toDataURL()}" alt=""><b>${esc(rh.ref.name)}</b><small>${hg.hungry?"🍽 배고파요!":`${r+1}줄 지킴`}</small></button>`;
     }else{
       petCell=`<button class="garden-row-pet${petSel?" sel":""}" type="button" data-gpickrow="${r}" aria-pressed="${petSel}"><b>🐾 ${r+1}줄</b><small>+ 펫 배치</small></button>`;
     }
@@ -24132,7 +24283,9 @@ function renderGarden(){
         const tag=otherRow>=0?`${otherRow+1}줄`:(m.grown?"집 펫":PET_STAGE[m.st].n);
         return`<button type="button" class="garden-pet-btn" data-grow="${r}" data-ghelper="${esc(m.key)}" aria-pressed="${!!(cur&&cur.key===m.key)}"><img src="${petSprite(m.kind,m.st).toDataURL()}" alt=""><span>${esc(m.ref.name)}</span><small>${tag}</small></button>`;
       }).join("");
-    contextHtml=`<div class="garden-picker-head"><h3>🐾 ${r+1}번 줄 (${startPlot}~${endPlot}칸) 도우미 펫</h3><button type="button" class="garden-picker-close" id="gardenPickerClose">밭 보기</button></div>`
+    const curHg=cur?gardenPetHunger(cur.key,g):null;
+    const feedRowBtn=cur&&curHg&&curHg.hungry?`<button type="button" class="set-btn primary" style="margin:0 0 8px" data-gfeed="${esc(cur.key)}">🍽 ${esc(cur.ref.name)} 밥 주기 (배고픔 해소)</button>`:"";
+    contextHtml=`<div class="garden-picker-head"><h3>🐾 ${r+1}번 줄 (${startPlot}~${endPlot}칸) 도우미 펫</h3><button type="button" class="garden-picker-close" id="gardenPickerClose">밭 보기</button></div>`+feedRowBtn
       +(cands.length
         ?`<p class="garden-note" style="margin:0 0 8px">이 줄에 배치된 펫이 참새를 쫓아내고 다 자란 작물을 자동으로 거둬요.</p><div class="garden-helper-pets">${petBtns}</div>`
         :`<p class="garden-note" style="margin:0">배치할 수 있는 펫이 아직 없어요. 펫을 키우거나 동행 중인 펫을 쉬게 하면 배치할 수 있어요.</p>`);
@@ -24197,6 +24350,7 @@ function renderGarden(){
     +(hasHelper?`<div class="garden-helper-opts" style="padding-top:4px;border-top:none">`
       +`<div class="garden-helper-opt"><span>수확 시</span><span class="mini-seg"><button type="button" data-gmode="sell" aria-pressed="${g.autoMode==="sell"}">팔아서 돈 받기</button><button type="button" data-gmode="cook" aria-pressed="${g.autoMode==="cook"}">주방 넣기(꽉 차면 판매)</button></span></div>`
       +`<label class="garden-helper-opt" for="gardenAutoSeed"><span>다시 심기</span><select id="gardenAutoSeed"><option value="same" ${g.autoSeed==="same"?"selected":""}>거둔 씨앗 그대로 다시 심기</option>${Object.entries(GARDEN_SEEDS).map(([id,d])=>`<option value="${id}" ${g.autoSeed===id?"selected":""}>${d.n} (${won(d.price)})${d.rare?" ★":""}</option>`).join("")}</select></label>`
+      +(active.some(a=>gardenPetHunger(a.mate.key,g).hungry)?`<button type="button" class="set-btn primary" id="gardenFeedAll">🍽 배고픈 펫 밥 주기</button>`:"")
       +(canWorkNow?`<button type="button" class="set-btn primary" id="gardenWorkNow">지금 바로 돌보기</button>`:"")
       +`</div>`:`<p class="garden-note" style="margin:0">왼쪽의 <b>1줄~${openRows}줄</b> 펫 칸을 눌러 줄마다 도우미 펫을 배치해 보세요.</p>`)
     +(repText?`<div class="garden-report"><span>${esc(repText)}</span><button type="button" id="gardenClearRep">보고 지우기</button></div>`:"")
@@ -24222,6 +24376,8 @@ function renderGarden(){
     }
     g.rowHelpers[r]=key;
     g.helper=g.rowHelpers.find(Boolean)||null;
+    if(!g.helperFed||typeof g.helperFed!=="object")g.helperFed={};
+    if(key)g.helperFed[key]=Date.now();
     sfx.ok();
     let rep=null;
     if(key)rep=gardenAutoWork(g,{seen:true,fresh:true});
@@ -24232,7 +24388,9 @@ function renderGarden(){
   });
   sh.querySelectorAll("[data-gmode]").forEach(b=>b.onclick=()=>{g.autoMode=b.dataset.gmode;sfx.tap();save();renderGarden()});
   if($("gardenAutoSeed"))$("gardenAutoSeed").onchange=e=>{g.autoSeed=e.target.value||"same";sfx.tap();save();renderGarden()};
-  if($("gardenWorkNow"))$("gardenWorkNow").onclick=()=>{const rep=gardenAutoWork(g,{seen:true,fresh:true});save();renderHud();renderGarden();if(rep){sfx.ok();toast(gardenReportLine(rep))}else{sfx.tap();toast("지금 돌볼 밭이 없어요")}};
+  sh.querySelectorAll("[data-gfeed]").forEach(b=>b.onclick=()=>gardenFeedHelper(b.dataset.gfeed));
+  if($("gardenFeedAll"))$("gardenFeedAll").onclick=()=>gardenFeedAllHelpers();
+  if($("gardenWorkNow"))$("gardenWorkNow").onclick=()=>{const rep=gardenAutoWork(g,{seen:true,fresh:true});save();renderHud();renderGarden();if(rep){sfx.ok();if(rep.sold>0&&rep.earned>0){const entries=Object.entries(rep.items||{});const itemTxt=entries.length===1?`${entries[0][0]} ${entries[0][1]}개`:`작물 ${rep.sold}개`;showGardenSellToast({emoji:"🐾",title:`🐾 ${rep.helperName||"도우미 펫"} 수확 판매!`,item:itemTxt,earned:rep.earned,sub:rep.replanted>0?`${rep.replanted}칸 다시 심었어요`:""})}else toast(gardenReportLine(rep))}else{sfx.tap();toast("지금 돌볼 밭이 없어요")}};
   if($("gardenClearRep"))$("gardenClearRep").onclick=()=>{g.report=null;sfx.tap();save();renderHud();renderGarden()};
 }
 /*GARDEN-END*/
