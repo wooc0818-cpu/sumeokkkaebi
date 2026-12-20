@@ -323,7 +323,8 @@ body{background:radial-gradient(ellipse at 50% 0,#37315c,var(--night) 72%);paddi
   #main.scene-panel{position:relative;--card-height:min(40vh,460px)}
   #main.scene-panel:has(> #panel > .addition-pane){--card-height:min(62vh,70%,710px)}
   #main.scene-panel:has(> #panel > .vq-wrap){--card-height:min(58vh,640px)}
-  #main.scene-panel:has(> #panel > .qboard:not([hidden])){--card-height:min(58vh,650px)}
+  #main.scene-panel:has(> #panel > .qboard:not([hidden])){--card-height:min(72vh,780px)}
+  .qboard:not(.compact):not(.quest-board) .qboard-pad{height:clamp(190px,calc(100vh - 585px),320px)}
   #main.scene-panel > #panel{position:absolute;z-index:4;inset:auto 2px 2px;
     height:var(--card-height);max-height:none}
   #main.scene-panel:has(> #panel:not([hidden])) #sceneView{bottom:var(--card-height)}
@@ -697,15 +698,15 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 .qboard-btn:disabled{opacity:.42;cursor:not-allowed}
 .qboard-dot{width:22px;height:22px;min-height:22px;border-radius:999px;border:2px solid #fff;box-shadow:0 0 0 1.5px #b89eb0;padding:0;cursor:pointer;flex:none}
 .qboard-dot.on{box-shadow:0 0 0 2.5px #4a2d44;transform:scale(1.08)}
-.qboard-pad{position:relative;width:100%;height:176px;background-color:#fff;background-image:radial-gradient(circle,rgba(95,80,115,.22) 1px,transparent 1px);background-size:16px 16px;touch-action:none;user-select:none;-webkit-user-select:none}
+.qboard-pad{position:relative;width:100%;height:264px;background-color:#fff;background-image:radial-gradient(circle,rgba(95,80,115,.22) 1px,transparent 1px);background-size:16px 16px;touch-action:none;user-select:none;-webkit-user-select:none}
 .qboard-cv{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}
 .qboard.erasing .qboard-cv{cursor:cell}
 .qboard-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:rgba(102,81,109,.48);pointer-events:none;transition:opacity .18s}
 .qboard.has-ink .qboard-hint{opacity:0}
-.qboard.compact .qboard-pad{height:132px}
+.qboard.compact .qboard-pad{height:200px}
 .qboard.quest-board{margin-top:12px}
-.qboard.quest-board .qboard-pad{height:270px}
-@media (max-height:680px),(max-width:600px){.qboard-pad,.qboard.compact .qboard-pad{height:126px}.qboard.quest-board .qboard-pad{height:210px}.qboard-title{font-size:12px}.qboard-btn{font-size:12px;padding:2px 7px;min-height:28px}}
+.qboard.quest-board .qboard-pad{height:400px}
+@media (max-height:680px),(max-width:600px){.qboard-pad,.qboard.compact .qboard-pad{height:190px}.qboard.quest-board .qboard-pad{height:300px}.qboard-title{font-size:12px}.qboard-btn{font-size:12px;padding:2px 7px;min-height:28px}}
 /* 두 자리 덧셈의 연습 칠판과 전투 계산장 */
 #panel:has(>.addition-pane) { max-height: 82%; }
 @media (min-width: 760px) and (orientation: landscape) {
@@ -939,6 +940,10 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 .pt-big-time .unit:last-child{margin-right:0}
 .pt-end-pill{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 13px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font-size:13px;font-weight:500;color:rgba(235,235,245,.68);font-variant-numeric:tabular-nums}
 .pt-end-pill strong{color:#fff;font-weight:600}
+.pt-confirm{max-width:min(92vw,440px);margin:0 auto;padding:22px 20px 18px;border-radius:24px;background:rgba(24,27,56,.9);border:1px solid rgba(255,255,255,.16);box-shadow:0 20px 50px rgba(4,6,20,.55)}
+.pt-confirm h2{margin:0 0 10px;font-size:22px;color:#fff}
+.pt-confirm p{margin:0 0 16px;line-height:1.55;color:rgba(235,235,245,.85)}
+.pt-confirm p b{color:#ffb340}
 .pt-ruler-stage{position:relative;padding:14px 12px 12px;border-radius:22px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.11);margin-bottom:18px}
 .pt-ruler-viewport{position:relative;width:100%;height:82px;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 14%,#000 86%,transparent 100%)}
 .pt-ruler-viewport.dragging{cursor:grabbing}
@@ -14320,7 +14325,8 @@ const MUSIC_TRACKS={
 };
 const MUSIC_DEFAULT_TRACK="musicbox";
 const MUSIC_DRAFT_KEY=SAVEKEY+"-title-music-track";
-const musicTrackId=()=>Object.hasOwn(MUSIC_TRACKS,s.musicTrack)?s.musicTrack:MUSIC_DEFAULT_TRACK;
+/* 마지막으로 고른 곡이 모든 칸·새 모험·첫 화면의 기본 곡이 된다(2026-12-20). */
+const musicTrackId=()=>{let g;try{g=localStorage.getItem(MUSIC_DRAFT_KEY)}catch{}if(g&&Object.hasOwn(MUSIC_TRACKS,g))return g;return Object.hasOwn(MUSIC_TRACKS,s.musicTrack)?s.musicTrack:MUSIC_DEFAULT_TRACK};
 const music={bus:null,source:null,track:null,loading:null,failed:null,ticket:0,level:null,buffers:new Map()};
 const MUSIC_VOL_DEFAULT=10;
 const musicVol=()=>clamp(s.musicVol===undefined?MUSIC_VOL_DEFAULT:Number(s.musicVol)||0,0,100);
@@ -21213,7 +21219,8 @@ function openSettings(initTab="basic"){const prev=mode,sh=$("sheet");sh.hidden=f
     if($("bgmVol")){$("bgmVol").oninput=e=>{s.musicVol=Number(e.target.value);$("bgmVolTxt").textContent=s.musicVol+"%";musicApplyVol()};$("bgmVol").onchange=()=>keep()}
     if($("bgmTrack"))$("bgmTrack").onchange=e=>{
       s.musicTrack=e.target.value;
-      if(prev==="title"&&!store.get()){try{localStorage.setItem(MUSIC_DRAFT_KEY,s.musicTrack)}catch{}}else keep();
+      try{localStorage.setItem(MUSIC_DRAFT_KEY,s.musicTrack)}catch{}
+      if(!(prev==="title"&&!store.get()))keep();
       music.failed=null;musicWake();
     };
     if($("saveNow"))$("saveNow").onclick=()=>{save();store.push();sfx.ok();const b=$("saveNow");b.textContent="저장했어요!";b.disabled=true;const nowSt=saveStatus();$("saveInfo").textContent=nowSt.text};
@@ -22545,8 +22552,15 @@ function tickPlayTimer(){
 }
 function showTitle(){clearPlayTimer();closeMiniGames();arc=null;cook=null;$("mini").hidden=true;$("mini").innerHTML="";if(testMode){testMode=false;document.body.classList.remove("test-mode");s=freshSave()}mode="title";$("hud").hidden=true;$("panel").hidden=true;$("dpad").classList.remove("on");if($("mapQuestFloat")){$("mapQuestFloat").hidden=true;$("mapQuestFloat").innerHTML=""}const has=store.get();if(has){s=normalize(has);buildHero()}else s.musicTrack=draftMusicTrack();const o=$("overlay");o.hidden=false;fit();
   const activeT=restorePlayTimer(),remTxt=activeT?formatPlayTimer(activeT.endAt-Date.now()):"";
-  o.innerHTML=`<h1>수먹깨비</h1><p>도깨비가 먹어 버린 숫자를 되찾으러 가요</p><div class="menu"><button class="big" id="startBtn">${remTxt?`이어서 시작 · ⏱ ${remTxt}`:"게임 시작"}</button><button class="big dim" id="settingsBtn">설정</button></div>`;
-  $("startBtn").onclick=()=>{sfx.tap();if(restorePlayTimer())showSlots();else showPlayTimer()};$("settingsBtn").onclick=()=>{sfx.tap();openSettings()}}
+  o.innerHTML=`<h1>수먹깨비</h1><p>도깨비가 먹어 버린 숫자를 되찾으러 가요</p><div class="menu"><button class="big" id="startBtn">${remTxt?`이어서 시작 · ⏱ ${remTxt}`:"게임 시작"}</button>${remTxt?`<button class="big dim" id="timerResetBtn">⏱ 놀이 시간 초기화</button>`:""}<button class="big dim" id="settingsBtn">설정</button></div>`;
+  $("startBtn").onclick=()=>{sfx.tap();if(restorePlayTimer())showSlots();else showPlayTimer()};$("settingsBtn").onclick=()=>{sfx.tap();openSettings()};
+  if($("timerResetBtn"))$("timerResetBtn").onclick=()=>{sfx.tap();askResetPlayTimer()}}
+/* 정해 둔 놀이 시간을 지운다. 실수로 누르지 않게 꼭 한 번 더 묻는다(2026-12-20). */
+function askResetPlayTimer(){const o=$("overlay"),t=restorePlayTimer();if(!t){showTitle();return}
+  o.innerHTML=`<div class="pt-confirm"><h2>놀이 시간을 초기화할까요?</h2><p>남은 시간 <b id="ptResetLeft">${formatPlayTimer(t.endAt-Date.now())}</b>이 지워지고,<br>게임 시작을 누르면 시간을 처음부터 다시 정해요.</p><div class="menu"><button class="big red" id="ptResetYes">네, 초기화할게요</button><button class="big dim" id="ptResetNo">아니요</button></div></div>`;
+  const tk=setInterval(()=>{const el=$("ptResetLeft");if(!el){clearInterval(tk);return}const a=restorePlayTimer();if(a)el.textContent=formatPlayTimer(a.endAt-Date.now())},1000);
+  $("ptResetYes").onclick=()=>{clearInterval(tk);sfx.ok();clearPlayTimer(true);playTimerMins=playTimerLastMins||30;showTitle();toast("놀이 시간을 초기화했어요")};
+  $("ptResetNo").onclick=()=>{clearInterval(tk);sfx.tap();showTitle()}}
 function showPlayTimer(){const o=$("overlay");
   const MIN_M=5,MAX_M=60,STEP_M=5,PX_STEP=28;
   playTimerMins=clamp(Math.round((playTimerMins>0?playTimerMins:(playTimerLastMins||30))/STEP_M)*STEP_M,MIN_M,MAX_M);
