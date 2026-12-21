@@ -17799,6 +17799,7 @@ function loop(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
   if(mode==="vocab"){updateVocab(dt);renderVocab(now)}
   tickPlayTimer();
   tickPlayLog();
+  tickDuckFullness();
   tickGardenHelpers();
   requestAnimationFrame(loop)}
 
@@ -19433,8 +19434,36 @@ function updateLakeDucks(dt,now){
   }
 }
 const DUCK_FULL_DECAY_MS=1200000,DUCK_CRUMB_GAIN=25;
-function duckFullness(id){const r=s?.duckFull?.[id];if(!r||!r.v)return 0;const el=Math.max(0,Date.now()-(r.t||0));return clamp(r.v-(el/DUCK_FULL_DECAY_MS)*100,0,100)}
-function setDuckFullness(id,v){s.duckFull??={};s.duckFull[id]={v:clamp(v,0,100),t:Date.now()}}
+let duckHungerLastMs=0,duckHungerUnsaved=0;
+function duckFullness(id){const r=s?.duckFull?.[id];if(!r||!Number.isFinite(Number(r.v)))return 0;return clamp(Number(r.v),0,100)}
+function setDuckFullness(id,v){s.duckFull??={};s.duckFull[id]={v:clamp(Number(v)||0,0,100),t:Date.now(),m:"play"}}
+function tickDuckFullness(now=Date.now()){
+  if(!s||mode==="title"){duckHungerLastMs=0;return}
+  if(typeof document!=="undefined"&&document.visibilityState==="hidden"){duckHungerLastMs=0;return}
+  if(!duckHungerLastMs){duckHungerLastMs=now;return}
+  const diff=now-duckHungerLastMs;
+  if(diff<1000)return;
+  const stepMs=Math.min(5000,Math.floor(diff/1000)*1000);
+  duckHungerLastMs+=stepMs;
+  if(now-duckHungerLastMs>5000)duckHungerLastMs=now;
+  const df=s.duckFull;
+  if(!df||typeof df!=="object")return;
+  const drop=(stepMs/DUCK_FULL_DECAY_MS)*100;
+  let changed=false;
+  for(const id of Object.keys(df)){
+    const r=df[id];
+    if(!r||!Number.isFinite(Number(r.v))||r.v<=0)continue;
+    const nv=Math.max(0,Math.round((Number(r.v)-drop)*1000)/1000);
+    if(nv!==r.v){r.v=nv;r.t=now;r.m="play";changed=true}
+  }
+  if(changed){
+    duckHungerUnsaved+=stepMs;
+    if(duckHungerUnsaved>=20000){duckHungerUnsaved=0;save()}
+  }
+}
+if(typeof document!=="undefined"){
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){if(duckHungerUnsaved>0&&s&&mode!=="title"){duckHungerUnsaved=0;save()}duckHungerLastMs=0}});
+}
 function drawLakeDucks(cx,cy,now){
   if(regionOf(hero.x)>=2)return;
   const owned=duckOwnedList();if(!owned.length)return;
@@ -24022,7 +24051,7 @@ function gardenRollSell(d){const lo=d.sellMin??d.sell??200,hi=d.sellMax??d.sell?
 function gardenSellLabel(d){const lo=d.sellMin??d.sell??200,hi=d.sellMax??d.sell??lo;return lo===hi?won(lo):`${won(lo)}~${won(hi)} 랜덤`}
 const GARDEN_STAGES=["씨앗","새싹","꽃봉오리","열매"];
 const GARDEN_HUNGER_MS=20*60*1000,GARDEN_LEAVE_MS=30*60*1000;
-let gardenSel=0,gardenRowPick=-1,gardenNote=null,gardenSellNote=null,gardenSellToastT=0,gardenHungerLastTick=0,gardenHungryNotified={};
+let gardenSel=0,gardenRowPick=-1,gardenNote=null,gardenSellNote=null,gardenSellToastT=0,gardenHungerLastTick=0,gardenHungerUnsaved=0,gardenHungryNotified={};
 const gardenArtCache=new Map(),gardenUrlCache=new Map();
 
 function gardenInitCookSprites(){
@@ -24166,8 +24195,12 @@ function ensureGarden(o=s){
   g.autoSeed=g.autoSeed==="same"||(typeof g.autoSeed==="string"&&GARDEN_SEEDS[g.autoSeed])?g.autoSeed:"same";
   if(g.report&&(typeof g.report!=="object"||Array.isArray(g.report)))g.report=null;
   if(!g.helperFed||typeof g.helperFed!=="object"||Array.isArray(g.helperFed))g.helperFed={};
+  if(!g.helperElapsed||typeof g.helperElapsed!=="object"||Array.isArray(g.helperElapsed))g.helperElapsed={};
   const nowFed=Date.now();
-  for(const k of rowHelpers){if(k&&!(Number.isFinite(Number(g.helperFed[k]))&&Number(g.helperFed[k])>0))g.helperFed[k]=nowFed}
+  for(const k of rowHelpers){
+    if(k&&!(Number.isFinite(Number(g.helperFed[k]))&&Number(g.helperFed[k])>0))g.helperFed[k]=nowFed;
+    if(k&&!(Number.isFinite(Number(g.helperElapsed[k]))&&Number(g.helperElapsed[k])>=0))g.helperElapsed[k]=0;
+  }
   return g;
 }
 
@@ -24208,8 +24241,8 @@ function gardenHelperMate(g=s&&s.garden){
 function gardenPetHunger(key,g=s&&s.garden,now=Date.now()){
   const totalMs=GARDEN_HUNGER_MS+GARDEN_LEAVE_MS;
   if(!key||!g)return{hungry:false,leave:false,hungryMs:0,remHungryMs:GARDEN_HUNGER_MS,remLeaveMs:totalMs,fullPct:100};
-  const fedAt=g.helperFed&&Number.isFinite(Number(g.helperFed[key]))&&Number(g.helperFed[key])>0?Number(g.helperFed[key]):now;
-  const elapsed=Math.max(0,now-fedAt);
+  const rawEl=g.helperElapsed&&Number.isFinite(Number(g.helperElapsed[key]))?Number(g.helperElapsed[key]):0;
+  const elapsed=clamp(rawEl,0,totalMs);
   const hungry=elapsed>=GARDEN_HUNGER_MS;
   const hungryMs=Math.max(0,elapsed-GARDEN_HUNGER_MS);
   const leave=hungryMs>=GARDEN_LEAVE_MS;
@@ -24229,11 +24262,13 @@ function gardenDishRecoveryPct(dish){
 function gardenApplyDishHunger(g,key,dish,now=Date.now()){
   const totalMs=GARDEN_HUNGER_MS+GARDEN_LEAVE_MS;
   if(!g.helperFed||typeof g.helperFed!=="object")g.helperFed={};
+  if(!g.helperElapsed||typeof g.helperElapsed!=="object")g.helperElapsed={};
   const hg=gardenPetHunger(key,g,now);
   const recPct=gardenDishRecoveryPct(dish);
   const addMs=Math.round(totalMs*(recPct/100));
   const nextRem=Math.min(totalMs,hg.remLeaveMs+addMs);
-  g.helperFed[key]=now-(totalMs-nextRem);
+  g.helperElapsed[key]=Math.max(0,totalMs-nextRem);
+  g.helperFed[key]=now;
   if(nextRem>GARDEN_LEAVE_MS)delete gardenHungryNotified[key];
   const nextPct=Math.round(clamp(nextRem/totalMs,0,1)*100);
   return{recPct,prevPct:hg.fullPct,nextPct};
@@ -24296,34 +24331,45 @@ function gardenFeedAllHelpers(){
 }
 
 function tickGardenHelpers(now=Date.now()){
-  if(!s||!s.garden||mode==="title")return;
-  if(now-gardenHungerLastTick<1000)return;
-  gardenHungerLastTick=now;
+  if(!s||!s.garden||mode==="title"){gardenHungerLastTick=0;return}
+  if(typeof document!=="undefined"&&document.visibilityState==="hidden"){gardenHungerLastTick=0;return}
+  if(!gardenHungerLastTick){gardenHungerLastTick=now;return}
+  const diff=now-gardenHungerLastTick;
+  if(diff<1000)return;
+  const stepMs=Math.min(5000,Math.floor(diff/1000)*1000);
+  gardenHungerLastTick+=stepMs;
+  if(now-gardenHungerLastTick>5000)gardenHungerLastTick=now;
   const g=s.garden;
   if(!Array.isArray(g.rowHelpers)||!g.rowHelpers.some(Boolean))return;
   if(!g.helperFed||typeof g.helperFed!=="object")g.helperFed={};
+  if(!g.helperElapsed||typeof g.helperElapsed!=="object")g.helperElapsed={};
+  const totalMs=GARDEN_HUNGER_MS+GARDEN_LEAVE_MS;
   const rowHelpers=gardenRowHelpers(g);
   const leftNames=[],hungryNames=[];
-  let changed=false;
+  let changed=false,progressed=false;
   for(let r=0;r<GARDEN_MAP_ROWS;r++){
     const key=g.rowHelpers[r];
     if(!key)continue;
-    if(!(Number.isFinite(Number(g.helperFed[key]))&&Number(g.helperFed[key])>0)){g.helperFed[key]=now;continue}
-    const fedAt=Number(g.helperFed[key]);
+    if(!(Number.isFinite(Number(g.helperFed[key]))&&Number(g.helperFed[key])>0))g.helperFed[key]=now;
+    if(!(Number.isFinite(Number(g.helperElapsed[key]))&&Number(g.helperElapsed[key])>=0))g.helperElapsed[key]=0;
+    g.helperElapsed[key]=Math.min(totalMs,Number(g.helperElapsed[key])+stepMs);
+    progressed=true;
     const hg=gardenPetHunger(key,g,now);
     const mate=rowHelpers[r];
     if(hg.leave){
       leftNames.push(mate?mate.ref.name:"도우미 펫");
       g.rowHelpers[r]=null;
       delete g.helperFed[key];
+      delete g.helperElapsed[key];
       delete gardenHungryNotified[key];
       changed=true;
-    }else if(hg.hungry&&gardenHungryNotified[key]!==fedAt){
-      gardenHungryNotified[key]=fedAt;
+    }else if(hg.hungry&&!gardenHungryNotified[key]){
+      gardenHungryNotified[key]=1;
       hungryNames.push(mate?mate.ref.name:"도우미 펫");
     }
   }
   if(changed){
+    gardenHungerUnsaved=0;
     g.helper=g.rowHelpers.find(Boolean)||null;
     save();renderHud();
     if(mode==="shop"&&!$("sheet").hidden)renderGarden();
@@ -24333,14 +24379,21 @@ function tickGardenHelpers(now=Date.now()){
     if(mode==="battle")gardenNote=msg;
     else{sfx.no();toast(msg)}
   }else if(hungryNames.length){
-    renderHud();
+    gardenHungerUnsaved=0;
+    save();renderHud();
     if(mode==="shop"&&!$("sheet").hidden)renderGarden();
     renderGardenStatus();
     const who=hungryNames.length>1?`${hungryNames[0]} 외 ${hungryNames.length-1}마리`:hungryNames[0];
     const msg=`🍽 텃밭의 ${josa(who,"이","가")} 배고파요! 30분 안에 밥을 주세요`;
     if(mode==="battle")gardenNote=msg;
     else{sfx.tap();toast(msg)}
+  }else if(progressed){
+    gardenHungerUnsaved+=stepMs;
+    if(gardenHungerUnsaved>=20000){gardenHungerUnsaved=0;save()}
   }
+}
+if(typeof document!=="undefined"){
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){if(gardenHungerUnsaved>0&&s&&mode!=="title"){gardenHungerUnsaved=0;save()}gardenHungerLastTick=0}});
 }
 
 function showGardenSellToast(info){
@@ -25273,7 +25326,8 @@ function renderGarden(){
     g.rowHelpers[r]=key;
     g.helper=g.rowHelpers.find(Boolean)||null;
     if(!g.helperFed||typeof g.helperFed!=="object")g.helperFed={};
-    if(key)g.helperFed[key]=Date.now();
+    if(!g.helperElapsed||typeof g.helperElapsed!=="object")g.helperElapsed={};
+    if(key){g.helperFed[key]=Date.now();g.helperElapsed[key]=0;delete gardenHungryNotified[key];}
     sfx.ok();
     let rep=null;
     if(key)rep=gardenAutoWork(g,{seen:true,fresh:true});
