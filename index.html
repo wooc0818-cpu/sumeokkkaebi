@@ -80,6 +80,9 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 /* 문제판 */
 .qhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:18px;margin-bottom:6px}
 .qhead .stars{color:var(--red)}
+.qhead .q-unit-tag{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;background:#efe2c4;border:1.5px solid #c99742;color:#5a3118;font-size:13.5px;line-height:1.2;animation:qTagIn .22s ease-out}
+@keyframes qTagIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.qhead .q-unit-tag{animation:none}}
 .qhead .sp{flex:1}
 .tool{padding:4px 10px;background:var(--paper2);border-radius:4px;font-size:15px;color:var(--ink)}
 .tool:disabled{opacity:.45}
@@ -1102,6 +1105,10 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 .hud-hp{padding:3px 10px;gap:6px}.hud-hp .bar{width:76px;height:13px;border-color:#7d5336;background:#3a2319}
 .hud-loc-chip{display:inline-flex;align-items:center;gap:4px;min-height:34px;max-width:360px;padding:4px 11px;border-radius:999px;background:rgba(255,244,220,.14);border:1.5px solid rgba(224,185,108,.5);color:#f9ebd0;font:inherit;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto;cursor:pointer}
 .hud-loc-chip:hover{background:rgba(255,244,220,.24);border-color:rgba(244,209,132,.8)}
+.hud-loc-chip.mix-pulse{animation:hudMixPulse .45s ease-out}
+@keyframes hudMixPulse{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(246,191,58,.75);background:rgba(255,236,176,.36)}50%{transform:scale(1.06);box-shadow:0 0 0 7px rgba(246,191,58,.25);background:rgba(255,236,176,.32)}100%{transform:scale(1);box-shadow:none}}
+@media (prefers-reduced-motion:reduce){.hud-loc-chip.mix-pulse{animation:none}}
+.station-mix{display:inline-block;margin-top:2px;color:#7a4a18;font-size:12.5px}
 .hud-loc-unit{opacity:.9}
 .hud-buff{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;background:rgba(246,191,58,.2);border:1.5px solid rgba(246,191,58,.55);color:#ffe7a8;font-size:12.5px;white-space:nowrap;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;max-width:160px}
 .hud-play-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 11px;border-radius:11px;background:linear-gradient(180deg,#fffaf0 0%,#f0dcba 100%);border:2px solid #c99742;box-shadow:inset 0 1px 0 #fff,0 2px 0 #23120b;color:#3d2417;font-size:14.5px;white-space:nowrap;flex:0 0 auto;line-height:1}
@@ -14257,14 +14264,158 @@ function coursePool(region,source,year){const c=courseId(),mix=c==="review"?COUR
 /* 2026-12-14 빨리 푼 종류는 덜 내기(2학년 예습만): 빠름 점수 sp가 높을수록 0.6배씩 줄이되 0.25배 아래로는 안 내리고,
    느리거나 틀린 종류(sp<0)는 최대 1.75배로 자주 낸다. 익힌 종류(sp>0)가 최근 10문제에 없었으면 복습으로 먼저 낸다 */
 const speedWeight=sp=>sp>0?Math.max(.25,.6**sp):1+.25*Math.min(3,-sp);
-function pickLesson(pool,speed){
-  /* 최근 두 문제의 종류는 피하고, 최근 여섯 문제에 많이 나온 종류일수록 덜 뽑는다 */
-  const avoid=recentLessons.slice(-(pool.length>3?2:1));
+/* ───────── 1시간 단위 던전 문제 섞기 · 단풍 숲 순환 로테이션 · 중복 방지(v45) ───────── */
+const DUNGEON_MIX_OPT_KEY="haru-sumeok-hourly-mix-v1";
+const SEEN_QS_KEY="haru-sumeok-seen-v1",SEEN_Q_MAX=180;
+const HOURLY_CORE_UNITS=[[0,1,2,3,4,5,6,7],[0,1,2,3,5,6,7,8],[0,1,2,3,4,6,7,8,9]];
+let dungeonHourlyMixOn=true;
+try{dungeonHourlyMixOn=localStorage.getItem(DUNGEON_MIX_OPT_KEY)!=="0"}catch(e){}
+let seenQList=[],seenQSet=new Set();
+try{const raw=JSON.parse(localStorage.getItem(SEEN_QS_KEY)||"[]");if(Array.isArray(raw)){seenQList=raw.filter(x=>typeof x==="string"&&x.length<320).slice(-SEEN_Q_MAX);seenQSet=new Set(seenQList)}}catch(e){}
+const hourlyMixEnabled=()=>dungeonHourlyMixOn;
+function setHourlyMixEnabled(on){dungeonHourlyMixOn=!!on;regionCycleBags=Object.create(null);topicBags=Object.create(null);try{localStorage.setItem(DUNGEON_MIX_OPT_KEY,dungeonHourlyMixOn?"1":"0")}catch(e){}}
+const currentHourSlot=(now=Date.now())=>Math.floor(now/3600000);
+const minsToNextHour=(now=Date.now())=>Math.max(1,Math.ceil((3600000-(now%3600000))/60000));
+function nextHourLabel(now=Date.now()){const d=new Date((currentHourSlot(now)+1)*3600000);return`${String(d.getHours()).padStart(2,"0")}:00`}
+function seededShuffle(arr,seed){const rng=mulberry(seed|0),a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const hourlyScheduleCache=new Map();
+let regionCycleBags=Object.create(null),lastRegionSrc=Object.create(null),topicBags=Object.create(null);
+let lastObservedHourSlot=currentHourSlot(),lastHudHourMin=-1,pendingHourToast=false,hudMixPulseUntil=0,hourlyTickLastCheck=0;
+function getHourlySchedule(course=courseId(),hourSlot=currentHourSlot()){
+  const key=`${course}|${hourSlot}`;
+  if(hourlyScheduleCache.has(key))return hourlyScheduleCache.get(key);
+  const year=courseYear(course),base=HOURLY_CORE_UNITS[year]||HOURLY_CORE_UNITS[1];
+  const sched={};
+  const order1=seededShuffle(base,Math.imul(hourSlot,2654435761)^(year*97+13));
+  const prev1=seededShuffle(base,Math.imul(hourSlot-1,2654435761)^(year*97+13));
+  if(order1.length>1&&order1[0]===prev1[0])order1.push(order1.shift());
+  sched[1]={mode:"cycle",units:order1};
+  const prim=seededShuffle(base,Math.imul(hourSlot,2246822519)^(year*131+29));
+  const prevPrim=seededShuffle(base,Math.imul(hourSlot-1,2246822519)^(year*131+29));
+  for(let r=2;r<=9;r++){
+    const idx=r-2;
+    let u0=prim[idx%prim.length];
+    if(prim.length>1&&u0===prevPrim[idx%prevPrim.length])u0=prim[(idx+1)%prim.length];
+    const rest=seededShuffle(base.filter(u=>u!==u0),Math.imul(hourSlot,3266489917)^(r*373+year*53));
+    sched[r]={mode:"mix",units:[u0,...rest.slice(0,2)]};
+  }
+  if(hourlyScheduleCache.size>24)hourlyScheduleCache.clear();
+  hourlyScheduleCache.set(key,sched);
+  return sched;
+}
+function ensureRegionBag(region,course=courseId(),hourSlot=currentHourSlot()){
+  const slot=getHourlySchedule(course,hourSlot)[region];
+  if(!slot||!slot.units.length)return null;
+  const key=`${course}|${hourSlot}|${region}`;
+  let bag=regionCycleBags[key];
+  if(!bag||!bag.length){
+    const fresh=bag===undefined&&slot.mode==="cycle"?[...slot.units]:shuffle(slot.units);
+    const prev=lastRegionSrc[key];
+    if(fresh.length>1&&fresh[0]===prev)fresh.push(fresh.shift());
+    bag=regionCycleBags[key]=fresh;
+  }
+  return{bag,key,slot};
+}
+function peekNextSourceReg(region,course=courseId()){
+  if(!hourlyMixEnabled()||unitPickDef()||region<1)return region;
+  const st=ensureRegionBag(region,course);
+  return st?st.bag[0]:region;
+}
+function takeNextSourceReg(region,course=courseId()){
+  if(!hourlyMixEnabled()||unitPickDef()||region<1)return{srcReg:region,slotUnits:[region]};
+  const st=ensureRegionBag(region,course);
+  if(!st)return{srcReg:region,slotUnits:[region]};
+  const srcReg=st.bag.shift();
+  lastRegionSrc[st.key]=srcReg;
+  return{srcReg,slotUnits:st.slot.units};
+}
+function hourlyUnitsSummary(reg,course=courseId(),short=false){
+  if(reg<1)return"1시간 문제 섞기 켜짐";
+  const slot=getHourlySchedule(course)[reg];
+  if(!slot)return unitName(reg,course);
+  if(slot.mode==="cycle")return short?"전체 단원 로테이션":"전체 단원 순환 로테이션";
+  const names=slot.units.map(u=>unitName(u,course));
+  return short?(names.length>1?`${names[0]} 외 ${names.length-1}개`:names[0]):names.join(" · ");
+}
+function canonicalQKey(q){
+  const raw=String(q.html||"");
+  const meta=[];
+  const df=raw.match(/data-from="([^"]+)"/),dt=raw.match(/data-to="([^"]+)"/);
+  if(df||dt)meta.push(`r:${df?df[1]:""}-${dt?dt[1]:""}`);
+  if(q.clockMotion)meta.push(`cm:${q.clockMotion.from}+${q.clockMotion.add}`);
+  const al=raw.match(/aria-label="([^"]+)"/);
+  if(al&&!df)meta.push(`al:${al[1]}`);
+  const txt=raw.replace(/<span[^>]*class="[^"]*slot[^"]*"[^>]*>[\s\S]*?<\/span>/g,"□").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
+  const comm=txt.match(/^(\d+)\s*([+×])\s*(\d+)\s*=\s*□$/);
+  const norm=comm?`${Math.min(+comm[1],+comm[3])}${comm[2]}${Math.max(+comm[1],+comm[3])}=□`:txt;
+  return`${q.skill||""}|${norm}|${meta.join(",")}|${q.answer}`;
+}
+const seenKey=(course,q)=>`${course}|${canonicalQKey(q)}`;
+const isSeenQ=(course,q)=>seenQSet.has(seenKey(course,q));
+const seenQIndex=(course,q)=>seenQList.indexOf(seenKey(course,q));
+function rememberSeenQ(course,q){
+  const k=seenKey(course,q);
+  const prevIdx=seenQList.indexOf(k);
+  if(prevIdx>=0)seenQList.splice(prevIdx,1);
+  seenQList.push(k);
+  while(seenQList.length>SEEN_Q_MAX)seenQList.shift();
+  seenQSet=new Set(seenQList);
+  try{localStorage.setItem(SEEN_QS_KEY,JSON.stringify(seenQList))}catch(e){}
+}
+function pickLesson(pool,speed,bagKey){
+  /* 최근 3문제 유형은 피하고, 셔플 백으로 풀 안의 유형을 골고루 순환 출제한다 */
+  const avoidN=pool.length>4?3:pool.length>2?2:1;
+  const avoid=recentLessons.slice(-avoidN);
   const c=pool.filter(k=>!avoid.includes(k)),list=c.length?c:pool.filter(k=>k!==lastLesson);
   const from=list.length?list:pool;
   if(speed&&recentLessons.length>=10){const due=from.filter(k=>(speed[k]?.sp||0)>0&&!recentLessons.slice(-10).includes(k));if(due.length)return pick(due)}
+  if(bagKey){
+    let bag=topicBags[bagKey];
+    if(!bag||!bag.length){
+      const tickets=[];
+      for(const k of pool){
+        const sp=speed?(speed[k]?.sp||0):0;
+        const cnt=sp<=-1?2:(sp>=2&&Math.random()<.5?0:1);
+        for(let i=0;i<cnt;i++)tickets.push(k);
+      }
+      bag=topicBags[bagKey]=shuffle(tickets.length?tickets:pool);
+    }
+    const idx=bag.findIndex(k=>from.includes(k));
+    if(idx>=0)return bag.splice(idx,1)[0];
+    return bag.shift();
+  }
   const w=from.map(k=>(PRACTICE_TOPICS[k]||1)*(speed?speedWeight(speed[k]?.sp||0):1)/(1+recentLessons.slice(-6).filter(x=>x===k).length));
   let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<from.length;i++){r-=w[i];if(r<=0)return from[i]}return from[from.length-1]}
+function tickHourlyDungeonMix(now=Date.now()){
+  if(now-hourlyTickLastCheck<1000)return;
+  hourlyTickLastCheck=now;
+  const hs=currentHourSlot(now);
+  if(mode==="title"||!hourlyMixEnabled()||unitPickDef()){lastObservedHourSlot=hs;return}
+  if(hs!==lastObservedHourSlot){
+    lastObservedHourSlot=hs;
+    regionCycleBags=Object.create(null);
+    topicBags=Object.create(null);
+    lastHudHourMin=-1;
+    pendingHourToast=true;
+  }
+  if(pendingHourToast&&mode==="map"){
+    pendingHourToast=false;
+    hudMixPulseUntil=performance.now()+500;
+    lastHudHourMin=minsToNextHour(now);
+    renderHud();
+    sfx.ok();
+    toast("🔀 새 시간이 되었어요! 깨비 던전 문제들이 새롭게 섞였어요!");
+    return;
+  }
+  if(mode==="map"){
+    const m=minsToNextHour(now);
+    if(m!==lastHudHourMin){
+      lastHudHourMin=m;
+      const btn=$("diffBtn");
+      if(btn){const reg=regionOf(hero.x),dt=hudDiffLabel(reg),sp=btn.querySelector("span");if(sp)sp.textContent=`🔀 ${dt}`}
+    }
+  }
+}
 /* ───────── 단원 골라 풀기(2026-12-13): 보호자가 준 초등 수학 단원요약(1~6학년) 중 숫자로 답하는 1~3학년 단원.
    도형·분류·그래프 단원은 숫자 입력 놀이와 맞지 않아 넣지 않았다. y는 문제 범위(0=1학년, 1=2학년, 2=3학년), r은 범위를 정하는 지역 번호 ───────── */
 const UNIT_LIST=[
@@ -14285,45 +14436,74 @@ const DEPTHS={avg:"평균",deep:"심화",ahead:"선행"};
 const DEPTH_INFO={avg:"교과서 수준이에요. ★는 기본, ★★는 조금 어려운 문제예요.",deep:"이 단원의 가장 어려운 문제만 나와요. 1학년 1학기(①·③)를 뺀 1·2학년 단원은 네모 채우기·저울·기호 퍼즐 같은 생각하는 문제도 섞여요.",ahead:"이 단원 문제에 다음 두 단원 문제가 섞여 나와요(10문제 중 6문제쯤). 문제 이름 앞에 「선행」이 붙어요."};
 const unitPickDef=()=>UNIT_LIST.find(u=>u.id===s.unitPick)||null;
 const depthId=()=>Object.hasOwn(DEPTHS,s.depth)?s.depth:"avg";
-const hudUnit=reg=>{const U=unitPickDef();return U?`${U.n} · ${DEPTHS[depthId()]}`:unitName(reg)};
-const hudDiffLabel=reg=>{const U=unitPickDef();return U?`${U.n} · ${DEPTHS[depthId()]}`:`${COURSES[courseId()]} · ${unitName(reg)}`};
-function notifyRegionChange(prevReg,reg){if(prevReg===reg||prevReg===-1)return;const prevD=hudDiffLabel(prevReg),nextD=hudDiffLabel(reg);toast(prevD!==nextD?`${REGNAME[reg]} · 문제 난이도: ${nextD}`:REGNAME[reg])}
+const hudUnit=reg=>{const U=unitPickDef();if(U)return`${U.n} · ${DEPTHS[depthId()]}`;return hourlyMixEnabled()&&reg>=1?hourlyUnitsSummary(reg,courseId(),true):unitName(reg)};
+const hudDiffLabel=reg=>{const U=unitPickDef();if(U)return`${U.n} · ${DEPTHS[depthId()]}`;if(hourlyMixEnabled())return reg>=1?`${COURSES[courseId()]} · ${hourlyUnitsSummary(reg,courseId(),true)} (${minsToNextHour()}분)`:`${COURSES[courseId()]} · 1시간 문제 섞기`;return`${COURSES[courseId()]} · ${unitName(reg)}`};
+function notifyRegionChange(prevReg,reg){if(prevReg===reg||prevReg===-1)return;if(hourlyMixEnabled()&&!unitPickDef()&&reg>=1){hudMixPulseUntil=performance.now()+360;toast(reg===1?`${REGNAME[reg]} · 🔀 전체 단원 순환 로테이션 (${COURSES[courseId()]})`:`${REGNAME[reg]} · 🔀 이번 시간: ${hourlyUnitsSummary(reg)}`);return}const prevD=hudDiffLabel(prevReg),nextD=hudDiffLabel(reg);toast(prevD!==nextD?`${REGNAME[reg]} · 문제 난이도: ${nextD}`:REGNAME[reg])}
+function pickFreshCandidate(course,candidates,allowFallback){
+  let best=null,bestScore=-Infinity;
+  for(const c of candidates){
+    const{topic,gr,gy,level,srcReg,tries}=c;
+    for(let i=0;i<tries;i++){
+      const q=makeCourseProblem(topic,gr,gy,level);
+      q.skill=topic;
+      const seenIdx=seenQIndex(course,q);
+      const sameShape=lessonShape(q)===lastShape;
+      const inRecent=recentQs.includes(canonicalQKey(q));
+      if(seenIdx===-1&&!inRecent&&!sameShape)return{q,topic,level,srcReg};
+      const score=(seenIdx===-1?10000:(SEEN_Q_MAX-seenIdx)*10)+(inRecent?-5000:0)+(sameShape?-40:0);
+      if(score>bestScore){bestScore=score;best={q,topic,level,srcReg}}
+    }
+  }
+  return allowFallback?best:null;
+}
 function unitQuestion(U,hard){
   const depth=depthId(),course=courseId(),stats=courseStats(course),at=UNIT_LIST.indexOf(U),next=UNIT_LIST.slice(at+1,at+3);
   const src=depth==="ahead"&&next.length&&Math.random()<.6?pick(next):U;
   let pool=src.t.split(" ");if(depth==="deep"&&src.g<3&&!(src.y===0&&src.r===0))pool=[...pool,"blank","balance","symbol"];
   const needsHelp=!hard&&s.adaptive&&pool.find(t=>(stats[t]?.wr||0)>=2&&t!==lastLesson);
-  const topic=needsHelp||pickLesson(pool);lastLesson=topic;recentLessons=[...recentLessons,topic].slice(-12);
-  const up=s.adaptive&&stats[topic]?.lvl===2?1:0;
-  const level=depth==="deep"?(needsHelp?2:3):needsHelp?1:Math.min(3,2+up+Number(hard));
-  let q=makeCourseProblem(topic,src.r,src.y,level);
-  for(let i=0;i<12&&(lessonShape(q)===lastShape&&i<4||recentQs.includes(lessonKey(q)));i++)q=makeCourseProblem(topic,src.r,src.y,level);
-  lastShape=lessonShape(q);recentQs=[...recentQs,lessonKey(q)].slice(-20);
+  const primary=needsHelp||pickLesson(pool,null,`u|${src.id}|${depth}`);
+  const lvlOf=t=>{const up=s.adaptive&&stats[t]?.lvl===2?1:0;return depth==="deep"?(needsHelp?2:3):needsHelp?1:Math.min(3,2+up+Number(hard))};
+  const cands=[{topic:primary,gr:src.r,gy:src.y,level:lvlOf(primary),srcReg:src.r,tries:12},
+    ...shuffle(pool.filter(t=>t!==primary)).map(t=>({topic:t,gr:src.r,gy:src.y,level:lvlOf(t),srcReg:src.r,tries:6}))];
+  const picked=pickFreshCandidate(course,cands,true);
+  const q=picked.q,topic=picked.topic,level=picked.level;
+  lastLesson=topic;recentLessons=[...recentLessons,topic].slice(-12);
+  lastShape=lessonShape(q);recentQs=[...recentQs,canonicalQKey(q)].slice(-60);
+  rememberSeenQ(course,q);
   for(const field of ["html","hint","explain","say"])q[field]=fixJosa(q[field]);
   return{...q,course,skill:topic,level,tier:hard?2:1,name:(src!==U?"선행 · ":"")+(COURSE_TOPICS[topic]||topic),autoHint:!!q.autoHint&&!stats[topic]?.t||!!needsHelp};
 }
 function courseQuestion(region,hard,source){
   {const U=unitPickDef();if(U)return unitQuestion(U,hard)}
-  const course=courseId(),year=courseYear(course);
-  const pool=coursePool(region,source,year);
-  const stats=courseStats(course);
+  const course=courseId(),year=courseYear(course),stats=courseStats(course);
+  const mixOn=hourlyMixEnabled()&&region>=1;
+  const{srcReg,slotUnits}=mixOn?takeNextSourceReg(region,course):{srcReg:region,slotUnits:[region]};
+  const pool=coursePool(srcReg,source,year);
   /* 두 번 틀린 종류는 쉬운 문제로 다시 내되, 같은 종류를 세 번 넘게 잇달아 내지 않는다 */
   const helpRun=recentLessons.length>=2&&recentLessons.slice(-2).every(k=>k===recentLessons.at(-1));
   const needsHelp=!hard&&s.adaptive&&pool.find(topic=>(stats[topic]?.wr||0)>=2&&!(helpRun&&topic===lastLesson));
-  const topic=needsHelp||pickLesson(pool,course==="preview"&&stats);
+  const primary=needsHelp||pickLesson(pool,course==="preview"&&stats,`c|${course}|${srcReg}|${source==="chest"?"ch":"b"}`);
+  const levelOf=t=>{const base=course==="challenge"||(s.adaptive&&stats[t]?.lvl===2)?2:1;return needsHelp&&t===primary?base:Math.min(3,base+1+Number(hard))};
+  const gygr=r=>course==="preview"?PREVIEW_SRC[r]||[year,r]:[year,r];
+  const cands=[];
+  const[gy0,gr0]=gygr(srcReg);
+  cands.push({topic:primary,gr:gr0,gy:gy0,level:levelOf(primary),srcReg,tries:10});
+  for(const t of shuffle(pool.filter(x=>x!==primary)))cands.push({topic:t,gr:gr0,gy:gy0,level:levelOf(t),srcReg,tries:6});
+  if(mixOn&&slotUnits.length>1){
+    for(const altReg of shuffle(slotUnits.filter(r=>r!==srcReg))){
+      const altPool=coursePool(altReg,source,year),altTopic=pickLesson(altPool,course==="preview"&&stats);
+      const[gyA,grA]=gygr(altReg);
+      cands.push({topic:altTopic,gr:grA,gy:gyA,level:levelOf(altTopic),srcReg:altReg,tries:6});
+    }
+  }
+  const picked=pickFreshCandidate(course,cands,true);
+  const q=picked.q,topic=picked.topic,level=picked.level,chosenReg=picked.srcReg;
   lastLesson=topic;recentLessons=[...recentLessons,topic].slice(-12);
-  const base=course==="challenge"||(s.adaptive&&stats[topic]?.lvl===2)?2:1;
-  /* 2026-12-13 보호자 요청으로 한 단계 올림: ★는 예전 ★★, ★★는 가장 어려운 단계. 두 번 틀린 종류만 예전 기본 단계로 */
-  const level=needsHelp?base:Math.min(3,base+1+Number(hard));
-  /* 바로 앞 문제와 모양이 같거나, 최근 20문제와 숫자까지 똑같으면 다시 만든다 */
-  /* 2학년 예습은 지역마다 정한 범위(PREVIEW_SRC)로 만든다 */
-  const[gy,gr]=course==="preview"?PREVIEW_SRC[region]||[year,region]:[year,region];
-  let q=makeCourseProblem(topic,gr,gy,level);
-  for(let i=0;i<12&&(lessonShape(q)===lastShape&&i<4||recentQs.includes(lessonKey(q)));i++)q=makeCourseProblem(topic,gr,gy,level);
-  lastShape=lessonShape(q);recentQs=[...recentQs,lessonKey(q)].slice(-20);
+  lastShape=lessonShape(q);recentQs=[...recentQs,canonicalQKey(q)].slice(-60);
+  rememberSeenQ(course,q);
   for(const field of ["html","hint","explain","say"])q[field]=fixJosa(q[field]);
   /* 1학년 복습의 자동 도움말은 처음 세 번만 */
-  return {...q,course,skill:topic,level,tier:hard?2:1,name:COURSE_TOPICS[topic],autoHint:!!q.autoHint&&!stats[topic]?.t||!!needsHelp||course==="review"&&level===1&&(stats[topic]?.t||0)<3};
+  return {...q,course,skill:topic,level,tier:hard?2:1,name:COURSE_TOPICS[topic],srcReg:chosenReg,unitTag:mixOn?unitName(chosenReg,course):"",autoHint:!!q.autoHint&&!stats[topic]?.t||!!needsHelp||course==="review"&&level===1&&(stats[topic]?.t||0)<3};
 }
 /* 원형 시계(2026-11-23): 숫자 12개, 분 눈금 60개(5분마다 굵게), 빨간 짧은 바늘, 까만 긴 바늘. 눈금은 path 하나라 바늘 line 두 개만 있다 */
 function clockFaceSvg(m){m=((m%720)+720)%720;const P=(deg,r)=>[50+r*Math.sin(deg*Math.PI/180),50-r*Math.cos(deg*Math.PI/180)];
@@ -17801,6 +17981,7 @@ function loop(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
   tickPlayLog();
   tickDuckFullness();
   tickGardenHelpers();
+  tickHourlyDungeonMix();
   requestAnimationFrame(loop)}
 
 /* ───────── 화면 조각 ───────── */
@@ -17851,14 +18032,16 @@ function renderHud(){const h=$("hud");h.hidden=mode==="title"||mode==="mini";
   const diffTxt=mode==="vocab"?"":hudDiffLabel(reg);
   const avatarUrl=hudHeroThumb();
   const vzn=vocabField?VOC_ZONES[vocabField.zone]?.n||"어휘":"";
-  const chipTxt=mode==="vocab"?(vocabField?`어휘 던전 · ${vzn} 구역`:"어휘 던전"):`📘 ${diffTxt}`;
-  const locTitle=mode==="vocab"?(vocabField?`어휘력 자신감 쑥쑥 던전 · ${vzn} 구역`:"어휘력 자신감 쑥쑥 던전"):`${REGNAME[reg]} · ${diffTxt} — ${quest}`;
+  const mixChipOn=mode!=="vocab"&&!unitPickDef()&&hourlyMixEnabled();
+  const mixPulse=mixChipOn&&!RM&&performance.now()<hudMixPulseUntil;
+  const chipTxt=mode==="vocab"?(vocabField?`어휘 던전 · ${vzn} 구역`:"어휘 던전"):`${mixChipOn?"🔀":"📘"} ${diffTxt}`;
+  const locTitle=mode==="vocab"?(vocabField?`어휘력 자신감 쑥쑥 던전 · ${vzn} 구역`:"어휘력 자신감 쑥쑥 던전"):`${REGNAME[reg]} · ${diffTxt}${mixChipOn?` (다음 섞임 ${nextHourLabel()})`:""} — ${quest}`;
   h.innerHTML=`<div class="hud-left">
     <span class="hud-badge hud-hero"><span class="hud-avatar">${avatarUrl?`<img src="${avatarUrl}" alt="">`:""}</span><span>${esc(heroName())}</span> <b>Lv.${s.lvl}</b></span>
     ${mode==="battle"?`<span class="hud-badge hud-hp"><span class="bar" role="img" aria-label="체력"><i style="width:${pct}%"></i></span><b>${s.hp}/${maxHp()}</b></span>`:""}
     <span class="hud-badge hud-coin${coinChanged?" coin-pop":""}" id="hudCoinBadge" aria-label="돈 ${won(s.coins)}"><span class="coin"></span><b>${won(s.coins)}</b></span>
     ${playTimerHudBadge()}
-    <button type="button" class="hud-loc-chip" id="diffBtn" title="${esc(locTitle)} (클릭해서 난이도 수정)" aria-label="문제 난이도 설정 열기"><span>${esc(chipTxt)}</span></button>
+    <button type="button" class="hud-loc-chip${mixPulse?" mix-pulse":""}" id="diffBtn" title="${esc(locTitle)} (클릭해서 난이도 수정)" aria-label="문제 난이도 설정 열기"><span>${esc(chipTxt)}</span></button>
   </div>
   <div class="hud-right">
     ${mode==="map"||mode==="bag"?`<button type="button" class="hud-play-btn" id="bagBtn" aria-label="가방">${HUD_SVG.bag}<span>가방</span>${s.newItems?`<span class="hud-dot">${s.newItems>9?"9+":s.newItems}</span>`:""}</button>`:""}
@@ -18465,7 +18648,7 @@ function ask(q,opt={}){const gen=quitGen;return new Promise(res0=>{const res=v=>
   const useBoard=q.course!=="vocab";
   let book,qboard;
   const boardHtml=useBoard?quizWhiteboardHtml(!!opt.defense):"";
-  p.innerHTML=`${opt.defense?'<div class="guard-banner"><b>깨비의 숫자 공격!</b><span>정답 방패를 골라 막아요 · 두 번 연속 막으면 반사!</span><div class="guard-timer"><i></i><b></b></div></div>':''}<div class="qhead"><span class="stars">${"★".repeat(q.tier||q.level)}</span><span>${q.name}</span><span class="sp"></span>${opt.close?'<button class="tool" id="askClose">노트로</button>':""}${addends?'<button class="tool" id="writeAddition">써서 풀기</button>':""}<button class="tool" id="readBtn">읽어 줘</button><button class="tool" id="hintBtn" ${s.charm||opt.test?'':'disabled'}>${opt.test?"힌트 보기":`부적 쓰기 ${s.charm}`}</button></div><div class="qbody" id="qbody">${q.html}<div id="hintWrap" style="width:100%"></div></div><div id="qinput"></div>${boardHtml}`;
+  p.innerHTML=`${opt.defense?'<div class="guard-banner"><b>깨비의 숫자 공격!</b><span>정답 방패를 골라 막아요 · 두 번 연속 막으면 반사!</span><div class="guard-timer"><i></i><b></b></div></div>':''}<div class="qhead"><span class="stars">${"★".repeat(q.tier||q.level)}</span>${q.unitTag?`<span class="q-unit-tag">🔀 ${esc(q.unitTag)}</span>`:""}<span>${q.name}</span><span class="sp"></span>${opt.close?'<button class="tool" id="askClose">노트로</button>':""}${addends?'<button class="tool" id="writeAddition">써서 풀기</button>':""}<button class="tool" id="readBtn">읽어 줘</button><button class="tool" id="hintBtn" ${s.charm||opt.test?'':'disabled'}>${opt.test?"힌트 보기":`부적 쓰기 ${s.charm}`}</button></div><div class="qbody" id="qbody">${q.html}<div id="hintWrap" style="width:100%"></div></div><div id="qinput"></div>${boardHtml}`;
   const body=$("qbody"),inp=$("qinput"),qboardEl=$("qboard");
   if(qboardEl)qboard=attachQuizWhiteboard(qboardEl);
   let val="",done=false,picked=null;const answerDigits=String(q.answer).length,maxDigits=Math.max(4,answerDigits);body.classList.toggle("wide-answer",answerDigits>3);
@@ -18555,7 +18738,7 @@ function shieldChoices(answer,existing=[]){const own=[...new Set((existing||[]).
 function clearBossFx(){stage.querySelectorAll('.boss-cast,.guard-fx').forEach(e=>e.remove())}
 function guardFx(reflect){const e=document.createElement('div');e.className='guard-fx';e.textContent=reflect?'반사!':'막았어요!';sceneView.appendChild(e);if(!RM)e.animate([{opacity:0,transform:'translateY(12px) scale(.8)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:220});return e}
 async function guardQuestion(me){const b=B,active=()=>B===b&&battleId===me;if(!active())return;
-  const hard=monsterHard(b),q=nextQ(POOLS[b.reg],hard?1:0,undefined,b.reg),limit=b.storyPractice?0:(hard?10:15)+(READ_MORE[q.skill]||0);q.choices=shieldChoices(q.answer,q.choices);b.guardQ=q;
+  const srcReg=peekNextSourceReg(b.reg),hard=monsterHard(b,srcReg),q=nextQ(POOLS[b.reg],hard?1:0,undefined,b.reg,"guard"),limit=b.storyPractice?0:(hard?10:15)+(READ_MORE[q.skill]||0);q.choices=shieldChoices(q.answer,q.choices);b.guardQ=q;
   const cast=document.createElement('div'),text=document.createElement('div');text.innerHTML=q.html;
   text.querySelectorAll('.slot').forEach(e=>e.textContent='?');const equation=text.querySelector('.eq');
   cast.className='boss-cast';cast.innerHTML=`<div class="guard-timer cast-timer"><i></i><b>${limit}초</b></div><div class="cast-eq"></div>`;cast.querySelector('.cast-eq').textContent=equation?equation.textContent.replace(/\s+/g,' ').trim().slice(0,64):'?';cast.setAttribute('aria-hidden','true');sceneView.appendChild(cast);
@@ -20701,8 +20884,8 @@ function warpHero(x,y,msg){path=[];goal=null;keys=[];hero.moving=false;hero.x=he
 function goTown(){if(mode!=="map"||regionOf(hero.x)===0)return;warpHero(5,10,"구름 마차를 타고 마을로 돌아왔어요")}
 const regionLock=r=>GATES.find(g=>g.x<=regStart(r)&&gateLocked(g))||null;
 function openStation(){shopReopen=openStation;mode="shop";$("dpad").classList.remove("on");path=[];keys=[];const sh=$("sheet");sh.hidden=false;renderHud();
-  const rows=REGNAME.map((n,r)=>r).slice(1);
-  sh.innerHTML=`<div class="shophead">${backBtn("stationClose")}<h2>달토끼 구름 마차 정류장</h2></div><p>열린 지역으로 바로 데려다줘요. 한 번에 ${won(WARP_COST)}이에요. 돌아올 때는 위쪽의 "마을로" 버튼을 누르면 무료예요.</p><p class="moneyline">내 돈 <span class="coin"></span> <b>${won(s.coins)}</b></p><div class="shopgrid">${rows.map(r=>{const lock=regionLock(r),b=BOSS.find(x=>x.reg===r),done=s.stageDone.includes(r),pr=stageProgress(r),why=lock?(s.bosses<lock.need?`${josa(BOSS[lock.need-1].name,"을","를")} 물리치면 열려요`:`Lv.${lock.level}이 되면 열려요`):done?"정복 완료":`깨비 ${pr.n}/${pr.total}`;return`<div class="shopitem${lock?" plushno":""}"><img src="${mapMon(b.spr,true).toDataURL()}" alt=""><div><b>${lock?"???":REGNAME[r]}</b><br><small>${why}</small></div><button class="big" data-r="${r}" ${lock||s.coins<WARP_COST?"disabled":""}>${lock?"잠김":`${won(WARP_COST)} 이동`}</button></div>`}).join("")}</div>`;
+  const rows=REGNAME.map((n,r)=>r).slice(1),showMix=hourlyMixEnabled()&&!unitPickDef();
+  sh.innerHTML=`<div class="shophead">${backBtn("stationClose")}<h2>달토끼 구름 마차 정류장</h2></div><p>열린 지역으로 바로 데려다줘요. 한 번에 ${won(WARP_COST)}이에요. 돌아올 때는 위쪽의 "마을로" 버튼을 누르면 무료예요.${showMix?` · 다음 문제 섞임 ${nextHourLabel()} (약 ${minsToNextHour()}분 뒤)`:""}</p><p class="moneyline">내 돈 <span class="coin"></span> <b>${won(s.coins)}</b></p><div class="shopgrid">${rows.map(r=>{const lock=regionLock(r),b=BOSS.find(x=>x.reg===r),done=s.stageDone.includes(r),pr=stageProgress(r),why=lock?(s.bosses<lock.need?`${josa(BOSS[lock.need-1].name,"을","를")} 물리치면 열려요`:`Lv.${lock.level}이 되면 열려요`):done?"정복 완료":`깨비 ${pr.n}/${pr.total}`,mixLine=!lock&&showMix?`<br><small class="station-mix">🔀 ${esc(hourlyUnitsSummary(r,courseId(),false))}</small>`:"";return`<div class="shopitem${lock?" plushno":""}"><img src="${mapMon(b.spr,true).toDataURL()}" alt=""><div><b>${lock?"???":REGNAME[r]}</b><br><small>${why}</small>${mixLine}</div><button class="big" data-r="${r}" ${lock||s.coins<WARP_COST?"disabled":""}>${lock?"잠김":`${won(WARP_COST)} 이동`}</button></div>`}).join("")}</div>`;
   $("stationClose").onclick=closeStation;
   sh.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const r=Number(b.dataset.r);if(regionLock(r)||s.coins<WARP_COST)return;s.coins-=WARP_COST;closeStation();warpHero(...regEntry(r),`${REGNAME[r]}에 도착했어요`)})}
 function closeStation(){$("sheet").hidden=true;mode="map";$("dpad").classList.add("on");renderHud();fit();save()}
@@ -21381,7 +21564,7 @@ function renderPlayTimeBoard(calY,calM,selKey,who="all"){
     </section>`;
 }
 
-function openSettings(initTab="basic"){const prev=mode,sh=$("sheet");sh.hidden=false;if(playLogUnsaved>0&&s&&prev!=="title"){playLogUnsaved=0;save()}const _now=new Date();let setTab=initTab,stageOpen=false,resetOpen=false,confirmReset=false,ptCalY=_now.getFullYear(),ptCalM=_now.getMonth(),ptSelKey=playDateKey(_now),ptWho=store.peek(slot)?slot:"all";
+function openSettings(initTab="basic"){const prev=mode,sh=$("sheet");sh.hidden=false;if(playLogUnsaved>0&&s&&prev!=="title"){playLogUnsaved=0;save()}const _now=new Date();let setTab=initTab,stageOpen=false,mixTableOpen=false,resetOpen=false,confirmReset=false,ptCalY=_now.getFullYear(),ptCalM=_now.getMonth(),ptSelKey=playDateKey(_now),ptWho=store.peek(slot)?slot:"all";
   const keep=()=>{if(store.get()||prev!=="title")store.set(s)};
   const draw=()=>{const course=courseId(),stats=courseStats(course);
     const statList=Object.entries(stats);
@@ -21390,9 +21573,10 @@ function openSettings(initTab="basic"){const prev=mode,sh=$("sheet");sh.hidden=f
     const legacy=Object.values(s.skills).reduce((n,x)=>n+x.t,0);
     const lessons=QUESTS.filter(q=>questLesson(q).done||questLesson(q).finishes).length;
     const st=saveStatus(),inGame=prev!=="title",bgmOn=s.music!==false,inCombat=prev==="battle"||prev==="ask",canNav=prev==="title"||prev==="map";
-    const pickedUnit=unitPickDef();
-    const activeModeText=pickedUnit?`<b>단원 골라 풀기</b> · ${pickedUnit.n} (${DEPTHS[depthId()]})`:`<b>학습 과정</b> · ${COURSES[course]} (지역 따라 출제)`;
+    const pickedUnit=unitPickDef(),mixOn=hourlyMixEnabled();
+    const activeModeText=pickedUnit?`<b>단원 골라 풀기</b> · ${pickedUnit.n} (${DEPTHS[depthId()]})`:`<b>학습 과정</b> · ${COURSES[course]} (${mixOn?"1시간 던전 섞기":"지역 따라 출제"})`;
     const courseMsg=inCombat?"지도에서 학습 설정을 바꿀 수 있어요."
+      :mixOn?`매 정시마다 던전별 문제가 새로 섞여요(다음 변경 ${nextHourLabel()} · 약 ${minsToNextHour()}분 뒤). 단풍 숲은 전체 단원이 계속 로테이션 출제돼요.${course==="preview"?" 5초 안에 맞히는 종류는 점점 덜 나와요.":""}`
       :course==="preview"?"첫 던전(단풍 숲)부터 2학년 1학기, 구름다리 고개부터 2학년 2학기 문제예요. 5초 안에 맞히는 종류는 점점 덜 나와요."
       :course==="grade3"?"전투와 상자는 3학년 문제가 나와요. 퀘스트는 아직 2학년 예습 문제예요."
       :"공격의 별은 같은 지역에서 문제의 수준을 바꿔요.";
@@ -21434,10 +21618,18 @@ function openSettings(initTab="basic"){const prev=mode,sh=$("sheet");sh.hidden=f
         </div>`:`<div class="set-sub">
           <div class="set-seg" role="group" aria-label="학습 과정">${Object.entries(COURSES).map(([id,label])=>`<button type="button" data-course="${id}" aria-pressed="${course===id}" ${inCombat?"disabled":""}>${label}</button>`).join("")}</div>
           <p class="set-note">${courseMsg}</p>
+          <div class="set-row">
+            <div class="set-row-info"><b>1시간마다 던전 문제 섞기</b><small>단풍 숲은 전체 단원이 순환되고, 2~9번 던전은 매 정시 새 3단원 묶음이 배정돼요</small></div>
+            <button type="button" class="set-toggle" id="hourlyMixToggle" role="switch" aria-checked="${mixOn}" aria-label="1시간마다 던전 문제 섞기" ${inCombat?"disabled":""}><span>${mixOn?"켜짐":"꺼짐"}</span><i></i></button>
+          </div>
         </div>`}
+        ${!pickedUnit&&mixOn?`<div class="set-sub">
+          <button type="button" class="set-acc-head" id="mixTableAccBtn" aria-expanded="${mixTableOpen}"><span>🔀 이번 시간 던전별 문제 배정 (${nextHourLabel()} 갱신)</span><span>${mixTableOpen?"▾":"▸"}</span></button>
+          ${mixTableOpen?`<div class="set-acc-body"><div class="tablewrap"><table><tr><th>던전</th><th>이번 시간 출제 단원</th></tr>${stageIds().map(r=>`<tr><td>${REGNAME[r]}</td><td>${esc(hourlyUnitsSummary(r,course,false))}</td></tr>`).join("")}</table></div></div>`:""}
+        </div>`:""}
         <div class="set-sub">
           <div class="set-row">
-            <div class="set-row-info"><b>맞춤 난이도</b><small>연속 3번 맞히면 올라가고, 2번 틀리면 내려가요</small></div>
+            <div class="set-row-info"><b>맞춤 난이도</b><small>연속 3번 맞히면 올라가고, 2번 틀리면 내려가요 · 중복 방지 최근 ${seenQList.length}문제 기억 중</small></div>
             <button type="button" class="set-toggle" id="adp" role="switch" aria-checked="${!!s.adaptive}" aria-label="맞춤 난이도"><span>${s.adaptive?"켜짐":"꺼짐"}</span><i></i></button>
           </div>
           <button type="button" class="set-btn sub" id="testBtn" ${canNav?"":"disabled"}><span>문제 난이도 미리 보기</span><small>${canNav?"기록에 남지 않아요":"지도에서 열면 볼 수 있어요"}</small></button>
@@ -21506,10 +21698,12 @@ function openSettings(initTab="basic"){const prev=mode,sh=$("sheet");sh.hidden=f
     };
     if($("saveNow"))$("saveNow").onclick=()=>{save();store.push();sfx.ok();const b=$("saveNow");b.textContent="저장했어요!";b.disabled=true;const nowSt=saveStatus();$("saveInfo").textContent=nowSt.text};
     if($("setNameOk"))$("setNameOk").onclick=()=>{const v=cleanName($("setName").value);if(!v)return;s.name=v;save();refreshHomeSign();renderHud();sfx.ok();toast(`이제 ${v}${hasJong(v)?"이라고":"라고"} 불러 줄게요`)};
-    sh.querySelectorAll("[data-studymode]").forEach(b=>b.onclick=()=>{if(b.dataset.studymode==="course"){s.unitPick=null}else if(!unitPickDef()){const g=course==="grade3"?3:course==="preview"?2:1;s.unitPick=(UNIT_LIST.find(u=>u.g===g)||UNIT_LIST[0]).id}lastLesson=null;recentLessons=[];recentQs=[];keep();if(prev!=="title")renderHud();sfx.tap();draw()});
-    sh.querySelectorAll("[data-course]").forEach(b=>b.onclick=()=>{s.course=b.dataset.course;s.unitPick=null;lastLesson=null;recentLessons=[];recentQs=[];keep();if(prev!=="title")renderHud();sfx.tap();draw()});
-    if($("unitPick"))$("unitPick").onchange=e=>{s.unitPick=e.target.value||null;lastLesson=null;recentLessons=[];recentQs=[];keep();if(prev!=="title")renderHud();sfx.tap();draw()};
-    sh.querySelectorAll("[data-depth]").forEach(b=>b.onclick=()=>{s.depth=b.dataset.depth;lastLesson=null;keep();if(prev!=="title")renderHud();sfx.tap();draw()});
+    sh.querySelectorAll("[data-studymode]").forEach(b=>b.onclick=()=>{if(b.dataset.studymode==="course"){s.unitPick=null}else if(!unitPickDef()){const g=course==="grade3"?3:course==="preview"?2:1;s.unitPick=(UNIT_LIST.find(u=>u.g===g)||UNIT_LIST[0]).id}lastLesson=null;recentLessons=[];regionCycleBags=Object.create(null);topicBags=Object.create(null);keep();if(prev!=="title")renderHud();sfx.tap();draw()});
+    sh.querySelectorAll("[data-course]").forEach(b=>b.onclick=()=>{s.course=b.dataset.course;s.unitPick=null;lastLesson=null;recentLessons=[];regionCycleBags=Object.create(null);topicBags=Object.create(null);keep();if(prev!=="title")renderHud();sfx.tap();draw()});
+    if($("unitPick"))$("unitPick").onchange=e=>{s.unitPick=e.target.value||null;lastLesson=null;recentLessons=[];topicBags=Object.create(null);keep();if(prev!=="title")renderHud();sfx.tap();draw()};
+    sh.querySelectorAll("[data-depth]").forEach(b=>b.onclick=()=>{s.depth=b.dataset.depth;lastLesson=null;topicBags=Object.create(null);keep();if(prev!=="title")renderHud();sfx.tap();draw()});
+    if($("hourlyMixToggle"))$("hourlyMixToggle").onclick=()=>{setHourlyMixEnabled(!hourlyMixEnabled());lastHudHourMin=-1;if(prev!=="title")renderHud();sfx.tap();draw()};
+    if($("mixTableAccBtn"))$("mixTableAccBtn").onclick=()=>{mixTableOpen=!mixTableOpen;sfx.tap();draw()};
     if($("adp"))$("adp").onclick=()=>{s.adaptive=!s.adaptive;keep();sfx.tap();draw()};
     if($("testBtn"))$("testBtn").onclick=()=>{if(canNav){sfx.tap();openTest(prev)}};
     if($("stageAccBtn"))$("stageAccBtn").onclick=()=>{stageOpen=!stageOpen;sfx.tap();draw()};
@@ -23048,7 +23242,7 @@ const BUFF_NAME={atk:"힘",guard:"단단",xp:"경험",luck:"행운",pet_atk:"펫
 /* 값과 남은 전투 수를 따로 보여 준다: "힘 +6(3번)". 예전 "힘 3"은 +3처럼 읽혔다 */
 const buffText=(x,name)=>name+(x.k==="atk"||x.k==="guard"?` +${x.v}`:x.k==="xp"?` +${x.v}%`:"")+`(${x.left}번)`;
 function buffPill(){const a=[...buffList().map(x=>buffText(x,BUFF_NAME[x.k])),...buffList("pet").map(x=>buffText(x,BUFF_NAME[x.k==="atk"?"pet_atk":x.k]))];return a.length?`<span class="pill buff-pill" title="요리 효과 · 남은 전투 수">요리 ${a.join(" · ")}</span>`:""}
-function monsterHard(b){return Math.random()<(b.mon.boss!==undefined?.6:b.reg>=5?.35:b.reg>=3?.2:.08)}
+function monsterHard(b,srcReg){const r=Number.isFinite(srcReg)?srcReg:b.reg;return Math.random()<(b.mon.boss!==undefined?.6:r>=5?.35:r>=3?.2:.08)}
 const battleHp=mon=>mon.boss!==undefined?mon.hp:Math.max(mon.hp,atk()*2+1);
 function eatDish(i,pet){const d=s.dishes[i];if(!d)return null;const day=cookDay();const r=RECIPES.find(x=>x.id===d.id),star=clamp(d.star+(r&&r.rich?1:0),1,4),lv=Math.min(3,star)-1,big=star>3?1.5:1;
   if(pet){const p=curPet();if(!p)return"함께 다니는 펫이 없어요";day.pet++;s.dishes.splice(i,1);
