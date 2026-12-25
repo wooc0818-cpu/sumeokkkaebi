@@ -86,7 +86,29 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 .qhead .sp{flex:1}
 .tool{padding:4px 10px;background:var(--paper2);border-radius:4px;font-size:15px;color:var(--ink)}
 .tool:disabled{opacity:.45}
-.qbody{min-height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:4px 0}
+.qbody{position:relative;min-height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:4px 0}
+.grade-host{position:relative}
+.grade-mark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:6;overflow:visible}
+.grade-mark svg{width:clamp(96px,22vmin,142px);height:clamp(96px,22vmin,142px);overflow:visible;filter:drop-shadow(0 2px 6px rgba(226,54,54,.28))}
+.grade-mark.compact svg{width:clamp(78px,17vmin,112px);height:clamp(78px,17vmin,112px)}
+.grade-mark .gm-stroke{fill:none;stroke:#e23636;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:104;stroke-dashoffset:104}
+.grade-mark.ok .gm-stroke{stroke-width:9.5;animation:gmDrawO .36s cubic-bezier(.22,.8,.36,1) forwards}
+.grade-mark.ok svg{animation:gmPopO .48s cubic-bezier(.22,.8,.36,1) forwards}
+.grade-mark.ok .gm-spark{fill:#e23636;opacity:0;transform-box:fill-box;transform-origin:center;animation:gmSpark .42s ease-out .28s forwards}
+.grade-mark.ok.ok-hold{animation:gmSoftHold .35s ease-out .85s forwards}
+.grade-mark.no .gm-stroke{stroke-width:10.5;animation:gmDrawSlash .26s cubic-bezier(.2,.85,.35,1) forwards}
+.grade-mark.no.wrong-hold{animation:gmSoftHold .35s ease-out .75s forwards}
+@keyframes gmDrawO{from{stroke-dashoffset:104}to{stroke-dashoffset:0}}
+@keyframes gmPopO{0%{transform:scale(.94)}72%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes gmSpark{0%{opacity:0;transform:scale(.3)}45%{opacity:.95;transform:scale(1.15)}100%{opacity:0;transform:scale(.6)}}
+@keyframes gmDrawSlash{from{stroke-dashoffset:104}to{stroke-dashoffset:0}}
+@keyframes gmSoftHold{from{opacity:1}to{opacity:.25}}
+@media (prefers-reduced-motion:reduce){
+  .grade-mark .gm-stroke{stroke-dashoffset:0;animation:none!important}
+  .grade-mark.ok svg,.grade-mark.ok .gm-spark{animation:none!important}
+  .grade-mark.ok .gm-spark{opacity:0}
+  .grade-mark.no.wrong-hold,.grade-mark.ok.ok-hold{animation:none!important;opacity:.28}
+}
 .eq{font-size:clamp(32px,6.4vmin,48px);font-variant-numeric:tabular-nums;line-height:1.25;white-space:nowrap}
 .story{font-size:22px;line-height:1.5;text-align:left;text-wrap:pretty}
 .slot{display:inline-block;min-width:1.5em;height:1.25em;line-height:1.15em;border:3px solid var(--ink);background:#fff;vertical-align:middle;text-align:center;border-radius:4px;color:var(--blue);padding:0 4px}
@@ -868,6 +890,10 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 .garden-sell-toast .gst-main{font-size:20px;color:#2b162a;line-height:1.25}
 .garden-sell-toast .gst-main b{font-weight:400;color:#b8680a}
 .garden-sell-toast .gst-sub{font-size:13px;color:#6a4c62;line-height:1.3}
+.garden-sell-toast .gst-crops{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 2px}
+.garden-sell-toast .gst-crop-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 4px;border-radius:999px;background:rgba(255,255,255,.88);border:1.5px solid #d9b98c;font-size:13.5px;color:#3a2338;line-height:1.2}
+.garden-sell-toast .gst-crop-chip img{width:22px;height:22px;padding:0;border:none;border-radius:4px;background:transparent;object-fit:contain;image-rendering:pixelated;flex:none}
+.garden-sell-toast .gst-crop-chip b{font-weight:400;color:#8f500e}
 @keyframes gstPop{from{opacity:0;transform:translate(-50%,-10px) scale(.92)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 .garden-row-pet{min-height:82px;padding:6px 4px;border:2.5px dashed #b99cb5;border-radius:12px;background:#faf2f8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;color:#5a2848;font:inherit;cursor:pointer;line-height:1.15}
 .garden-row-pet:hover:not(:disabled){filter:brightness(1.03);border-color:#7c4a73}
@@ -16741,7 +16767,7 @@ function questRepeatChoices(prob){
 }
 function openQuestRepeat(q,back){
   const sheet=questPanel(),prob=courseQuestion(q.reg,q.star>=2),options=questRepeatChoices(prob);
-  let hintOpen=false,msg="",qrepBoard=null,qrepStrokes=[];
+  let hintOpen=false,msg="",qrepBoard=null,qrepStrokes=[],solved=false,gradeWrong=false;
   function draw(){
     qrepBoard?.destroy();
     sheet.innerHTML=`<div class="quest-wrap quest-detail"><div class="bagtop">${backBtn("questClose")}<h2>${q.who} · 새 문제</h2></div>
@@ -16752,22 +16778,29 @@ function openQuestRepeat(q,back){
       <div class="quest-actions"><button class="big dim" id="qrepHint">힌트 보기</button><button class="big dim" id="qrepRead">읽어 주기</button></div>
       ${hintOpen&&prob.hint?`<p class="quest-hint">${prob.hint}</p>`:""}
       ${quizWhiteboardHtml(false,"qrepBoard","quest-board")}</div></div>`;
+    if(gradeWrong){gradeWrong=false;playGradeMark(sheet.querySelector(".quest-gugu-q")||sheet.querySelector(".quest-card"),false,{compact:true})}
     qrepBoard=attachQuizWhiteboard($("qrepBoard"),qrepStrokes);
     $("questClose").onclick=()=>{qrepBoard?.destroy();back()};
     $("qrepHint").onclick=()=>{hintOpen=true;draw()};
     $("qrepRead").onclick=()=>speak(prob.say||sheet.querySelector(".quest-gugu-q")?.textContent||"");
     sheet.querySelectorAll("[data-qrep]").forEach(b=>b.onclick=()=>{
+      if(solved)return;
       const chosen=options[+b.dataset.qrep],ok=String(chosen)===String(prob.answer);
-      if(!ok){sfx.no();noteWrong(prob);msg="아쉬워요! 한 번 더 생각해 볼까요?";draw();return}
-      qrepBoard?.destroy();
-      const qw=questWrite(q);qw.doneAt=Date.now();qw.repeats=(qw.repeats||0)+1;
-      if(s.questRoute===q.id)delete s.questRoute;
-      const paid=payQuest();save();sfx.lvl();
-      closeQuestPanel();mode="reward";$("dpad").classList.remove("on");
-      const p=$("panel");p.hidden=false;
-      p.innerHTML=`<div class="maple-reward"><p class="ptitle">새 문제를 풀었어요!</p>${prob.explain?`<p class="quest-hint">${prob.explain}</p>`:""}${questPaidText(paid)}<p class="psub">${q.who}: “대단해! 1시간 뒤에 또 새로운 문제를 준비해 둘게.”</p><button class="big" id="questRewardNext">모험 계속하기</button></div>`;
-      $("questRewardNext").onclick=()=>{p.hidden=true;mode="map";$("dpad").classList.add("on");fit();renderHud()};
-      $("questRewardNext").focus({preventScroll:true});p.scrollTop=0;renderHud();fit();
+      if(!ok){sfx.no();noteWrong(prob);msg="아쉬워요! 한 번 더 생각해 볼까요?";gradeWrong=true;draw();return}
+      solved=true;
+      sfx.ok();
+      playGradeMark(sheet.querySelector(".quest-gugu-q")||sheet.querySelector(".quest-card"),true,{compact:true});
+      setTimeout(()=>{
+        qrepBoard?.destroy();
+        const qw=questWrite(q);qw.doneAt=Date.now();qw.repeats=(qw.repeats||0)+1;
+        if(s.questRoute===q.id)delete s.questRoute;
+        const paid=payQuest();save();sfx.lvl();
+        closeQuestPanel();mode="reward";$("dpad").classList.remove("on");
+        const p=$("panel");p.hidden=false;
+        p.innerHTML=`<div class="maple-reward"><p class="ptitle">새 문제를 풀었어요!</p>${prob.explain?`<p class="quest-hint">${prob.explain}</p>`:""}${questPaidText(paid)}<p class="psub">${q.who}: “대단해! 1시간 뒤에 또 새로운 문제를 준비해 둘게.”</p><button class="big" id="questRewardNext">모험 계속하기</button></div>`;
+        $("questRewardNext").onclick=()=>{p.hidden=true;mode="map";$("dpad").classList.add("on");fit();renderHud()};
+        $("questRewardNext").focus({preventScroll:true});p.scrollTop=0;renderHud();fit();
+      },RM?240:620);
     });
   }
   draw();
@@ -18642,6 +18675,21 @@ function attachQuizWhiteboard(root,sharedStrokes){
   resize();syncBtns();
   return{destroy(){if(ro)ro.disconnect()}};
 }
+/* ───────── 채점 모션(동그라미 ○ · 작대기 /) ───────── */
+function playGradeMark(host,ok,opt={}){
+  if(!host)return null;
+  host.classList.add("grade-host");
+  host.querySelectorAll(":scope > .grade-mark").forEach(e=>e.remove());
+  const el=document.createElement("div");
+  const holdCls=ok?(opt.okHold?" ok-hold":""):(opt.hold!==false?" wrong-hold":"");
+  el.className=`grade-mark ${ok?"ok":"no"}${holdCls}${opt.compact?" compact":""}`;
+  el.setAttribute("aria-hidden","true");
+  el.innerHTML=ok
+    ?`<svg viewBox="0 0 120 120"><path class="gm-stroke" pathLength="100" d="M 66 16 C 32 14, 14 38, 16 64 C 18 92, 42 108, 68 104 C 96 100, 108 76, 104 50 C 101 26, 80 14, 58 20"/><circle class="gm-spark" cx="102" cy="18" r="4.5"/><circle class="gm-spark" cx="18" cy="24" r="3.5"/><circle class="gm-spark" cx="106" cy="96" r="3.5"/></svg>`
+    :`<svg viewBox="0 0 120 120"><path class="gm-stroke" pathLength="100" d="M 94 20 Q 58 60 24 100"/></svg>`;
+  host.appendChild(el);
+  return el;
+}
 function ask(q,opt={}){const gen=quitGen;return new Promise(res0=>{const res=v=>{if(gen===quitGen)res0(v)};
   const p=$("panel");p.hidden=false;
   const addends=opt.attack&&q.course==="preview"&&!q.choices?q.twoAddends:null;
@@ -18661,8 +18709,8 @@ function ask(q,opt={}){const gen=quitGen;return new Promise(res0=>{const res=v=>
   /* 2026-12-14: 문제를 보여 준 때부터 답할 때까지의 시간을 종류별로 기록한다(recordCourse의 ms) */
   const shownAt=performance.now();
   const finish=(ok)=>{book?.close(false);qboard?.destroy();if(!ok&&qboardEl)qboardEl.hidden=true;done=true;askKey=null;if(!opt.test&&!opt.review){if(q.course)recordCourse(q,ok,performance.now()-shownAt);else record(q.skill,ok,q.level);if(ok)gardenGrow(GARDEN_PT.quiz)}if(!ok&&!opt.test&&!opt.review)noteWrong(q);
-    if(ok){sfx.ok();slots().forEach(n=>n.classList.add("ok"));setTimeout(()=>res(true),520)}
-    else{sfx.no();slots().forEach(n=>n.classList.add("no"));if(opt.onWrong)opt.onWrong();
+    if(ok){playGradeMark(body,true);sfx.ok();slots().forEach(n=>n.classList.add("ok"));setTimeout(()=>res(true),RM?360:650)}
+    else{playGradeMark(body,false);sfx.no();slots().forEach(n=>n.classList.add("no"));if(opt.onWrong)opt.onWrong();
       /* 2026-11-23: 틀린 직후 바로 왜 틀렸는지 보도록 내 답과 정답을 나란히, 고른 보기는 표시를 남기고, 숨긴 문제 그림은 다시 볼 수 있게 한다 */
       const chosen=q.choices?inp.querySelector(".choices"):null,recap=chosen?`<div class="choices choices-recap${chosen.classList.contains("shield-choices")?" shield-choices":""}${chosen.classList.contains("vq-choices-col")?" vq-choices-col":""}" aria-hidden="true">${chosen.innerHTML}</div>`:"";
       const mine=`<span class="mine-vs" role="status">${picked===null?'<span class="mine-no">시간이 다 됐어요</span>':`<span class="mine-no">${heroName()}의 답 <b>${esc(picked)}</b></span>`}</span>`;
@@ -20304,7 +20352,7 @@ function answerProverb(choice){const vq=vocabQuiz;if(!vq||vq.phase!=="ask"||!vq.
     setTimeout(()=>{if(vocabQuiz===vq){b.heroFlash=0}},420);
     floatText("괜찮아!",.30,.28);
   }
-  save();vq.phase="feedback";renderVocabPanel()}
+  save();vq.phase="feedback";vq.gradeAnimShown=false;renderVocabPanel()}
 function nextProverbStep(){const vq=vocabQuiz;if(!vq||vq.phase!=="feedback")return;
   try{speechSynthesis.cancel()}catch(e){}
   const b=vq.b,mon=vq.targetMon,zid=vq.zoneId||"proverb";
@@ -20393,6 +20441,7 @@ function renderVocabPanel(){const vq=vocabQuiz,p=$("panel");if(!vq||!p)return;
       </div>
       <button class="big" id="vqNextBtn">${nextLbl}</button>
     </div>`;
+    if(!vq.gradeAnimShown){vq.gradeAnimShown=true;playGradeMark(p.querySelector(".vq-proverb-box")||p.querySelector(".vq-wrap"),ok,{okHold:true,hold:true})}
     $("vocabQuizBack").onclick=()=>{if(willWin)nextProverbStep();else fleeVocabQuiz()};
     $("vqSpeakAll").onclick=()=>{sfx.tap();speak(`${it.proverb}. ${it.explain} 예를 들면, ${it.example}`)};
     $("vqNextBtn").onclick=()=>nextProverbStep();
@@ -24590,12 +24639,36 @@ if(typeof document!=="undefined"){
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){if(gardenHungerUnsaved>0&&s&&mode!=="title"){gardenHungerUnsaved=0;save()}gardenHungerLastTick=0}});
 }
 
+let gardenAutoSoldSeeds={};
+function gardenSeedIdByName(fn){
+  for(const id of Object.keys(GARDEN_SEEDS))if(gardenFruitName(id)===fn)return id;
+  return"";
+}
+function buildGardenAutoSellInfo(rep){
+  const entries=Object.entries(gardenAutoSoldSeeds||{}).filter(([,n])=>n>0);
+  const crops=entries.length
+    ?entries.map(([seedId,count])=>({seedId,name:gardenFruitName(seedId),count,icon:gardenArtUrl("garden-crop-"+seedId,0)}))
+    :Object.entries(rep.items||{}).filter(([,n])=>n>0).map(([name,count])=>{const seedId=gardenSeedIdByName(name);return{seedId,name,count,icon:seedId?gardenArtUrl("garden-crop-"+seedId,0):""}});
+  const itemTxt=crops.length===1?`${crops[0].name} ${crops[0].count}개 판매`:`총 ${rep.sold}개 판매`;
+  const firstIcon=crops[0]?.icon||"";
+  return{
+    icon:firstIcon,
+    emoji:"🐾",
+    title:`🐾 ${rep.helperName||"도우미 펫"} 수확 판매!`,
+    item:itemTxt,
+    crops:crops.length>1?crops:[],
+    earned:rep.earned,
+    sub:rep.replanted>0?`${rep.replanted}칸 다시 심었어요`:""
+  };
+}
 function showGardenSellToast(info){
   const el=$("gardenSellToast");
   if(!el||!info)return;
   el.className="garden-sell-toast"+(info.lucky?" lucky":"");
   const media=info.icon?`<img src="${info.icon}" alt="">`:`<span class="gst-ico" aria-hidden="true">${info.emoji||"🌾"}</span>`;
-  el.innerHTML=`${media}<div class="gst-body"><div class="gst-title">${esc(info.title||"💰 농작물 판매 완료!")}</div><div class="gst-main">${esc(info.item||"농작물")} · <b>+${won(info.earned||0)}</b></div>${info.sub?`<div class="gst-sub">${esc(info.sub)}</div>`:""}</div><button type="button" class="gst-close" id="gardenSellToastClose" aria-label="판매 보고 닫기">✕</button>`;
+  const cropChips=Array.isArray(info.crops)&&info.crops.length
+    ?`<div class="gst-crops">${info.crops.map(c=>`<span class="gst-crop-chip">${c.icon?`<img src="${c.icon}" alt="">`:""}<span>${esc(c.name)}</span><b>${c.count}개</b></span>`).join("")}</div>`:"";
+  el.innerHTML=`${media}<div class="gst-body"><div class="gst-title">${esc(info.title||"💰 농작물 판매 완료!")}</div><div class="gst-main">${esc(info.item||"농작물")} · <b>+${won(info.earned||0)}</b></div>${cropChips}${info.sub?`<div class="gst-sub">${esc(info.sub)}</div>`:""}</div><button type="button" class="gst-close" id="gardenSellToastClose" aria-label="판매 보고 닫기">✕</button>`;
   el.hidden=false;
   el.onclick=null;
   clearTimeout(gardenSellToastT);
@@ -24609,7 +24682,7 @@ function gardenReportLine(rep){
   const parts=[];
   if(rep.harvested>0){
     const entries=Object.entries(rep.items||{});
-    const itemTxt=entries.length===1?`${entries[0][0]} ${entries[0][1]}개`:`작물 ${rep.harvested}개`;
+    const itemTxt=entries.length>0&&entries.length<=4?entries.map(([n,c])=>`${n} ${c}개`).join(", "):`작물 ${rep.harvested}개`;
     if(rep.cooked>0&&rep.sold>0)parts.push(`${itemTxt} 수확(주방 ${rep.cooked}·판매 +${won(rep.earned)})`);
     else if(rep.cooked>0)parts.push(`${itemTxt} 거둬 주방에 넣었어요`);
     else parts.push(`${itemTxt} 거둬 +${won(rep.earned)} 벌었어요`);
@@ -24625,7 +24698,7 @@ function gardenAutoWork(g=ensureGarden(),opts={}){
   const rowHelpers=gardenRowHelpers(g);
   if(!rowHelpers.some(Boolean))return null;
   let harvested=0,sold=0,cooked=0,earned=0,replanted=0,shortCoins=false,rareFull=false;
-  const items={};
+  const items={},soldSeeds={};
   const workers=[];
   const noteWorker=m=>{if(m&&!workers.includes(m.ref.name))workers.push(m.ref.name)};
   const harvestedSlots=[];
@@ -24644,6 +24717,7 @@ function gardenAutoWork(g=ensureGarden(),opts={}){
     if(!didCook){
       const price=gardenRollSell(d);
       s.coins+=price;g.earned+=price;earned+=price;sold++;
+      soldSeeds[seedId]=(soldSeeds[seedId]||0)+1;
     }
     p.seed=null;p.stage=0;p.prog=0;
     g.harvested++;harvested++;
@@ -24670,6 +24744,9 @@ function gardenAutoWork(g=ensureGarden(),opts={}){
   const prev=g.report&&g.report.unseen&&!opts.fresh?g.report:null;
   const mergedItems=prev?{...prev.items}:{};
   for(const [k,v] of Object.entries(items))mergedItems[k]=(mergedItems[k]||0)+v;
+  const mergedSoldSeeds=prev?{...gardenAutoSoldSeeds}:{};
+  for(const [k,v] of Object.entries(soldSeeds))mergedSoldSeeds[k]=(mergedSoldSeeds[k]||0)+v;
+  gardenAutoSoldSeeds=mergedSoldSeeds;
   const whoName=workers.length>1?`${workers[0]} 외 ${workers.length-1}마리`:(workers[0]||gardenHelperMate(g)?.ref.name||"도우미 펫");
   const rep={
     at:Date.now(),
@@ -24845,11 +24922,9 @@ function gardenGrow(pt){
   if(autoRep){
     const msg=gardenReportLine(autoRep);
     if(autoRep.sold>0&&autoRep.earned>0){
-      const entries=Object.entries(autoRep.items||{});
-      const itemTxt=entries.length===1?`${entries[0][0]} ${entries[0][1]}개`:`작물 ${autoRep.sold}개`;
-      const sellInfo={emoji:"🐾",title:`🐾 ${autoRep.helperName||"도우미 펫"} 수확 판매!`,item:itemTxt,earned:autoRep.earned,sub:autoRep.replanted>0?`${autoRep.replanted}칸 다시 심었어요`:""};
+      const sellInfo=buildGardenAutoSellInfo(autoRep);
       if(mode==="battle")gardenSellNote=sellInfo;
-      else showGardenSellToast(sellInfo);
+      else{showGardenSellToast(sellInfo);gardenAutoSoldSeeds={}}
     }else{
       if(mode==="battle")gardenNote=msg;
       else toast(msg);
@@ -24862,7 +24937,7 @@ function gardenGrow(pt){
 }
 
 function gardenFlushNote(){
-  if(gardenSellNote){const info=gardenSellNote;gardenSellNote=null;showGardenSellToast(info)}
+  if(gardenSellNote){const info=gardenSellNote;gardenSellNote=null;gardenAutoSoldSeeds={};showGardenSellToast(info)}
   if(gardenNote){const msg=gardenNote;gardenNote=null;toast(msg)}
 }
 
@@ -25526,7 +25601,7 @@ function renderGarden(){
     let rep=null;
     if(key)rep=gardenAutoWork(g,{seen:true,fresh:true});
     save();renderHud();renderGarden();
-    if(rep)toast(gardenReportLine(rep));
+    if(rep){if(rep.sold>0&&rep.earned>0){showGardenSellToast(buildGardenAutoSellInfo(rep));gardenAutoSoldSeeds={}}else toast(gardenReportLine(rep))}
     else if(key){const m=gardenRowHelpers(g)[r];if(m)toast(`${josa(m.ref.name,"이","가")} 이제 ${r+1}번 줄을 지켜요!`)}
     else toast(`${r+1}번 줄 도우미를 해제했어요`);
   });
@@ -25534,7 +25609,7 @@ function renderGarden(){
   if($("gardenAutoSeed"))$("gardenAutoSeed").onchange=e=>{g.autoSeed=e.target.value||"same";sfx.tap();save();renderGarden()};
   sh.querySelectorAll("[data-gfeed]").forEach(b=>b.onclick=()=>gardenFeedHelper(b.dataset.gfeed,Number(b.dataset.gdish)));
   if($("gardenFeedAll"))$("gardenFeedAll").onclick=()=>gardenFeedAllHelpers();
-  if($("gardenWorkNow"))$("gardenWorkNow").onclick=()=>{const rep=gardenAutoWork(g,{seen:true,fresh:true});save();renderHud();renderGarden();if(rep){sfx.ok();if(rep.sold>0&&rep.earned>0){const entries=Object.entries(rep.items||{});const itemTxt=entries.length===1?`${entries[0][0]} ${entries[0][1]}개`:`작물 ${rep.sold}개`;showGardenSellToast({emoji:"🐾",title:`🐾 ${rep.helperName||"도우미 펫"} 수확 판매!`,item:itemTxt,earned:rep.earned,sub:rep.replanted>0?`${rep.replanted}칸 다시 심었어요`:""})}else toast(gardenReportLine(rep))}else{sfx.tap();toast("지금 돌볼 밭이 없어요")}};
+  if($("gardenWorkNow"))$("gardenWorkNow").onclick=()=>{const rep=gardenAutoWork(g,{seen:true,fresh:true});save();renderHud();renderGarden();if(rep){sfx.ok();if(rep.sold>0&&rep.earned>0){showGardenSellToast(buildGardenAutoSellInfo(rep));gardenAutoSoldSeeds={}}else toast(gardenReportLine(rep))}else{sfx.tap();toast("지금 돌볼 밭이 없어요")}};
   if($("gardenClearRep"))$("gardenClearRep").onclick=()=>{g.report=null;sfx.tap();save();renderHud();renderGarden()};
 }
 /*GARDEN-END*/
