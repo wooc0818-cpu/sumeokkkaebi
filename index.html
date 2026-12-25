@@ -884,16 +884,20 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 .garden-sell-toast.lucky{border-color:#ff8a3d;background:linear-gradient(180deg,#fff7d6,#ffe0a8);box-shadow:0 10px 30px rgba(242,182,50,.45),0 0 0 3px #c8402f}
 .garden-sell-toast img{width:46px;height:46px;flex:none;object-fit:contain;image-rendering:pixelated;background:#fff;border:2px solid #d7c0cc;border-radius:12px;padding:3px}
 .garden-sell-toast .gst-ico{width:46px;height:46px;flex:none;display:grid;place-items:center;font-size:28px;background:#fff;border:2px solid #d7c0cc;border-radius:12px}
-.garden-sell-toast .gst-body{display:flex;flex-direction:column;gap:2px;text-align:left;min-width:0}
+.garden-sell-toast .gst-body{display:flex;flex-direction:column;gap:2px;text-align:left;min-width:0;flex:1}
 .garden-sell-toast .gst-title{font-size:17px;color:#7a3e08;line-height:1.2}
 .garden-sell-toast.lucky .gst-title{color:#b8321a}
 .garden-sell-toast .gst-main{font-size:20px;color:#2b162a;line-height:1.25}
 .garden-sell-toast .gst-main b{font-weight:400;color:#b8680a}
 .garden-sell-toast .gst-sub{font-size:13px;color:#6a4c62;line-height:1.3}
-.garden-sell-toast .gst-crops{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 2px}
-.garden-sell-toast .gst-crop-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 4px;border-radius:999px;background:rgba(255,255,255,.88);border:1.5px solid #d9b98c;font-size:13.5px;color:#3a2338;line-height:1.2}
+.garden-sell-toast .gst-crops{display:flex;flex-direction:column;gap:4px;margin:5px 0 3px;padding:5px 0;border-top:1px dashed rgba(181,141,108,.55);border-bottom:1px dashed rgba(181,141,108,.55)}
+.garden-sell-toast .gst-crop-chip{display:flex;align-items:center;gap:6px;padding:3px 8px 3px 5px;border-radius:10px;background:rgba(255,255,255,.88);border:1.5px solid #dec39c;font-size:13.5px;color:#3a2338;line-height:1.25}
+.garden-sell-toast .gst-crop-chip.lucky{border-color:#f0a83a;background:linear-gradient(90deg,#fff9de,#ffeec4)}
 .garden-sell-toast .gst-crop-chip img{width:22px;height:22px;padding:0;border:none;border-radius:4px;background:transparent;object-fit:contain;image-rendering:pixelated;flex:none}
-.garden-sell-toast .gst-crop-chip b{font-weight:400;color:#8f500e}
+.garden-sell-toast .gst-crop-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.garden-sell-toast .gst-crop-cnt{color:#6a4c62;font-size:12.5px;white-space:nowrap}
+.garden-sell-toast .gst-crop-price{font-weight:400;color:#b8680a;white-space:nowrap;font-variant-numeric:tabular-nums}
+.garden-sell-toast .gst-crop-chip.lucky .gst-crop-price{color:#c04a0e}
 @keyframes gstPop{from{opacity:0;transform:translate(-50%,-10px) scale(.92)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 .garden-row-pet{min-height:82px;padding:6px 4px;border:2.5px dashed #b99cb5;border-radius:12px;background:#faf2f8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;color:#5a2848;font:inherit;cursor:pointer;line-height:1.15}
 .garden-row-pet:hover:not(:disabled){filter:brightness(1.03);border-color:#7c4a73}
@@ -24645,15 +24649,25 @@ function gardenSeedIdByName(fn){
   return"";
 }
 function buildGardenAutoSellInfo(rep){
-  const entries=Object.entries(gardenAutoSoldSeeds||{}).filter(([,n])=>n>0);
-  const crops=entries.length
-    ?entries.map(([seedId,count])=>({seedId,name:gardenFruitName(seedId),count,icon:gardenArtUrl("garden-crop-"+seedId,0)}))
-    :Object.entries(rep.items||{}).filter(([,n])=>n>0).map(([name,count])=>{const seedId=gardenSeedIdByName(name);return{seedId,name,count,icon:seedId?gardenArtUrl("garden-crop-"+seedId,0):""}});
+  const rawEntries=Object.entries(gardenAutoSoldSeeds||{}).filter(([,v])=>v&&(typeof v==="number"?v>0:v.count>0));
+  const crops=rawEntries.length
+    ?rawEntries.map(([seedId,v])=>{
+      const count=typeof v==="number"?v:v.count;
+      const earned=typeof v==="object"&&Number.isFinite(v.earned)?v.earned:0;
+      const lucky=typeof v==="object"&&!!v.lucky;
+      return{seedId,name:gardenFruitName(seedId),count,earned,lucky,icon:gardenArtUrl("garden-crop-"+seedId,0)};
+    })
+    :Object.entries(rep.items||{}).filter(([,n])=>n>0).map(([name,count])=>{
+      const seedId=gardenSeedIdByName(name);
+      return{seedId,name,count,earned:0,lucky:false,icon:seedId?gardenArtUrl("garden-crop-"+seedId,0):""};
+    });
+  const anyLucky=crops.some(c=>c.lucky);
   const itemTxt=crops.length===1?`${crops[0].name} ${crops[0].count}개 판매`:`총 ${rep.sold}개 판매`;
   const firstIcon=crops[0]?.icon||"";
   return{
     icon:firstIcon,
     emoji:"🐾",
+    lucky:anyLucky,
     title:`🐾 ${rep.helperName||"도우미 펫"} 수확 판매!`,
     item:itemTxt,
     crops:crops.length>1?crops:[],
@@ -24667,7 +24681,7 @@ function showGardenSellToast(info){
   el.className="garden-sell-toast"+(info.lucky?" lucky":"");
   const media=info.icon?`<img src="${info.icon}" alt="">`:`<span class="gst-ico" aria-hidden="true">${info.emoji||"🌾"}</span>`;
   const cropChips=Array.isArray(info.crops)&&info.crops.length
-    ?`<div class="gst-crops">${info.crops.map(c=>`<span class="gst-crop-chip">${c.icon?`<img src="${c.icon}" alt="">`:""}<span>${esc(c.name)}</span><b>${c.count}개</b></span>`).join("")}</div>`:"";
+    ?`<div class="gst-crops">${info.crops.map(c=>`<div class="gst-crop-chip${c.lucky?" lucky":""}">${c.icon?`<img src="${c.icon}" alt="">`:""}<span class="gst-crop-name">${esc(c.name)}</span><span class="gst-crop-cnt">${c.count}개</span>${c.earned>0?`<b class="gst-crop-price">${c.lucky?"✨ ":""}+${won(c.earned)}</b>`:""}</div>`).join("")}</div>`:"";
   el.innerHTML=`${media}<div class="gst-body"><div class="gst-title">${esc(info.title||"💰 농작물 판매 완료!")}</div><div class="gst-main">${esc(info.item||"농작물")} · <b>+${won(info.earned||0)}</b></div>${cropChips}${info.sub?`<div class="gst-sub">${esc(info.sub)}</div>`:""}</div><button type="button" class="gst-close" id="gardenSellToastClose" aria-label="판매 보고 닫기">✕</button>`;
   el.hidden=false;
   el.onclick=null;
@@ -24715,9 +24729,11 @@ function gardenAutoWork(g=ensureGarden(),opts={}){
       if(room>=d.yield){addIng(d.ing,d.yield);cooked++;didCook=true}
     }
     if(!didCook){
-      const price=gardenRollSell(d);
+      const price=gardenRollSell(d),lo=d.sellMin??price,hi=d.sellMax??price;
+      const isLucky=hi>lo&&price>=lo+(hi-lo)*.75;
       s.coins+=price;g.earned+=price;earned+=price;sold++;
-      soldSeeds[seedId]=(soldSeeds[seedId]||0)+1;
+      const cur=soldSeeds[seedId]||(soldSeeds[seedId]={count:0,earned:0,lucky:false});
+      cur.count++;cur.earned+=price;if(isLucky)cur.lucky=true;
     }
     p.seed=null;p.stage=0;p.prog=0;
     g.harvested++;harvested++;
@@ -24744,8 +24760,18 @@ function gardenAutoWork(g=ensureGarden(),opts={}){
   const prev=g.report&&g.report.unseen&&!opts.fresh?g.report:null;
   const mergedItems=prev?{...prev.items}:{};
   for(const [k,v] of Object.entries(items))mergedItems[k]=(mergedItems[k]||0)+v;
-  const mergedSoldSeeds=prev?{...gardenAutoSoldSeeds}:{};
-  for(const [k,v] of Object.entries(soldSeeds))mergedSoldSeeds[k]=(mergedSoldSeeds[k]||0)+v;
+  const mergedSoldSeeds={};
+  if(prev&&gardenAutoSoldSeeds){
+    for(const [k,v] of Object.entries(gardenAutoSoldSeeds)){
+      const c=typeof v==="number"?v:v?.count||0;
+      const e=typeof v==="object"&&Number.isFinite(v?.earned)?v.earned:0;
+      if(c>0)mergedSoldSeeds[k]={count:c,earned:e,lucky:!!v?.lucky};
+    }
+  }
+  for(const [k,v] of Object.entries(soldSeeds)){
+    const cur=mergedSoldSeeds[k]||(mergedSoldSeeds[k]={count:0,earned:0,lucky:false});
+    cur.count+=v.count;cur.earned+=v.earned;if(v.lucky)cur.lucky=true;
+  }
   gardenAutoSoldSeeds=mergedSoldSeeds;
   const whoName=workers.length>1?`${workers[0]} 외 ${workers.length-1}마리`:(workers[0]||gardenHelperMate(g)?.ref.name||"도우미 펫");
   const rep={
