@@ -17499,7 +17499,7 @@ function inputDir(){let x=0,y=0;for(const d of keys){x+=d[0];y+=d[1]}x=Math.sign
 
 /* ───────── 상태 ───────── */
 let mode="title";
-const hero={x:16,y:11,px:16,py:11,dir:"down",t:0,moving:false,tx:16,ty:11,flip:false};
+const hero={x:16,y:11,px:16,py:11,dir:"down",t:0,walkT:0,moving:false,tx:16,ty:11,flip:false};
 let monsters=[],path=[],keys=[],safeUntil=0,camX=0,camY=0,lastReg=-1,tapMark=null;
 const cv=$("cv"),ctx=cv.getContext("2d");let vw=200,vh=120,vs=3;
 const stage=$("stage"),sceneView=$("sceneView");
@@ -18342,7 +18342,7 @@ function updateMap(dt,now){updateNpcs();updateMapleFollower(dt);updateLakeDucks(
     if(d<.04){path=[];goal=null}else{const step=HERO_SPEED*dt,k=step>d?d/step:1;vx=dx/d*k;vy=dy/d*k;auto=true}}
   hero.moving=false;
   if(vx||vy){hero.dir=Math.abs(vy)>Math.abs(vx)*1.05?(vy>0?"down":"up"):"side";if(Math.abs(vx)>.05)hero.flip=vx<0;
-    const ox=hero.px,oy=hero.py,sp=HERO_SPEED*TS*dt,r=moveHero(vx*sp,vy*sp),moved=Math.hypot(hero.px-ox,hero.py-oy);hero.moving=moved>.002;
+    const ox=hero.px,oy=hero.py,sp=HERO_SPEED*TS*dt,r=moveHero(vx*sp,vy*sp),moved=Math.hypot(hero.px-ox,hero.py-oy);hero.moving=moved>.002;if(hero.moving)hero.walkT=(hero.walkT||0)+dt;
     if(r.bump){const e=r.bump.e,up=vy<-.3?-1:vy>.3?1:0;
       if(auto){const g=goal,isGoal=!!g&&g.interact&&((g.x===r.bump.x&&g.y===r.bump.y)||sameEnt(entityAt(g.x,g.y),e));path=[];goal=null;keys=[];if(isGoal||bumpNow(e,up)){interact(e);return}}
       else{if(bumpNow(e,up)){path=[];keys=[];interact(e);return}if(!e.house)showTalk(e,r.bump.x,r.bump.y)}}
@@ -18403,7 +18403,7 @@ function interact(e){
 const ACTOR_SCALE=1.5;
 function drawSpr(c,x,y,flip=false,w=c.w,h=c.h){const X=Math.round(x*RES)/RES,Y=Math.round(y*RES)/RES;if(flip||c.smooth){ctx.save();if(c.smooth){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high"}if(flip){ctx.translate(X+w,Y);ctx.scale(-1,1);ctx.drawImage(c,0,0,w,h)}else ctx.drawImage(c,X,Y,w,h);ctx.restore()}else ctx.drawImage(c,X,Y,w,h)}
 function shadow(cx,y,w){ctx.fillStyle="rgba(10,10,30,.28)";const r=Math.round(w/2),X=Math.round(cx),Y=Math.round(y);ctx.fillRect(X-r+2,Y-1,r*2-4,1);ctx.fillRect(X-r,Y,r*2,2);ctx.fillRect(X-r+2,Y+2,r*2-4,1)}
-function heroFrame(now){const shId=heroSheetId(s.equip,s.look,s.char);if(shId){const wi=hero.moving?(Math.floor((hero.px+hero.py)*4)&3):-1;const sf=heroSheetFrame("map",{dir:hero.dir,moving:hero.moving,walkIdx:wi,eq:s.equip,look:s.look},now??performance.now(),s.char);if(sf)return sf.canvas}if(s.char==="princess"&&!RM){const wi=hero.moving?(Math.floor((hero.px+hero.py)*4)&3):-1;return princessFrame("map",{dir:hero.dir,moving:hero.moving,walkIdx:wi},now??performance.now()).canvas}return mapHero(hero.dir,hero.moving?[0,1,0,-1][Math.floor((hero.px+hero.py)*4)&3]:0)}
+function heroFrame(now){const shId=heroSheetId(s.equip,s.look,s.char);const wi=hero.moving?(Math.floor((hero.walkT||0)*9)&3):-1;if(shId){const sf=heroSheetFrame("map",{dir:hero.dir,moving:hero.moving,walkIdx:wi,eq:s.equip,look:s.look},now??performance.now(),s.char);if(sf)return sf.canvas}if(s.char==="princess"&&!RM){return princessFrame("map",{dir:hero.dir,moving:hero.moving,walkIdx:wi},now??performance.now()).canvas}return mapHero(hero.dir,hero.moving?[0,1,0,-1][wi]:0)}
 /* 지도 위 이름과 퀘스트 표시: 같은 크기의 테두리 글자만 그린다. */
 const TAGC={mon:"#fff3d6",boss:"#ffd27a",pet:"#ffd6e6",story:"#ffe6a8"};
 function nameTag(t,x,y,kind){if(!t)return;const mapZoom=isMapMode(),vocZoom=isVocabMapView();ctx.save();ctx.font=(mapZoom?'11px':vocZoom?'9.5px':'8px')+' "Jua",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
@@ -18459,7 +18459,7 @@ function renderMap(now){
   for(const m of monsters)if(!m.dead){const info=MON[m.k],sx=m.px*TS-cx,sy=m.py*TS-cy,live=sx>-80&&sx<vw+80&&sy>-80&&sy<vh+80&&monPose(info.spr,Math.round(36*ACTOR_SCALE),now+m.i*370);const fl=info.float?Math.round(Math.sin(now/260+m.i)*2)-4:live?0:((m.i+Math.floor(now/400))%2?-1:0);add(live||mapMon(info.spr),m.px,m.py,{sc:live?1:ACTOR_SCALE,bob:fl,flip:(m.i%2)===0,fresh:!s.beaten[m.i],label:info.name,tag:"mon",story:mapleNeedPlank(m.i)?"판자":""})}
   if(curPet()){const pm=hero.moving||Math.hypot(petPos.x-petPos.tx,petPos.y-petPos.ty)>.04;add(petPose(s.pet,petStage(curPet()),pm,now),petPos.x,petPos.y,{sc:ACTOR_SCALE,label:curPet().name,tag:"pet",bob:RM?0:pm?-Math.abs(Math.sin(now/110))*3:Math.sin(now/480)*.6,flip:hero.flip})}
   const hf=heroFrame(now),pStand=!RM&&!hero.moving&&(s.char==="princess"||!!hf.specialSet||!!hf.baseHero);
-  add(hf,hero.px,hero.py,{sc:ACTOR_SCALE,flip:hero.dir==="side"&&hero.flip,bob:RM||pStand?0:hero.moving?-Math.abs(Math.sin((hero.px+hero.py)*6.28))*2.5:Math.sin(now/520)*.6,isHero:true});
+  add(hf,hero.px,hero.py,{sc:ACTOR_SCALE,flip:hero.dir==="side"&&hero.flip,bob:RM||pStand?0:hero.moving?-Math.abs(Math.sin((hero.walkT||0)*9*Math.PI/2))*1.8:Math.sin(now/520)*.6,isHero:true});
   list.sort((a,b)=>a.foot-b.foot);
   questHits=list.filter(e=>e.questHit).map(e=>({x:e.x-6,y:e.y-(e.story||e.bubble?36:0),r:e.x+(e.w??e.c.w)+6,b:e.foot,tile:e.questHit}));
   for(const e of list){const ew=e.w??e.c.w,eh=e.h??e.c.h;if(e.friend)friendGlow(e.cxp,e.foot-3,now);if(!e.noshadow)shadow(e.cxp,e.foot-3,Math.min(ew*.7,56));if(e.alpha)ctx.globalAlpha=e.alpha;if(e.customDraw)ctx.drawImage(e.c.raw,Math.round(e.x*RES)/RES,Math.round((e.y+(e.bob||0))*RES)/RES,ew,eh);else drawSpr(e.c,e.x,e.y+(e.bob||0),e.flip,ew,eh);ctx.globalAlpha=1;if(e.isHero)drawHeroAura(ctx,e.cxp,e.foot,0.52*ACTOR_SCALE,now,s.equip,"world");
