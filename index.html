@@ -2642,6 +2642,9 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
     '.ws-pb.on{transform:translateY(3px);box-shadow:0 1px 0 #3d2f66;background:#ffe78a;}',
     '.ws-pad.pt .ws-pb.wind{width:136px;height:136px;}',
     '.ws-ov{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding:20px;pointer-events:auto;overflow-y:auto;-webkit-overflow-scrolling:touch;}',
+    '.ws-ov.ws-title{padding-top:68px;}',
+    '.ws-back{position:absolute;left:12px;top:10px;z-index:8;font-family:inherit;font-size:20px;font-weight:900;padding:10px 16px;border-radius:14px;border:3px solid #3d2f66;background:#fff;color:#3d2f66;box-shadow:0 3px 0 #3d2f66;min-height:48px;cursor:pointer;}',
+    '.ws-back:active{transform:translateY(2px);box-shadow:0 1px 0 #3d2f66;}',
     '.ws-ov[hidden]{display:none;}',
     '.ws-ov.dim{background:rgba(61,47,102,.38);}',
     '.ws-panel{background:#fff;border:4px solid #3d2f66;border-radius:24px;box-shadow:0 7px 0 #3d2f66;padding:24px 30px;max-width:520px;width:100%;margin:auto;text-align:center;}',
@@ -2878,7 +2881,9 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         '<button class="ws-ib ws-sound"></button>' +
         '<button class="ws-ib ws-pause" aria-label="잠깐 멈추기" hidden>' + SVG.pause + '멈춤</button>' +
       '</div>' +
-      '<div class="ws-ov ws-title"><div class="ws-panel">' +
+      '<div class="ws-ov ws-title">' +
+        '<button type="button" class="ws-back" data-act="exit">← 돌아가기</button>' +
+        '<div class="ws-panel">' +
         '<h1>하루의 바람별 모험</h1>' +
         '<p class="ws-sub">잠든 꽃을 깨우러 가자!</p>' +
         '<ul class="ws-how"></ul>' +
@@ -2892,8 +2897,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         '<div class="ws-heartline ws-tlives" hidden></div>' +
         '<p class="ws-note ws-cant" hidden></p>' +
         '<div class="ws-row"><button class="ws-btn main" data-act="start">시작하기</button>' +
-        '<button class="ws-btn" data-act="shop">⭐ 별 상점</button>' +
-        '<button class="ws-btn small" data-act="exit">나가기</button></div>' +
+        '<button class="ws-btn" data-act="shop">⭐ 별 상점</button></div>' +
       '</div></div>' +
       '<div class="ws-ov dim ws-pausev" hidden><div class="ws-panel">' +
         '<p class="ws-big">잠깐 쉬는 중</p>' +
@@ -6436,6 +6440,9 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
     '.ks-pad.pt .ks-pb.item{width:108px;height:108px;}',
     '.ks-pad.pt .ks-pb.jump{width:120px;height:120px;}',
     '.ks-ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;pointer-events:auto;}',
+    '.ks-ov.ks-title{padding-top:68px;}',
+    '.ks-back{position:absolute;left:12px;top:10px;z-index:8;font-family:inherit;font-size:20px;font-weight:900;padding:10px 16px;border-radius:14px;border:3px solid #3d2f66;background:#fff;color:#3d2f66;box-shadow:0 3px 0 #3d2f66;min-height:48px;cursor:pointer;}',
+    '.ks-back:active{transform:translateY(2px);box-shadow:0 1px 0 #3d2f66;}',
     '.ks-ov.dim{background:rgba(35,48,79,.42);}',
     '.ks-panel{background:#fff;border:4px solid #23304f;border-radius:24px;box-shadow:0 7px 0 #23304f;padding:22px 28px;max-width:540px;width:100%;text-align:center;max-height:100%;overflow:auto;}',
     '.ks-title h1{margin:0;font-size:clamp(30px,5.6vmin,48px);font-weight:900;letter-spacing:-.5px;line-height:1.15;color:#23304f;text-shadow:3px 3px 0 #7cc8ff;}',
@@ -6635,7 +6642,9 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         '<button class="ks-ib ks-sound"></button>' +
         '<button class="ks-ib ks-pause" aria-label="잠깐 멈추기" hidden>' + SVG.pause + '멈춤</button>' +
       '</div>' +
-      '<div class="ks-ov ks-title"><div class="ks-panel">' +
+      '<div class="ks-ov ks-title">' +
+        '<button type="button" class="ks-back" data-act="exit">← 돌아가기</button>' +
+        '<div class="ks-panel">' +
         '<h1>하루의 바닷길 카트</h1>' +
         '<p class="ks-sub">등대 바닷길을 두 바퀴 달려요!</p>' +
         '<ul class="ks-how"></ul>' +
@@ -6643,8 +6652,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
         '<p class="ks-snote"></p>' +
         '<p class="ks-note ks-cant" hidden></p>' +
         '<div class="ks-row"><button class="ks-btn main" data-act="start">출발하기</button>' +
-        '<button class="ks-btn ks-gopen" data-act="garage"></button>' +
-        '<button class="ks-btn small" data-act="exit">나가기</button></div>' +
+        '<button class="ks-btn ks-gopen" data-act="garage"></button></div>' +
       '</div></div>' +
       '<div class="ks-ov dim ks-garage" hidden><div class="ks-panel ks-gpanel" role="dialog" aria-label="하루의 차고">' +
         '<div class="ks-ghead"><p class="ks-big">하루의 차고</p><span class="ks-gbank">' + SVG.shell + '<span class="ks-gnum">0</span>개</span></div>' +
@@ -9293,7 +9301,9 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       '.ba-big{min-width:220px;min-height:88px;font-size:33px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;}',
       '.ba-btn-sub{font-size:22px;}',
       '.ba-start-acts{gap:20px;margin:16px 0 8px;}',
-      '.ba-exit-corner{position:absolute;left:12px;top:12px;font-size:22px;min-height:48px;padding:4px 14px;}',
+      '.ba-ov-title{padding-top:68px;}',
+      '.ba-root .ba-exit-corner{position:absolute;left:12px;top:10px;z-index:8;font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;font-size:20px;font-weight:900;line-height:normal;padding:10px 16px;border-radius:14px;border:3px solid #3d2f66;background:#fff;color:#3d2f66;box-shadow:0 3px 0 #3d2f66;min-height:48px;cursor:pointer;}',
+      '.ba-root .ba-exit-corner:active{transform:translateY(2px);box-shadow:0 1px 0 #3d2f66;}',
       '.ba-warn{margin:6px 0 0;font-size:22px;color:' + P.pnk3 + ';}',
       '.ba-tip-sm{margin:8px 0 0;font-size:11px;color:' + P.gry2 + ';}'
     ].join('\n');
@@ -11556,7 +11566,7 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
       var canCont = cleared > 0;
 
       ovTitle.innerHTML = [
-        '<button type="button" class="ba-btn sec ba-exit ba-exit-corner">◀ 오락실로</button>',
+        '<button type="button" class="ba-exit ba-exit-corner">← 돌아가기</button>',
         '<div class="ba-card">',
         '  <h1 class="ba-title">하루의 방울 팡팡</h1>',
         '  <p class="ba-stat">모은 별 ★ ' + totalStars + '개 · 깬 판 ' + cleared + '/50</p>',
