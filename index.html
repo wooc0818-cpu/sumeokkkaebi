@@ -17056,7 +17056,7 @@ const BUILDINGS=[
  {type:"home",x:3,y:1,w:6,h:5,door:[7,6],doors:[[6,6],[7,6]],spr:()=>SPR.homeHouse,draw:86,name:"하루네 집",tagAt:[6,1.2]},
  {type:"arcade",x:5,y:13,w:5,h:5,door:[7,18],doors:[[7,18],[8,18]],spr:()=>SPR.arcade||SPR.house,draw:112,name:"",tagAt:[7.5,12.8]},
  {type:"merchant",x:23,y:1,w:4,h:4,door:[25,5],doors:[[24,5],[25,5],[26,5]],spr:()=>hdSprite("map-market")||SPR.house,draw:88,name:"장터",tagAt:[24.8,1.0]},
- {type:"station",x:29,y:1,w:4,h:3,door:[30,4],doors:[[30,4],[31,4]],spr:()=>hdSprite("map-station")||SPR.house,draw:64,name:"구름 수레",tagAt:[30.7,1.2]},
+ {type:"station",x:29,y:1,w:4,h:3,door:[30,4],doors:[[30,4],[31,4]],spr:()=>hdSprite("map-station")||SPR.house,draw:64,name:"구름 마차",tagAt:[30.7,1.2]},
  {type:"vocab",x:18,y:0,w:2,h:2,door:[18,2],doors:[[18,2],[19,2]],spr:()=>hdSprite("map-vocab-gate")||vocabGateSpr(),draw:96,name:"어휘 던전",tagAt:[19,0.7]}];
 const houseDoors=b=>!b?[]:b.doors||(b.door?[b.door]:[]);
 const buildingAt=(x,y)=>BUILDINGS.find(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+(b.h||2));
@@ -17301,7 +17301,7 @@ function getVillageBgNight(){
   const w=villageBgImg.naturalWidth,h=villageBgImg.naturalHeight;
   const c=document.createElement("canvas");c.width=w;c.height=h;
   const g=c.getContext("2d");g.drawImage(villageBgImg,0,0,w,h);
-  /* Stage A: 1-pass 선택적 저녁 색보정 (벚꽃·구름수레 흰색·오락실 지붕·등불 심지 보존) */
+  /* Stage A: 1-pass 선택적 저녁 색보정 (벚꽃·구름마차 흰색·오락실 지붕·등불 심지 보존) */
   const id=g.getImageData(0,0,w,h),d=id.data;
   for(let p=0,n=d.length;p<n;p+=4){
     const r=d[p]/255,gr=d[p+1]/255,b=d[p+2]/255;
@@ -18358,7 +18358,7 @@ function updateMap(dt,now){updateNpcs();updateMapleFollower(dt);updateLakeDucks(
 }
 /* 화살표로 부딪히면 창을 열지 않고 「말 걸기」 버튼만 보여 준다 */
 let talkTo=null;
-const TALK={station:"구름 수레 타기",lake:"달빛 호수 가기",questBoard:"안내판 보기",rabbit:"달토끼에게 말 걸기",merchant:"갓 쓴 장사꾼에게 말 걸기",wardrobe:"비단 옷가게 들어가기",blacksmith:"대장장이 너구리에게 말 걸기",garden:"텃밭 돌보기"};
+const TALK={station:"구름 마차 타기",lake:"달빛 호수 가기",questBoard:"안내판 보기",rabbit:"달토끼에게 말 걸기",merchant:"갓 쓴 장사꾼에게 말 걸기",wardrobe:"비단 옷가게 들어가기",blacksmith:"대장장이 너구리에게 말 걸기",garden:"텃밭 돌보기"};
 function talkText(e){
   if(e.type==="questNpc")return e.q.who+"에게 말 걸기";
   if(e.type==="boss")return BOSS[e.i].name+" 만나기";
