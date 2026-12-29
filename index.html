@@ -1333,12 +1333,12 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
   display: inline-flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 2px;
+  gap: 0;
   flex-wrap: nowrap;
   max-width: 100%;
 }
 
-/* 4자리 구역 그룹: 만 구역(보라/하늘) vs 일 구역(크림/금색) */
+/* 4자리 구역 그룹: 만 구역(보라/하늘) vs 일 구역(크림/금색) — 만·천 사이 구분선 없이 자연스럽게 연결 */
 .pv-grp {
   display: inline-flex;
   flex-direction: column;
@@ -1352,6 +1352,9 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
 .pv-grp-man {
   background: linear-gradient(180deg, #f0e8ff 0%, #e1d4fb 100%);
   border-color: #9e7ed0;
+  border-right: none;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
   color: #361e66;
 }
 
@@ -1359,6 +1362,12 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
   background: linear-gradient(180deg, #fff9e5 0%, #fcebc2 100%);
   border-color: #d9a745;
   color: #3d2417;
+}
+
+.pv-grp-man + .pv-grp-one {
+  border-left: none;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
 }
 
 .pv-grp-cols {
@@ -1386,16 +1395,9 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
   color: #fffdf7;
 }
 
-/* 만 구역과 일 구역 사이 4자리 세로 구분선 (3자리 쉼표 착시 방지) */
+/* 만·천 사이 세로 구분선 비표시 (우리나라 3자리 쉼표 표기 유지) */
 .pv-sep {
-  display: inline-block;
-  flex: none;
-  width: 2.5px;
-  align-self: stretch;
-  margin: 2px 3px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #7c56bd 0%, #c88d2c 100%);
-  opacity: .85;
+  display: none !important;
 }
 
 /* 개별 자릿수 컬럼 */
@@ -1458,14 +1460,15 @@ button{transition:background-color .14s,border-color .14s,box-shadow .14s}button
   opacity: .62;
 }
 
-/* 3자리 쉼표는 숫자 하단에만 은은하게 (4자리 구분선보다 시각 비중 낮춤) */
+/* 3자리 쉼표 선명하게 표시 */
 .pv-comma {
   display: inline-block;
   align-self: flex-end;
   line-height: 1;
-  font-size: .72em;
-  opacity: .36;
-  margin: 0 -1px;
+  font-size: .82em;
+  font-weight: 700;
+  opacity: .88;
+  margin: 0 -1px 0 0;
   padding-bottom: 1px;
   pointer-events: none;
   color: currentColor;
@@ -1551,8 +1554,8 @@ button.pv-hud-host:active {
   margin: 2px 1.5px;
 }
 .pv-wrap.pv-hud .pv-comma {
-  font-size: 11px;
-  opacity: .34;
+  font-size: 13px;
+  opacity: .88;
 }
 .pv-wrap.pv-hud .pv-unit {
   font-size: 12.5px;
@@ -2660,7 +2663,7 @@ button.pv-hud-host:active {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 4px;
+  gap: 0;
   max-width: 100%;
 }
 .pv-in-grp {
@@ -2674,10 +2677,18 @@ button.pv-hud-host:active {
 .pv-in-grp-man {
   background: #efe7fd;
   border-color: #a182d1;
+  border-right: none;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
 }
 .pv-in-grp-one {
   background: #fff6dc;
   border-color: #dbb052;
+}
+.pv-in-grp-man + .pv-in-grp-one {
+  border-left: none;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
 }
 
 .pv-in-cell {
@@ -2732,9 +2743,10 @@ button.pv-hud-host:active {
 .pv-in-comma {
   align-self: flex-end;
   padding-bottom: 4px;
-  font-size: 20px;
-  color: #8a7394;
-  opacity: .42;
+  font-size: 22px;
+  font-weight: 700;
+  color: #5a3820;
+  opacity: .88;
   margin: 0 -2px;
 }
 
@@ -3519,44 +3531,89 @@ button.pv-hud-host:active {
 .pv-grp-man .pv-grp-tag.pv-lbl,
 .pv-grp-one .pv-grp-tag.pv-lbl{color:#fffdf7}
 
+/* 만·천 사이 경계선 완전 제거 (hud/inline/card/hero 전 모드 공용) */
+.pv-wrap .pv-grp.pv-grp-man{border-right:none!important;border-top-right-radius:0!important;border-bottom-right-radius:0!important}
+.pv-wrap .pv-grp.pv-grp-man + .pv-grp.pv-grp-one{border-left:none!important;border-top-left-radius:0!important;border-bottom-left-radius:0!important}
+
 /* Fix 4: 설정 하위 버튼 좁은 화면 줄바꿈 허용 (모바일 #sheet 가로 넘침 제거) */
 .set-btn.sub,.set-btn.slot-btn{flex-wrap:wrap;white-space:normal;text-align:left;gap:4px 8px;box-sizing:border-box}
 
-/* Fix 1: 아이패드 가로(1024px) #diffBtn 가독성 & 세로(768px) 코인/버튼 여백 확보 */
-@media (max-width:1120px){
+/* HUD 타이머 겹침 방지 기본 보장 + 단계별 자동 압축(fitHud) */
+.hud-timer{flex:0 0 auto;min-height:36px;line-height:1}
+@media (max-width:1280px){
   #hud{padding:5px 8px!important;gap:5px!important}
   .hud-left{gap:5px}.hud-right{gap:4px}
   .hud-badge{padding:2px 8px 2px 5px;gap:4px;font-size:13.5px}
+  .hud-timer{padding:3px 9px 3px 6px;gap:4px;font-size:13.5px;min-height:36px}
+  .hud-timer-ring{width:18px;height:18px}
   .hud-badge.hud-coin.pv-hud-host,button.pv-hud-host{padding:2px 6px 2px 5px;gap:4px}
   .pv-wrap.pv-hud .pv-col{min-width:11px;padding:0 1px}
   .pv-wrap.pv-hud .pv-lbl{font-size:8.5px}
   .pv-wrap.pv-hud .pv-dig{font-size:14px}
   .pv-wrap.pv-hud .pv-unit{font-size:11.5px}
-  .hud-loc-chip{min-width:120px;max-width:250px;padding:3px 9px;font-size:12.5px}
-  .hud-play-btn{padding:0 7px;gap:3px;font-size:13px}
-  .hud-play-btn svg{width:15px;height:15px}
-  .hud-quit{padding:0 9px;font-size:13px;gap:3px}
+  .hud-loc-chip{min-width:0;max-width:220px;padding:3px 9px;font-size:12.5px}
+  .hud-play-btn{padding:0 8px;gap:3.5px;font-size:13.5px;min-height:42px}
+  .hud-play-btn svg{width:16px;height:16px}
+  .hud-gear{width:40px;height:40px}
+  .hud-quit{padding:0 10px;font-size:13.5px;gap:3px;min-height:42px}
 }
-@media (max-width:860px){
-  #hud{padding:4px 5px!important;gap:3px!important}
-  .hud-left{gap:3px}.hud-right{gap:2.5px}
-  .hud-badge{padding:2px 5px 2px 4px;font-size:12px;gap:3px;min-height:36px}
-  .hud-avatar,.hud-avatar img{width:20px;height:20px}
-  .hud-coin .coin{width:15px;height:15px}
-  .hud-badge.hud-coin.pv-hud-host,button.pv-hud-host{padding:2px 4px 2px 4px;gap:2.5px;min-height:36px}
-  .pv-wrap.pv-hud .pv-grp{padding:1px 2px}
-  .pv-wrap.pv-hud .pv-col{min-width:9px;padding:0 .5px}
-  .pv-wrap.pv-hud .pv-lbl{font-size:7.5px}
-  .pv-wrap.pv-hud .pv-dig{font-size:12px}
-  .pv-wrap.pv-hud .pv-unit{font-size:10px}
-  .hud-play-btn{padding:0 5px;gap:2px;font-size:11.5px;min-height:38px}
-  .hud-play-btn svg{width:13px;height:13px}
-  .hud-gear{width:36px;height:36px}.hud-gear svg{width:17px;height:17px}
-  .hud-div{margin:0 1px;height:20px}
-  .hud-quit{padding:0 6px;font-size:11.5px;min-height:38px;gap:2px}
-  .hud-quit>span[aria-hidden="true"]{display:none}
-}
-/* Fix 1: 모바일(<=720px, 390x844 포함) 2행 HUD 줄바꿈 허용 -> 겹침·잘림·가로 넘침 0건 */
+/* fitHud 자동 압축 티어 (실측 겹침 감지 시 단계적 적용) */
+#hud.hud-c1 .hud-loc-chip{display:none!important}
+#hud.hud-c1 .hud-full-lbl{display:none!important}
+#hud.hud-c1 .hud-short-lbl{display:inline!important}
+
+#hud.hud-c2{padding:5px 7px!important;gap:4px!important}
+#hud.hud-c2 .hud-left{gap:4px}
+#hud.hud-c2 .hud-right{gap:3.5px}
+#hud.hud-c2 .hud-badge{padding:2px 7px 2px 4px;gap:3.5px;font-size:13px;min-height:36px}
+#hud.hud-c2 .hud-avatar,#hud.hud-c2 .hud-avatar img{width:22px;height:22px}
+#hud.hud-c2 .hud-coin .coin{width:17px;height:17px}
+#hud.hud-c2 .hud-badge.hud-coin.pv-hud-host,#hud.hud-c2 button.pv-hud-host{padding:2px 5px 2px 4px;gap:3px;min-height:36px}
+#hud.hud-c2 .pv-wrap.pv-hud .pv-grp{padding:1.5px 2.5px 1px}
+#hud.hud-c2 .pv-wrap.pv-hud .pv-col{min-width:10px;padding:0 .5px}
+#hud.hud-c2 .pv-wrap.pv-hud .pv-lbl{font-size:8px}
+#hud.hud-c2 .pv-wrap.pv-hud .pv-dig{font-size:13.5px}
+#hud.hud-c2 .pv-wrap.pv-hud .pv-unit{font-size:11px}
+#hud.hud-c2 .hud-timer{padding:2px 8px 2px 6px;gap:4px;font-size:13px;min-height:34px}
+#hud.hud-c2 .hud-timer-ring{width:17px;height:17px}
+#hud.hud-c2 .hud-play-btn{padding:0 6.5px;gap:3px;font-size:12.5px;min-height:40px}
+#hud.hud-c2 .hud-play-btn svg{width:15px;height:15px}
+#hud.hud-c2 .hud-div{margin:0 1px;height:22px}
+#hud.hud-c2 .hud-gear{width:38px;height:38px}
+#hud.hud-c2 .hud-gear svg{width:18px;height:18px}
+#hud.hud-c2 .hud-quit{padding:0 8px;gap:3px;font-size:12.5px;min-height:40px}
+
+#hud.hud-c3{padding:4px 5px!important;gap:3px!important}
+#hud.hud-c3 .hud-left{gap:3px}
+#hud.hud-c3 .hud-right{gap:2.5px}
+#hud.hud-c3 .hud-badge{padding:2px 5px 2px 4px;font-size:12px;gap:2.5px;min-height:34px}
+#hud.hud-c3 .hud-avatar,#hud.hud-c3 .hud-avatar img{width:20px;height:20px}
+#hud.hud-c3 .hud-coin .coin{width:15px;height:15px}
+#hud.hud-c3 .hud-badge.hud-coin.pv-hud-host,#hud.hud-c3 button.pv-hud-host{padding:2px 4px;gap:2.5px;min-height:34px}
+#hud.hud-c3 .pv-wrap.pv-hud .pv-grp{padding:1px 2px}
+#hud.hud-c3 .pv-wrap.pv-hud .pv-col{min-width:9px;padding:0 .5px}
+#hud.hud-c3 .pv-wrap.pv-hud .pv-lbl{font-size:7.5px}
+#hud.hud-c3 .pv-wrap.pv-hud .pv-dig{font-size:12.5px}
+#hud.hud-c3 .pv-wrap.pv-hud .pv-unit{font-size:10px}
+#hud.hud-c3 .hud-timer{padding:2px 6px 2px 5px;gap:3px;font-size:12px;min-height:32px}
+#hud.hud-c3 .hud-timer-ring{width:15px;height:15px}
+#hud.hud-c3 .hud-play-btn{padding:0 5px;gap:2px;font-size:11.5px;min-height:38px}
+#hud.hud-c3 .hud-play-btn svg{width:13.5px;height:13.5px}
+#hud.hud-c3 .hud-div{margin:0 1px;height:18px}
+#hud.hud-c3 .hud-gear{width:36px;height:36px}
+#hud.hud-c3 .hud-gear svg{width:17px;height:17px}
+#hud.hud-c3 .hud-quit{padding:0 6px;font-size:11.5px;min-height:38px;gap:2px}
+#hud.hud-c3 .hud-quit>span[aria-hidden="true"]{display:none}
+
+/* 최후 안전망: 1줄 수납이 물리적으로 불가한 좁은 폭(세로 iPad 던전/모바일 등)에서는 2줄로 깔끔하게 줄바꿈 */
+#hud.hud-wrap{flex-wrap:wrap!important;row-gap:5px!important;column-gap:4px!important;padding:5px 6px!important;min-height:0}
+#hud.hud-wrap .hud-left{flex:1 1 100%;width:100%;justify-content:flex-start;flex-wrap:wrap;gap:5px}
+#hud.hud-wrap .hud-right{flex:1 1 100%;width:100%;flex-wrap:wrap;justify-content:flex-start;gap:4px}
+#hud.hud-wrap .hud-div{display:none}
+#hud.hud-wrap .hud-gear{margin-left:auto}
+#hud.hud-wrap .hud-play-btn{min-height:38px;padding:0 8px;font-size:12.5px;gap:3px}
+#hud.hud-wrap .hud-quit{min-height:38px;padding:0 9px;font-size:12.5px}
+
 @media (max-width:720px){
   #hud{flex-wrap:wrap!important;row-gap:5px!important;column-gap:4px!important;padding:5px 6px!important;min-height:0}
   .hud-left{flex:1 1 100%;width:100%;justify-content:space-between;flex-wrap:wrap;gap:4px}
@@ -17945,7 +18002,7 @@ button.pv-hud-host:active {
     }
 
     const body = hasMan
-      ? `<span class="pv-group pv-group-man">${manHtml}</span><span class="pv-sep" aria-hidden="true"></span><span class="pv-group pv-group-one">${oneHtml}</span>`
+      ? `<span class="pv-group pv-group-man">${manHtml}</span><span class="pv-group pv-group-one">${oneHtml}</span>`
       : `<span class="pv-group pv-group-one">${oneHtml}</span>`;
     const unitHtml = unit ? `<span class="pv-unit">${unit}</span>` : "";
     const guideCls = showGuide ? "" : " pv-no-guide";
@@ -20641,8 +20698,7 @@ button.pv-hud-host:active {
       groupsHtml += '<span class="pv-grp pv-grp-man" data-pv-group="man">' +
         (showGroupLabels ? '<span class="pv-grp-tag pv-lbl" aria-hidden="true" data-pv-grpbtn="man">만 구역</span>' : "") +
         '<span class="pv-grp-cols">' + manCols.join("") + "</span>" +
-        "</span>" +
-        '<span class="pv-sep" aria-hidden="true"></span>';
+        "</span>";
     }
     groupsHtml += '<span class="pv-grp pv-grp-one" data-pv-group="one">' +
       (showGroupLabels && manCols.length > 0 ? '<span class="pv-grp-tag pv-lbl" aria-hidden="true" data-pv-grpbtn="one">일 구역</span>' : "") +
@@ -21629,8 +21685,7 @@ button.pv-hud-host:active {
       }
       var html = "";
       if (manCells.length) {
-        html += '<div class="pv-in-grp pv-in-grp-man">' + manCells.join("") + "</div>" +
-          '<span class="pv-sep" aria-hidden="true"></span>';
+        html += '<div class="pv-in-grp pv-in-grp-man">' + manCells.join("") + "</div>";
       }
       html += '<div class="pv-in-grp pv-in-grp-one">' + oneCells.join("") + "</div>";
       return html;
@@ -25427,6 +25482,7 @@ const isVocabMapView=()=>mode==="vocab"&&!vocabQuiz;
 const getFitKey=()=>isMapMode()?"map":mode==="home"?"home":isVocabMapView()?("vocab:"+(vocabField?"field":"lobby")):(mode==="battle"||(mode==="vocab"&&!!vocabQuiz))?"battle":mode;
 let lastVillageZoom=null,lastVocabZoom=null,lastFitKey="";
 function fit(){
+  if(typeof fitHud==="function")fitHud();
   const vqActive=mode==="vocab"&&!!vocabQuiz;
   $("main").classList.toggle("scene-panel",mode==="home"||mode==="battle"||vqActive);
   const full=stage.getBoundingClientRect(),view=sceneView.getBoundingClientRect();
@@ -27576,6 +27632,43 @@ function renderMapQuestFloat(reg){
   if($("questFloatOff"))$("questFloatOff").onclick=()=>{s.questRoute=null;questRouteCache={at:0};sfx.tap();renderHud();save()};
   if($("todayQuestOff"))$("todayQuestOff").onclick=()=>{if(tq)todayQuestClosedId=tq.id;sfx.tap();renderHud()};
 }
+function hudHasOverlap(h){
+  if(!h||h.hidden)return false;
+  if(h.scrollWidth>h.clientWidth+1)return true;
+  const L=h.querySelector(".hud-left"),R=h.querySelector(".hud-right");
+  if(!L||!R)return false;
+  const hr=h.getBoundingClientRect(),lr=L.getBoundingClientRect(),rr=R.getBoundingClientRect();
+  if(rr.right>hr.right+1)return true;
+  if(Math.abs(lr.top-rr.top)<24){
+    let maxR=0;
+    for(const ch of L.children){
+      const st=getComputedStyle(ch);
+      if(st.display==="none"||ch.hidden)continue;
+      const r=ch.getBoundingClientRect();
+      if(ch.id==="diffBtn"&&r.width>0&&r.width<105)return true;
+      if(r.width>0&&r.right>maxR)maxR=r.right;
+    }
+    if(maxR>rr.left-4)return true;
+  }
+  return false;
+}
+function fitHud(){
+  const h=$("hud");if(!h||h.hidden)return;
+  h.classList.remove("hud-c1","hud-c2","hud-c3","hud-wrap");
+  if(!hudHasOverlap(h))return;
+  h.classList.add("hud-c1");
+  if(!hudHasOverlap(h))return;
+  h.classList.add("hud-c2");
+  if(!hudHasOverlap(h))return;
+  h.classList.add("hud-c3");
+  if(!hudHasOverlap(h))return;
+  h.classList.remove("hud-c2","hud-c3");
+  h.classList.add("hud-wrap");
+}
+if(typeof window!=="undefined"){
+  window.addEventListener("resize",()=>fitHud());
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitHud());
+}
 function renderHud(){const h=$("hud");h.hidden=mode==="title"||mode==="mini";
   const pct=Math.round(s.hp/maxHp()*100);const reg=regionOf(hero.x);
   const quest=s.bosses>=BOSS.length?"모두 구했어요!":`${REGNAME[BOSS[s.bosses].reg]}의 ${josa(BOSS[s.bosses].name,"을","를")} 찾아요`;
@@ -27610,7 +27703,8 @@ function renderHud(){const h=$("hud");h.hidden=mode==="title"||mode==="mini";
     <button type="button" class="hud-quit" id="quitBtn"><span aria-hidden="true">🌙</span><span>놀이 끝</span></button>
   </div>`;
   renderMapQuestFloat(reg);
-  if($("diffBtn"))$("diffBtn").onclick=()=>{sfx.tap();openSettings("study")};if($("questBoardBtn"))$("questBoardBtn").onclick=()=>{if(mode==="map")openQuestBoard()};if($("studyHallBtn"))$("studyHallBtn").onclick=()=>{if(mode==="map"){sfx.tap();openStudyHallSafe()}};if($("gardenHudBtn"))$("gardenHudBtn").onclick=()=>{sfx.tap();openGardenStatus()};if($("townBtn"))$("townBtn").onclick=goTown;if($("tmBtn"))$("tmBtn").onclick=()=>{if(mode==="map"){sfx.tap();openTestPanel()}};if($("tmWin"))$("tmWin").onclick=testWin;if($("noteBtn"))$("noteBtn").onclick=()=>{if(mode==="map"){sfx.tap();openNote()}};if($("petBtn"))$("petBtn").onclick=()=>{sfx.tap();if(mode==="pets")closePets();else if(mode==="map")openPets()};if($("setBtn"))$("setBtn").onclick=()=>{sfx.tap();openSettings()};if($("quitBtn"))$("quitBtn").onclick=()=>{sfx.tap();askQuit()};if($("bagBtn"))$("bagBtn").onclick=()=>{sfx.tap();if(mode==="bag")closeBag();else openBag()}}
+  if($("diffBtn"))$("diffBtn").onclick=()=>{sfx.tap();openSettings("study")};if($("questBoardBtn"))$("questBoardBtn").onclick=()=>{if(mode==="map")openQuestBoard()};if($("studyHallBtn"))$("studyHallBtn").onclick=()=>{if(mode==="map"){sfx.tap();openStudyHallSafe()}};if($("gardenHudBtn"))$("gardenHudBtn").onclick=()=>{sfx.tap();openGardenStatus()};if($("townBtn"))$("townBtn").onclick=goTown;if($("tmBtn"))$("tmBtn").onclick=()=>{if(mode==="map"){sfx.tap();openTestPanel()}};if($("tmWin"))$("tmWin").onclick=testWin;if($("noteBtn"))$("noteBtn").onclick=()=>{if(mode==="map"){sfx.tap();openNote()}};if($("petBtn"))$("petBtn").onclick=()=>{sfx.tap();if(mode==="pets")closePets();else if(mode==="map")openPets()};if($("setBtn"))$("setBtn").onclick=()=>{sfx.tap();openSettings()};if($("quitBtn"))$("quitBtn").onclick=()=>{sfx.tap();askQuit()};if($("bagBtn"))$("bagBtn").onclick=()=>{sfx.tap();if(mode==="bag")closeBag();else openBag()}
+  fitHud();}
 /* 모든 화면 공용 돌아가기 버튼: 왼쪽 위, 같은 모양·같은 이름(2026-11-08 UX 개선) */
 const backBtn=(id,cls="")=>`<button class="backbtn ${cls}" id="${id}" type="button"><span aria-hidden="true">←</span> 돌아가기</button>`;
 addEventListener("keydown",e=>{if(e.key!=="Escape"||e.defaultPrevented||document.querySelector("dialog[open]"))return;if($("lakeChoicePop")&&!$("lakeChoicePop").hidden){e.preventDefault();closeLakeChoice();return}if($("gardenPop")&&!$("gardenPop").hidden){e.preventDefault();closeGardenStatus();return}if(mode==="mini"&&arc&&!arc.over){e.preventDefault();if(arc.paused){arc.paused=false;arc.last=performance.now();$("arcCurtain").hidden=true}else pauseArcade();return}const b=[...document.querySelectorAll(".backbtn")].find(x=>x.offsetParent&&!x.disabled);if(b){e.preventDefault();b.click()}});
