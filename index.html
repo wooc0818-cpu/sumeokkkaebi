@@ -23030,7 +23030,7 @@ function freshSkills(start){const o={};for(const k in SKILLS)o[k]={lvl:start,t:0
 function freshSave(start=1,outfit=0){const ch=CHARS[outfit]||CHARS[0],body=ch.body;return{outfit,char:ch.id,lvl:1,xp:0,hp:20,baseHp:20,coins:50,potion:2,charm:ch.charm||2,rice:0,treat:3,eggs:1,pets:{},pet:null,bosses:0,chests:[],x:16,y:11,mapVer:3,start,adaptive:true,muted:false,placeGuide:"always",grade3Opt:false,skills:freshSkills(start),won:false,introDone:false,dry:0,newItems:0,home:[],homeInit:false,beaten:{},stageDone:[],look:{...ch.look},bag:[body,ch.hat,"wood_club"],equip:{body,hat:ch.hat,acc:null,weapon:"wood_club"}}}
 /* 착용 칸 정리(2026-12-16): 머리 장식·장신구는 비어 있어도(null·빈 글자·키 없음) 괜찮다. 옷·방망이는 비거나 모르는 값이면 기본 장비로 되돌린다. */
 function cleanEquip(e,def){const q=e&&typeof e==="object"?e:{},out={};for(const k of["body","hat","acc","weapon"]){const v=q[k],ok=typeof v==="string"&&ITEMS[v]&&ITEMS[v].slot===k;out[k]=ok?v:(k==="hat"||k==="acc")?null:def[k]}return out}
-function normalize(o){const f=freshSave(o.start||1,o.char?o.outfit||0:0);const n={...f,...o};if(!o.char&&!o.equip){const b=["jeo_blue","jeo_red","jeo_green"][o.outfit||0];n.bag=[b,"wood_club"];n.equip={body:b,hat:null,acc:null,weapon:"wood_club"};n.look={hair:0,color:0}}if(o.maxHp&&!o.baseHp)n.baseHp=o.maxHp;delete n.maxHp;if(!o.equip){if(o.weapon>=1){n.bag.push("hard_club");n.equip.weapon="hard_club"}if(o.weapon>=2){n.bag.push("gold_club");n.equip.weapon="gold_club"}}delete n.weapon;n.equip=cleanEquip(n.equip,f.equip);n.skills={...f.skills,...(o.skills||{})};if(["hwarang","dosa","explorer"].includes(n.char)){n.char="prince";n.outfit=1}
+function normalize(o){const isPrinceChar=["prince","hwarang","dosa","explorer"].includes(o.char);const defOutfit=isPrinceChar?1:o.char==="princess"?0:(o.char?o.outfit||0:0);const f=freshSave(o.start||1,defOutfit);const n={...f,...o};if(!o.char&&!o.equip){const b=["jeo_blue","jeo_red","jeo_green"][o.outfit||0];n.bag=[b,"wood_club"];n.equip={body:b,hat:null,acc:null,weapon:"wood_club"};n.look={hair:0,color:0}}if(o.maxHp&&!o.baseHp)n.baseHp=o.maxHp;delete n.maxHp;if(!o.equip){if(o.weapon>=1){n.bag.push("hard_club");n.equip.weapon="hard_club"}if(o.weapon>=2){n.bag.push("gold_club");n.equip.weapon="gold_club"}}delete n.weapon;n.equip=cleanEquip(n.equip,f.equip);n.skills={...f.skills,...(o.skills||{})};if(["hwarang","dosa","explorer"].includes(n.char)){n.char="prince";n.outfit=1}else if(n.char==="prince")n.outfit=1;
   /* 92·94장 지도 넓히기: 예전 저장(mapVer 없음)과 1단계 저장(2)의 자리를 새 지도(3)로 옮긴다. 맞지 않는 자리는 beginWorld가 지역 입구로 보낸다 */
   if(o.mapVer!==3){[n.x,n.y]=mapFromOld(Number(n.x)||0,Number(n.y)||0,o.mapVer===2?2:1)}n.mapVer=3;n.coins=Math.ceil((Number(n.coins)||0)/10)*10;
   n.placeGuide=["always","auto1000","off"].includes(n.placeGuide)?n.placeGuide:"always";n.grade3Opt=!!n.grade3Opt;
@@ -23039,7 +23039,7 @@ function normalize(o){const f=freshSave(o.start||1,o.char?o.outfit||0:0);const n
   if(Array.isArray(o.ducks)){const okD=new Set(["sailor","shark","pirate","swim","clover","tube","gold","alien"]);n.ducks=[...new Set(o.ducks.filter(id=>typeof id==="string"&&okD.has(id)))]}
   return n}
 function ensureWardrobe(){if(!s.wardrobe||typeof s.wardrobe!=="object")s.wardrobe={presets:[null,null,null],dyes:{},milestones:[],freeDyes:0,title:""};const w=s.wardrobe;if(!Array.isArray(w.presets)||w.presets.length<3)w.presets=[0,1,2].map(i=>(w.presets&&w.presets[i])||null);if(!w.dyes||typeof w.dyes!=="object")w.dyes={};if(!Array.isArray(w.milestones))w.milestones=[];if(!Number.isFinite(w.freeDyes))w.freeDyes=0;if(typeof w.title!=="string")w.title="";return w}
-function itemDye(id,eq){if(!id)return"";if(eq&&eq._dyeOverride&&Object.hasOwn(eq._dyeOverride,id))return eq._dyeOverride[id]||"";return(s.wardrobe&&s.wardrobe.dyes&&s.wardrobe.dyes[id])||""}
+function itemDye(id,eq){if(!id)return"";if(eq&&eq._dyeOverride&&Object.hasOwn(eq._dyeOverride,id))return eq._dyeOverride[id]||"";if(eq&&eq._dyeMap)return eq._dyeMap[id]||"";return(s.wardrobe&&s.wardrobe.dyes&&s.wardrobe.dyes[id])||""}
 /* 예전 좌표 → 새 좌표. ver 1: 140칸 지도, ver 2: 숲만 넓힌 168칸 지도 */
 function mapFromOld(x,y,ver){
   if(ver<2){if(x>=28)x+=28;else if(x>=14)return[...FOREST_ENTRY]}
@@ -26700,8 +26700,9 @@ function baseHeroSheetId(eq=s?.equip,look=s?.look,charId=s?.char){
     const dyeId=itemDye(body,eq);
     if(dyeId&&DYES_BY_ID[dyeId])return null;
   }
-  const hasHair=look&&look.hair!==undefined&&look.hair!==null;
-  const hairIdx=hasHair?Number(look.hair):(charId==="princess"?4:0);
+  const rawHair=look&&look.hair;
+  const parsedHair=rawHair!==undefined&&rawHair!==null&&rawHair!==""?Number(rawHair):NaN;
+  const hairIdx=Number.isFinite(parsedHair)?parsedHair:(charId==="princess"?4:0);
   if(charId==="princess"){
     if(hairIdx!==4)return null;
     if(body&&body!=="princess_dress")return null;
@@ -26743,13 +26744,13 @@ function specialHeroSheet(id){
     if(typeof hudAvatarCache!=="undefined")hudAvatarCache={key:"",url:""};
     if(typeof princessPoseCache!=="undefined")princessPoseCache.clear();
     if(typeof wardrobeRefreshMirror==="function")wardrobeRefreshMirror();
-    if(typeof bagRefreshDoll==="function")bagRefreshDoll();
+    if(typeof bagRefreshDoll==="function"){bagRefreshDoll();if(typeof mode!=="undefined"&&mode==="bag"&&typeof bagTab!=="undefined"&&bagTab==="look"&&typeof drawBag==="function")drawBag();}
     if(typeof renderHud==="function"&&typeof mode!=="undefined"&&mode!=="title")renderHud();
-    if(typeof mode!=="undefined"&&mode==="title"&&typeof drawChar==="function"){
+    if(typeof drawChar==="function"){
       const ov=typeof $==="function"&&$("overlay");
       if(ov&&!ov.hidden){
         ov.querySelectorAll(".slotcard").forEach(b=>{const n=Number(b.dataset.n),i=typeof slotInfo==="function"&&slotInfo(n),c=b.querySelector("canvas");if(c&&i)drawChar(c,i.eq,i.look,100,i.char)});
-        ov.querySelectorAll(".outfit[data-i]").forEach(b=>{const ch=CHARS[Number(b.dataset.i)],c=b.querySelector("canvas");if(c&&ch)drawChar(c,{body:ch.body,hat:ch.hat},ch.look,100,ch.id)});
+        ov.querySelectorAll(".outfit[data-i]").forEach(b=>{const ch=CHARS[Number(b.dataset.i)],c=b.querySelector("canvas");if(c&&ch)drawChar(c,{body:ch.body,hat:ch.hat,_dyeMap:{}},ch.look,100,ch.id)});
       }
     }
   };
@@ -26833,7 +26834,7 @@ function heroSheetFrame(scene,state,now,charId=s?.char){
   const off={upperOff:[0,0],headOff:[0,0],armLOff:[0,0],armROff:[0,0],handL:base.hands[0],handR:base.hands[1]};
   return{canvas:out,off,pose:state||{},base,specialSet:base.specialSet||null,baseHero:base.baseHero||null};
 }
-setTimeout(()=>{specialHeroSheet("base_princess");specialHeroSheet("base_prince")},0);
+specialHeroSheet("base_princess");specialHeroSheet("base_prince");
 setTimeout(()=>{for(const _sk in SPECIAL_HERO_SHEETS)specialHeroSheet(_sk)},250);
 const heroHdCache={};
 for(const _wid in WARDROBE_PNG)wardrobeCanvas(_wid);
@@ -26972,8 +26973,8 @@ function shrink(c,hh){const k="m"+hh;if(c[k])return c[k];const s0=hh*RES/c.heigh
 function heldWeapon(frame,base,eq,dir,f=0){if(!eq.weapon||!base.hands)return frame;if(base.specialSet&&specialHeroSuppressWeapon(base.specialSet,eq))return frame;const wp=weaponSpriteOf(eq.weapon);if(!wp)return frame;const key="held-"+eq.weapon+"-"+dir+"-"+f;if(frame[key])return frame[key];const c=document.createElement("canvas");c.width=frame.width;c.height=frame.height;c.ax=base.ax;c.footBase=base.footBase;c.w=frame.w;c.h=frame.h;c.hd=true;c.smooth=frame.smooth;c.specialSet=base.specialSet;c.baseHero=base.baseHero;c.baseH=base.baseH;c.padTop=base.padTop;c.hands=base.hands;const g=c.getContext("2d");g.imageSmoothingEnabled=!!(frame.smooth||wp._hiRes);if(g.imageSmoothingEnabled)g.imageSmoothingQuality="high";const back=dir==="up",side=dir==="side",hand=base.hands[back?0:1],dy=base.baseHero?0:(side?-f*3:(back?f:-f)*6),x=hand[0],y=hand[1]+dy,wSc=(base.baseHero?1.52:(base.specialSet?base.height/200:1))*(side?.7:.8),w=wp.width*wSc,h=wp.height*wSc,wpSrc=wp._hiRes||wp;
   const weapon=()=>{g.save();if(wp._hiRes||frame.smooth){g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high"}g.translate(x,y);g.rotate(side?1.4:back?-.08:.08);g.drawImage(wpSrc,-w/2,-h*.86,w,h);g.restore()};
   if(back)weapon();g.drawImage(frame,0,0);if(!back){weapon();const pr=base.baseHero?6:(base.specialSet?4:3);if(base.baseHero){g.save();g.beginPath();g.arc(x,y,pr,0,Math.PI*2);g.clip();g.drawImage(frame,x-pr,y-pr,pr*2,pr*2,x-pr,y-pr,pr*2,pr*2);g.restore()}else g.drawImage(frame,x-pr,y-pr,pr*2,pr*2,x-pr,y-pr,pr*2,pr*2)}return frame[key]=c}
-function mapHero(dir,f){const H=heroHD(s.equip,s.look,dir==="side"?"side":dir==="up");if(H.specialSet||H.baseHero){const v=specialHeroView(H,56);return heldWeapon(v,v,s.equip,dir,0)}const c=heldWeapon(heroStep(H,f||0),H,s.equip,dir,f||0);return shrink(c,Math.round(H.height*.62/RES))}
-function homeHeroSpr(dir,f,now,moving=false,walkIdx=0){const shId=heroSheetId(s.equip,s.look,s.char);if(shId){const cell=heroSheetCell(shId,dir,moving,walkIdx,now??performance.now(),"",s.equip);if(cell){const v=specialHeroView(cell,168);return heldWeapon(v,v,s.equip,dir,0)}}const H=heroHD(s.equip,s.look,dir==="side"?"side":dir==="up"),c=heldWeapon(heroStep(H,f||0),H,s.equip,dir,f||0);return shrink(c,Math.round(H.height*1.86/RES))}
+function mapHero(dir,f){const H=heroHD(s.equip,s.look,dir==="side"?"side":dir==="up",s.char);if(H.specialSet||H.baseHero){const v=specialHeroView(H,56);return heldWeapon(v,v,s.equip,dir,0)}const c=heldWeapon(heroStep(H,f||0),H,s.equip,dir,f||0);return shrink(c,Math.round(H.height*.62/RES))}
+function homeHeroSpr(dir,f,now,moving=false,walkIdx=0){const shId=heroSheetId(s.equip,s.look,s.char);if(shId){const cell=heroSheetCell(shId,dir,moving,walkIdx,now??performance.now(),"",s.equip);if(cell){const v=specialHeroView(cell,168);return heldWeapon(v,v,s.equip,dir,0)}}const H=heroHD(s.equip,s.look,dir==="side"?"side":dir==="up",s.char),c=heldWeapon(heroStep(H,f||0),H,s.equip,dir,f||0);return shrink(c,Math.round(H.height*1.86/RES))}
 /* 공주 살아 움직이기: 층 꺼내기(princessRig). 지금 차림 하나만 들고 있는다. */
 let princessRigState={lookKey:"",dirs:{}};
 function pmPaletteRgb(o,cloth,hair,dye=null){
@@ -28545,7 +28546,7 @@ function bagRefreshDoll(){
 }
 function bagWornSel(){return(bagTab==="hat"||bagTab==="acc")&&s.equip[bagTab]||null}
 function openBag(){if(mode!=="map"&&mode!=="bag")return;mode="bag";bagSel=bagWornSel();stopBagDoll();s.newItems=0;renderHud();$("dpad").classList.remove("on");drawBag()}
-function lookPanel(){const prev=(hair,color)=>shrink(heroHD({...s.equip,hat:null},{hair,color}),48).toDataURL();
+function lookPanel(){const prev=(hair,color)=>shrink(heroHD({...s.equip,hat:null},{hair,color},false,s.char),48).toDataURL();
   return`<p class="looklabel">머리 모양</p><div class="lookrow">${HAIRS.map((n,i)=>`<button class="lookcell" data-hair="${i}" aria-pressed="${s.look.hair===i}"><img src="${prev(i,s.look.color)}" alt=""><small>${n}</small></button>`).join("")}</div><p class="looklabel">머리색</p><div class="lookrow">${HAIRCOL.map(([n,c],i)=>`<button class="colorcell" data-color="${i}" aria-pressed="${s.look.color===i}" aria-label="${n}" style="background:${c}"></button>`).join("")}</div>`}
 function closeBag(){stopBagDoll();bagSel=null;$("sheet").hidden=true;mode="map";$("dpad").classList.add("on");renderHud();save()}
 function drawBag(){const sh=$("sheet");sh.hidden=false;
@@ -32796,7 +32797,7 @@ function showPlayTimer(){const o=$("overlay");
   const clk=setInterval(()=>{if(!vp.isConnected){clearInterval(clk);return}endEl.textContent=fmtEnd(playTimerMins)},15000);
   ctaBtn.onclick=()=>{clearInterval(clk);sfx.tap();playTimerLastMins=playTimerMins;showSlots()};
   $("backT").onclick=()=>{clearInterval(clk);showTitle()}}
-function slotInfo(n){const d=store.peek(n);if(!d)return null;const h=normalize(d);return{lvl:h.lvl,place:REGNAME[regionOf(h.x)],when:d.savedAt?new Date(d.savedAt).toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"}):"",eq:h.equip,look:h.look,char:h.char,name:h.name||"하루"}}
+function slotInfo(n){const d=store.peek(n);if(!d)return null;const h=normalize(d);return{lvl:h.lvl,place:REGNAME[regionOf(h.x)],when:d.savedAt?new Date(d.savedAt).toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"}):"",eq:{...h.equip,_dyeMap:h.wardrobe?.dyes?{...h.wardrobe.dyes}:{}},look:h.look,char:h.char,name:h.name||"하루"}}
 function drawChar(cv,eq,look,wide=100,charId=s.char,dir="down",flip=false){const base=heroHD(eq,look,dir==="side"?"side":dir==="up",charId),H=heldWeapon(base,base,eq,dir);if(H.specialSet||H.baseHero){const th=200,sc=Math.min(wide/176,(th-10)/(H.height-12)),dw=Math.round(H.width*sc),dh=Math.round(H.height*sc);cv.width=wide;cv.height=th;const g=cv.getContext("2d");g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";if(flip){g.translate(wide,0);g.scale(-1,1)}g.drawImage(H,0,0,H.width,H.height,Math.round((wide-dw)/2),th-dh,dw,dh);return}cv.width=wide;cv.height=H.height;const g=cv.getContext("2d");g.imageSmoothingEnabled=false;if(flip){g.translate(wide,0);g.scale(-1,1)}g.drawImage(H,H.ax-wide/2,0,wide,H.height,0,0,wide,H.height)}
 /* 저장 칸은 3개. */
 function visibleSlots(){return[1,2,3]}
@@ -32806,7 +32807,7 @@ function showSlots(){const o=$("overlay");
   $("backT").onclick=()=>{if(restorePlayTimer())showTitle();else showPlayTimer()}}
 function chooseChar(afterChoose){if(typeof afterChoose!=="function")afterChoose=null;const o=$("overlay");let sel=0;const had=!!store.get();
   o.innerHTML=`<p>누구와 함께 모험할까요?</p><div class="outfits">${CHARS.map((f,i)=>`<button class="outfit" data-i="${i}" aria-pressed="${i===0}"><canvas width="64" height="64"></canvas>${f.n}</button>`).join("")}</div><p id="charSay" class="charsay">${CHARS[0].say}</p><label class="charname">이름 <input id="charName" maxlength="6" value="하루" autocomplete="off"></label>${had?`<p class="charsay warn">출발하면 ${slot}번 칸의 모험은 지워져요.</p>`:""}<div class="menu"><button class="big" id="go">출발!</button></div>${backBtn("backT","corner")}`;
-  o.querySelectorAll(".outfit").forEach((b,i)=>{const ch=CHARS[i];drawChar(b.querySelector("canvas"),{body:ch.body,hat:ch.hat},ch.look,100,ch.id);
+  o.querySelectorAll(".outfit").forEach((b,i)=>{const ch=CHARS[i];drawChar(b.querySelector("canvas"),{body:ch.body,hat:ch.hat,_dyeMap:{}},ch.look,100,ch.id);
     b.onclick=()=>{sel=i;sfx.tap();$("charSay").textContent=ch.say;o.querySelectorAll(".outfit").forEach(x=>x.setAttribute("aria-pressed",x===b))}});
   $("go").onclick=()=>{const old={start:s.start,adaptive:s.adaptive,muted:s.muted,course:s.course,musicTrack:s.musicTrack};const pickedName=cleanName($("charName").value)||"하루";s=freshSave(old.start||1,sel);if(old.course)s.course=old.course;s.adaptive=old.adaptive;s.muted=old.muted;s.musicTrack=old.musicTrack;s.name=pickedName;if(afterChoose)afterChoose();else beginWorld()};$("backT").onclick=showSlots}
 /* ───────── 테스트 모드: 모든 기능을 바로 시험한다. 진짜 저장에는 절대 쓰지 않는다(store가 testMode에서 멈춤) ───────── */
@@ -32830,7 +32831,7 @@ function openTestPanel(){if(!testMode)return;shopReopen=openTestPanel;mode="shop
   sh.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{closeTestPanel();startBattle(MON[b.dataset.m],null)});sh.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{closeTestPanel();startBattle(BOSS[Number(b.dataset.b)],null)});
   sh.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>testAction(b.dataset.t))}
 function testAction(t){const setBoss=n=>{s.bosses=clamp(n,0,BOSS.length);spawnMonsters()},allAff=n=>{for(const id of PETS.map(p=>p.id)){if(!s.pets[id])s.pets[id]={name:petDef(id).name,aff:n};else s.pets[id].aff=n}if(!s.pet)s.pet=PETS[0].id};
-  const A={char(){s.char=s.char==="prince"?"princess":"prince";s.outfit=s.char==="prince"?1:0;buildHero();return s.char==="prince"?"왕자로 바꿨어요":"공주로 바꿨어요"},lvl1(){s.lvl++;s.baseHp+=4;s.hp=maxHp();return"레벨 +1"},lvl10(){s.lvl+=10;s.baseHp+=40;s.hp=maxHp();return"레벨 +10"},lvl1set(){s.lvl=1;s.xp=0;s.baseHp=20;s.hp=maxHp();return"레벨 1"},heal(){s.hp=maxHp();return"체력을 채웠어요"},hurt(){s.hp=1;return"체력 1"},coin(){s.coins+=10000;return"돈 +10000"},coin0(){s.coins=0;return"돈 0"},use(){s.potion=50;s.charm=50;s.rice=50;s.treat=99;return"채웠어요"},
+  const A={char(){const next=s.char==="prince"?"princess":"prince",idx=next==="prince"?1:0,ch=CHARS[idx];s.char=ch.id;s.outfit=idx;s.look={...ch.look};if(ch.body&&!s.bag.includes(ch.body))s.bag.push(ch.body);if(ch.hat&&!s.bag.includes(ch.hat))s.bag.push(ch.hat);s.equip={...s.equip,body:ch.body,hat:ch.hat||null,acc:null};if(s.wardrobe?.dyes&&ch.body)delete s.wardrobe.dyes[ch.body];if(typeof hudAvatarCache!=="undefined")hudAvatarCache={key:"",url:""};if(typeof princessPoseCache!=="undefined")princessPoseCache.clear();s.hp=clamp(s.hp,1,maxHp());buildHero();return s.char==="prince"?"왕자로 바꿨어요":"공주로 바꿨어요"},lvl1(){s.lvl++;s.baseHp+=4;s.hp=maxHp();return"레벨 +1"},lvl10(){s.lvl+=10;s.baseHp+=40;s.hp=maxHp();return"레벨 +10"},lvl1set(){s.lvl=1;s.xp=0;s.baseHp=20;s.hp=maxHp();return"레벨 1"},heal(){s.hp=maxHp();return"체력을 채웠어요"},hurt(){s.hp=1;return"체력 1"},coin(){s.coins+=10000;return"돈 +10000"},coin0(){s.coins=0;return"돈 0"},use(){s.potion=50;s.charm=50;s.rice=50;s.treat=99;return"채웠어요"},
    boss0(){setBoss(0);s.beaten={};s.stageDone=[];s.chests=[];s.bossAway={};s.won=false;return"처음 상태예요"},bossM(){setBoss(s.bosses-1);return`보스 ${s.bosses}`},bossP(){setBoss(s.bosses+1);return`보스 ${s.bosses}`},bossAll(){setBoss(BOSS.length);s.lvl=Math.max(s.lvl,30);return"모두 열었어요"},away(){s.bossAway={};return"보스가 돌아왔어요"},revive(){s.beaten={};s.revived={};spawnMonsters();return"깨비가 돌아왔어요"},
    cookAll(){for(const id in ING)addIng(id,ingCap(id));return"요리 재료를 채웠어요"},cookReset(){s.cookDay=null;s.buff=[];s.petBuff=[];return"요리 제한과 효과를 풀었어요"},itemsAll(){s.bag=[...new Set([...s.bag,...Object.keys(ITEMS).filter(id=>ITEMS[id].slot!=="use")])];return"모두 받았어요"},itemsNone(){const keep=Object.values(s.equip||{}).filter(Boolean);s.bag=[...new Set(keep)];s.home=(s.home||[]).filter(x=>keep.includes(x.id));return"기본만 남겼어요"},fishAll(){testAddFish();return"도감을 채웠어요"},fishNone(){s.fishBook={};s.fishStock={};s.aquarium=[];return"도감을 비웠어요"},prizes(){s.arcadeAwards=[];return"다시 받을 수 있어요"},
    mapleReset(){if(!testMode)return"테스트 모드에서만 가능해요";delete s.mapleStory;if(s.quests)delete s.quests.maple;mapleFollower=null;MAPLE_STORY.carriers.forEach(i=>delete s.beaten[i]);s.bosses=0;if(s.bossAway)delete s.bossAway[0];spawnMonsters();paintMap();return"단풍 숲 부탁을 처음부터 해 봐요"},petA(){allAff(0);return"모두 아기"},petB(){allAff(30);return"모두 어린이"},petC(){allAff(100);return"모두 어른"},petNone(){s.pets={};s.pet=null;s.freed=[];return"펫을 없앴어요"},petDay(){s.petDay=null;return"제한을 풀었어요"},egg(){s.eggs+=3;return"알 +3"},gardenUp(){ensureGarden();s.garden.plots.forEach(p=>{if(p.seed&&p.stage<3){p.stage++;p.prog=GARDEN_STAGE_PTS[p.stage]}});renderHud();return"텃밭이 한 단계 자랐어요"},gardenReset(){delete s.garden;closeGardenStatus();renderHud();return"텃밭을 지웠어요"}};
